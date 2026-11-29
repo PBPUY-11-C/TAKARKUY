@@ -13,6 +13,7 @@ from rest_framework.parsers import JSONParser
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.authtoken.models import Token
+from apps.catalog.models import Ingredient
 
 from .forms import AccountDetailsForm, EmailOrUsernameAuthenticationForm, PreferenceForm, SignUpForm
 from .models import UserProfile
@@ -59,7 +60,11 @@ def profile_response(user_pk):
     user = get_user_model().objects.get(pk=user_pk)
     profile_for(user)
     preferences_for(user)
-    return Response(ProfileSerializer(user).data)
+    data = dict(ProfileSerializer(user).data)
+    data["ingredient_choices"] = list(
+        Ingredient.objects.order_by("name").values("ingredient_code", "name")
+    )
+    return Response(data)
 
 
 @api_view(["POST"])

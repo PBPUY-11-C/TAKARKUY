@@ -4,6 +4,19 @@ from rest_framework.authtoken.models import Token
 
 
 class TokenAuthenticationApiTests(TestCase):
+    def test_profile_includes_ingredient_choices(self):
+        from apps.catalog.models import Ingredient
+
+        Ingredient.objects.create(ingredient_code="TEST-TEMPE", name="Tempe", base_unit="g")
+        token = Token.objects.create(user=self.user)
+        response = self.client.get(
+            "/api/auth/profile/", HTTP_AUTHORIZATION=f"Token {token.key}"
+        )
+        self.assertIn(
+            {"ingredient_code": "TEST-TEMPE", "name": "Tempe"},
+            response.json()["ingredient_choices"],
+        )
+
     def setUp(self):
         self.user = get_user_model().objects.create_user(
             username="token-penakar",
