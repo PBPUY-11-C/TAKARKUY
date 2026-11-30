@@ -1,12 +1,12 @@
 import json
 from datetime import timedelta
 from uuid import uuid4
+from zoneinfo import ZoneInfo
 
 from django.contrib.auth import get_user_model
 from django.test import Client, TestCase
 from django.utils import timezone
 from rest_framework.authtoken.models import Token
-from zoneinfo import ZoneInfo
 
 from apps.pantry.models import PantryItem, PantryMovement
 
@@ -172,8 +172,53 @@ class PantryApiTests(TestCase):
         self.assertEqual(rows[0]["kind"], "Masuk")
 
     def test_recipe_matches_validates_servings(self):
-        self.assertEqual(self.client.get("/api/pantry/recipes/").status_code, 200)
-        self.assertEqual(self.client.get("/api/pantry/recipes/?servings=99").status_code, 400)
+        url = "/api/pantry/recipes/"
+        default = self.client.get(url)
+        self.assertEqual(default.status_code, 200)
+        self.assertEqual(default.json()["servings"], 1)
+        for valid in ("1", "4", "10"):
+            response = self.client.get(url, {"servings": valid})
+            self.assertEqual(response.status_code, 200, valid)
+            self.assertEqual(response.json()["servings"], int(valid))
+        for invalid in ("0", "11", "99", "abc", "nan"):
+            response = self.client.get(url, {"servings": invalid})
+            self.assertEqual(response.status_code, 400, invalid)
+            self.assertEqual(response.json()["error"], "Porsi harus 1–10.", invalid)
+
+    def test_list_filter_selects_by_expiry(self):
+        expired = self.item("Susu", days=-1)
+        soon = self.item("Bayam", days=3)
+        fresh = self.item("Beras", days=30)
+        unknown = self.item("Garam")
+
+        def ids(mode=None):
+            params = {"filter": mode} if mode else {}
+            response = self.client.get(BASE, params)
+            self.assertEqual(response.status_code, 200, mode)
+            return {row["id"] for row in response.json()}
+
+        self.assertEqual(ids(), {expired.pk, soon.pk, fresh.pk, unknown.pk})
+        self.assertEqual(ids("all"), {expired.pk, soon.pk, fresh.pk, unknown.pk})
+        self.assertEqual(ids("expired"), {expired.pk})
+        self.assertEqual(ids("soon"), {soon.pk})
+        self.assertEqual(ids("unknown"), {unknown.pk})
+
+    def test_list_filter_rejects_unknown_value(self):
+        response = self.client.get(BASE, {"filter": "basi"})
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(
+            response.json()["error"],
+            "filter harus salah satu dari: all, expired, soon, unknown.",
+        )
+
+    def test_list_reports_expiry_status_and_days(self):
+        self.item("Susu", days=-2)
+        self.item("Bayam", days=3)
+        self.item("Garam")
+        rows = {row["name"]: row for row in self.client.get(BASE).json()}
+        self.assertEqual((rows["Susu"]["expiry_status"], rows["Susu"]["days_remaining"]), ("expired", -2))
+        self.assertEqual((rows["Bayam"]["expiry_status"], rows["Bayam"]["days_remaining"]), ("soon", 3))
+        self.assertEqual((rows["Garam"]["expiry_status"], rows["Garam"]["days_remaining"]), ("unknown", None))
 
     def test_receipt_scan_is_unavailable_without_gemini(self):
         response = self.client.post("/api/pantry/receipt/scan/")
