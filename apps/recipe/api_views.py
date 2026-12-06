@@ -125,9 +125,7 @@ def recipe_list(request):
         query = query.filter(recipefavorite__user=request.user)
     if params.get("guidance") == "1":
         query = with_guidance(query)
-    max_price = int_param(request, "max_price", None, 0, 10**9)
-    if max_price is not None and max_price not in web.PRICE_LIMITS:
-        raise ValueError("Harga maksimal tidak valid.")
+    max_price = int_param(request, "max_price", None, 1000, 10_000_000)
     costs = None
     if max_price is not None:
         costs = recipe_costs(profile.servings, set(query.values_list("pk", flat=True)))

@@ -25,9 +25,8 @@ class PantryApiTests(TestCase):
         cls.other = users.create_user("pantry-other", password="Demo1234!")
 
     def setUp(self):
-        # Simulasikan aplikasi mobile: autentikasi token dan pemeriksaan CSRF tetap aktif.
+        # Simulasikan aplikasi mobile: autentikasi token murni tanpa cookie sesi, CSRF tetap aktif.
         self.client = Client(enforce_csrf_checks=True)
-        self.client.force_login(self.user)
         token, _ = Token.objects.get_or_create(user=self.user)
         self.client.defaults["HTTP_AUTHORIZATION"] = f"Token {token.key}"
 
@@ -159,8 +158,10 @@ class PantryApiTests(TestCase):
 
     def test_web_endpoints_keep_their_methods(self):
         item = self.item()
+        web_client = Client()
+        web_client.force_login(self.user)
         self.assertEqual(
-            self.client.get(f"/pantry/items/{item.pk}/").status_code, 405
+            web_client.get(f"/pantry/items/{item.pk}/").status_code, 405
         )
         self.assertEqual(self.client.get(f"{BASE}{item.pk}/update/").status_code, 405)
 

@@ -1,15 +1,26 @@
 import json
 from datetime import timedelta
+from io import BytesIO
+from tempfile import TemporaryDirectory
 from uuid import uuid4
 
 from django.contrib.auth import get_user_model
-from django.test import TestCase
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import TestCase, override_settings
 from django.utils import timezone
+from PIL import Image
 from rest_framework.authtoken.models import Token
 
 from apps.catalog.models import Ingredient, Recipe, RecipeIngredient, RecipeTag
 from apps.pantry.models import PantryItem
-from apps.recipe.models import CookingHistory, RecipeBookPreviewQuota, RecipeFavorite, RecipeNote
+from apps.recipe.models import (
+    CookingHistory,
+    RecipeBookPreviewQuota,
+    RecipeFavorite,
+    RecipeNote,
+    RecipeReview,
+)
+from apps.recipe.reviews import review_photo_url
 
 API = "/api/recipes/"
 
@@ -116,10 +127,27 @@ class RecipeApiTests(TestCase):
         self.assertEqual(self.client.get(API, {"meal": "sarapan"}).json()["count"], 0)
 
     def test_list_rejects_invalid_parameters(self):
-        for params in ({"limit": 0}, {"limit": "abc"}, {"limit": 51}, {"max_price": 123}, {"stock": "x"}):
+        for params in (
+            {"limit": 0},
+            {"limit": "abc"},
+            {"limit": 51},
+            {"max_price": 123},
+            {"max_price": 500},
+            {"max_price": 0},
+            {"max_price": -1000},
+            {"max_price": 10_000_001},
+            {"max_price": "abc"},
+            {"stock": "x"},
+        ):
             response = self.client.get(API, params)
             self.assertEqual(response.status_code, 400, params)
             self.assertIn("error", response.json())
+
+    def test_list_accepts_custom_max_price_in_valid_range(self):
+        for amount in (1000, 40000, 10_000_000):
+            response = self.client.get(API, {"max_price": amount})
+            self.assertEqual(response.status_code, 200, amount)
+            self.assertIn("results", response.json())
 
     def test_list_filters_favorites_and_stock(self):
         RecipeFavorite.objects.create(user=self.user, recipe=self.stir_fry)
@@ -269,3 +297,67 @@ class RecipeApiTests(TestCase):
             content_type="application/json",
         )
         self.assertEqual(response.status_code, 200)
+
+    def test_approved_community_review_photo_accessible_for_mobile_and_respects_https_proxy(self):
+        buf = BytesIO()
+        Image.new("RGB", (4, 4), "green").save(buf, format="JPEG")
+        photo = SimpleUploadedFile("community.jpg", buf.getvalue(), content_type="image/jpeg")
+
+        with TemporaryDirectory() as media_root, override_settings(
+            MEDIA_ROOT=media_root,
+            SECURE_PROXY_SSL_HEADER=("HTTP_X_FORWARDED_PROTO", "https"),
+        ):
+            now = timezone.now()
+            review = RecipeReview.objects.create(
+                user=self.user,
+                recipe=self.soup,
+                rating=5,
+                photo=photo,
+                photo_permission_granted=True,
+                photo_consent_at=now,
+                photo_moderated_at=None,
+                photo_is_hidden=True,
+                version=2,
+            )
+            pending_url = review_photo_url(review)
+
+            anon = self.client_class()
+            self.assertEqual(anon.get(pending_url).status_code, 302)
+
+            other_token = Token.objects.create(user=self.other)
+            other_mobile = self.client_class()
+            other_mobile.defaults["HTTP_AUTHORIZATION"] = f"Token {other_token.key}"
+            self.assertEqual(other_mobile.get(pending_url).status_code, 404)
+
+            owner_token = Token.objects.create(user=self.user)
+            owner_mobile = self.client_class()
+            owner_mobile.defaults["HTTP_AUTHORIZATION"] = f"Token {owner_token.key}"
+            owner_res = owner_mobile.get(pending_url)
+            self.assertEqual(owner_res.status_code, 200)
+            self.assertEqual(owner_res["Cache-Control"], "private, no-store")
+            owner_res.close()
+
+            review.photo_moderated_at = now
+            review.photo_is_hidden = False
+            review.version = 3
+            review.save()
+            approved_url = review_photo_url(review)
+
+            detail = owner_mobile.get(
+                API + f"{self.soup.pk}/",
+                HTTP_X_FORWARDED_PROTO="https",
+            )
+            self.assertEqual(detail.status_code, 200)
+            image_url = detail.json()["photo"]["image_url"]
+            self.assertTrue(image_url.startswith("https://"), image_url)
+            self.assertTrue(image_url.endswith(approved_url), image_url)
+
+            public_anon = anon.get(approved_url)
+            self.assertEqual(public_anon.status_code, 200)
+            self.assertEqual(public_anon["Content-Type"], "image/jpeg")
+            self.assertEqual(public_anon["Cache-Control"], "private, max-age=3600")
+            public_anon.close()
+
+            public_token = other_mobile.get(approved_url)
+            self.assertEqual(public_token.status_code, 200)
+            public_token.close()
