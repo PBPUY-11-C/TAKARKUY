@@ -162,6 +162,46 @@ class AuthApiTests(TestCase):
         self.assertEqual(body["preferences"]["targets"], ["seimbang"])
         self.assertIs(body["preferences"]["halal_only"], True)
         self.assertEqual(body["preferences"]["avoided_ingredients"], [])
+        self.assertEqual(
+            body["ingredient_choices"],
+            [{"ingredient_code": "TEMPE", "name": "Tempe"}],
+        )
+
+    def test_profile_ingredient_choices_are_sorted_and_savable(self):
+        Ingredient.objects.create(
+            ingredient_code="AYAM", name="Ayam", category="protein", base_unit="g"
+        )
+        Ingredient.objects.create(
+            ingredient_code="UDANG", name="Udang", category="protein", base_unit="g"
+        )
+        token = Token.objects.create(user=self.user)
+        client = Client(enforce_csrf_checks=True)
+        client.defaults["HTTP_AUTHORIZATION"] = f"Token {token.key}"
+
+        response = client.get("/api/auth/profile/")
+        self.assertEqual(response.status_code, 200)
+        choices = response.json()["ingredient_choices"]
+        self.assertEqual(
+            choices,
+            [
+                {"ingredient_code": "AYAM", "name": "Ayam"},
+                {"ingredient_code": "TEMPE", "name": "Tempe"},
+                {"ingredient_code": "UDANG", "name": "Udang"},
+            ],
+        )
+
+        selected_code = choices[2]["ingredient_code"]
+        update = self.post(
+            "/api/auth/preferences/update/",
+            self.preferences(avoided_ingredients=[selected_code]),
+            client=client,
+        )
+        self.assertEqual(update.status_code, 200)
+        self.assertEqual(
+            update.json()["preferences"]["avoided_ingredients"],
+            [{"code": "UDANG", "name": "Udang"}],
+        )
+        self.assertEqual(update.json()["ingredient_choices"], choices)
 
     def test_update_profile_changes_name_username_and_avatar(self):
         self.client.force_login(self.user)
@@ -306,5 +346,26 @@ class AuthApiTests(TestCase):
                 self.assertEqual(self.post("/api/auth/password/", payload).status_code, 400)
             response = self.post("/api/auth/password/", {**payload, "old_password": PASSWORD})
         self.assertEqual(response.status_code, 429)
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.check_password(PASSWORD))
+
+    def test_password_change_is_rate_limited_for_token_only_client(self):
+        token = Token.objects.create(user=self.user)
+        client = Client(enforce_csrf_checks=True)
+        client.defaults["HTTP_AUTHORIZATION"] = f"Token {token.key}"
+        payload = {"old_password": "salah", "new_password1": "Baru!45678", "new_password2": "Baru!45678"}
+        with patch("apps.login.rate_limits.datetime", wraps=datetime) as clock:
+            clock.now.return_value = datetime(2026, 11, 18, 9, 1, tzinfo=UTC)
+            for _ in range(5):
+                response = self.post("/api/auth/password/", payload, client=client)
+                self.assertEqual(response.status_code, 400)
+            response = self.post(
+                "/api/auth/password/", {**payload, "old_password": PASSWORD}, client=client
+            )
+        self.assertEqual(response.status_code, 429)
+        self.assertIs(response.json()["status"], False)
+        self.assertIn("message", response.json())
+        self.assertGreater(int(response["Retry-After"]), 0)
+        self.assertIn("no-store", response["Cache-Control"])
         self.user.refresh_from_db()
         self.assertTrue(self.user.check_password(PASSWORD))

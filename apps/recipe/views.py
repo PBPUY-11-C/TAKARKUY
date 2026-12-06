@@ -6,6 +6,7 @@ from time import perf_counter
 from urllib.parse import urlencode
 
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.views import redirect_to_login
 from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import Case, Count, IntegerField, Q, Value, When
@@ -14,12 +15,14 @@ from django.shortcuts import get_object_or_404, render
 from django.utils import timezone
 from django.utils.cache import patch_cache_control
 from django.views.decorators.http import require_POST
+from rest_framework.exceptions import NotAuthenticated
 
 from apps.catalog.models import Ingredient, IngredientAlias, Recipe
 from apps.catalog.recipe_images import recipe_images_for
 from apps.login.preferences import effective_allergens, preferences_for
 from apps.pantry.services import StockError, plan_consumption
 from apps.planner.models import PlannedMeal
+from config.api_auth import MobileTokenAuthentication
 
 from .models import CookingHistory, RecipeDataReport, RecipeFavorite, RecipeNote, RecipeReview
 from .reviews import (
@@ -248,9 +251,23 @@ def recipe_review_photo(request):
     return response
 
 
-@login_required
+def _photo_request_user(request):
+    """Mengembalikan user dari sesi web, atau dari header DRF Token untuk klien mobile."""
+    if request.user.is_authenticated:
+        return request.user
+    if request.META.get("HTTP_AUTHORIZATION"):
+        try:
+            authenticated = MobileTokenAuthentication().authenticate(request)
+        except NotAuthenticated:
+            return request.user
+        if authenticated is not None:
+            return authenticated[0]
+    return request.user
+
+
 def recipe_review_photo_file(request, review_id):
-    """Mengirim file foto ulasan; foto belum lolos moderation hanya untuk pemilik dan staf.
+    """Mengirim file foto ulasan; foto berizin yang sudah lolos moderasi dapat diakses klien
+    mobile, sedangkan foto belum publik hanya untuk pemilik dan staf (sesi atau DRF token).
     Version usang ditolak, dan hanya foto publik yang boleh di-cache."""
     review = get_object_or_404(RecipeReview, pk=review_id)
     requested_version = request.GET.get("v")
@@ -258,17 +275,24 @@ def recipe_review_photo_file(request, review_id):
         response = JsonResponse({"error": "Foto sudah berubah. Muat ulang halaman."}, status=404)
         patch_cache_control(response, private=True, no_store=True)
         return response
-    if not review.photo:
-        return JsonResponse({"error": "Foto tidak tersedia."}, status=404)
-    public_photo = (
-        review.photo_permission_granted
+    public_photo = bool(
+        review.photo
+        and review.photo_permission_granted
         and review.photo_consent_at is not None
         and review.photo_moderated_at is not None
         and not review.is_hidden
         and not review.photo_is_hidden
     )
-    if not public_photo and review.user_id != request.user.pk and not request.user.is_staff:
-        return JsonResponse({"error": "Foto belum tersedia untuk publik."}, status=404)
+    if not public_photo:
+        user = _photo_request_user(request)
+        if not user.is_authenticated:
+            return redirect_to_login(request.get_full_path())
+        if not review.photo:
+            return JsonResponse({"error": "Foto tidak tersedia."}, status=404)
+        if review.user_id != user.pk and not user.is_staff:
+            response = JsonResponse({"error": "Foto belum tersedia untuk publik."}, status=404)
+            patch_cache_control(response, private=True, no_store=True)
+            return response
     try:
         response = FileResponse(review.photo.open("rb"), content_type="image/jpeg")
     except Exception as exc:

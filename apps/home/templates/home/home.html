@@ -125,7 +125,7 @@
           {% endfor %}
           <a class="recipe-tile recipe-tile-new" href="{% url 'home:create_recipe' %}" data-open-recipe><span class="muted">+ Resep baru</span></a>
         </div>
-        {% if my_recipe_count > 3 %}<p class="small-note">Menampilkan 3 resep terbaru dari {{ my_recipe_count }} resep.</p>{% endif %}
+        {% if my_recipe_count > 5 %}<p class="small-note">Menampilkan 5 resep terbaru dari {{ my_recipe_count }} resep.</p>{% endif %}
       </section>
 
       <div class="dashboard-grid">

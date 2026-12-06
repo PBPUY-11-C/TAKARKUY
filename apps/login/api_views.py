@@ -17,6 +17,7 @@ from rest_framework.authtoken.models import Token
 from .forms import AccountDetailsForm, EmailOrUsernameAuthenticationForm, PreferenceForm, SignUpForm
 from .models import UserProfile
 from .preferences import preferences_for, profile_for
+from .rate_limits import AuthLimited, reserve_auth_attempt
 from .serializers import ProfileSerializer
 
 CONFLICT_MESSAGE = "Profil berubah di perangkat lain. Muat ulang sebelum menyimpan."
@@ -204,6 +205,16 @@ def preferences_update(request):
 def password_change(request):
     """Ganti kata sandi (old_password, new_password1, new_password2) dengan baris user terkunci,
     naikkan version profil, dan pertahankan session perangkat ini."""
+    if getattr(request._request, "_auth_rate_limited_account", None) != request.user.pk:
+        try:
+            reserve_auth_attempt(request._request, "password", f"account:{request.user.pk}")
+        except AuthLimited as error:
+            response = Response(
+                {"status": False, "message": str(error), "retry_after": error.retry_after},
+                status=status.HTTP_429_TOO_MANY_REQUESTS,
+            )
+            response["Retry-After"] = str(error.retry_after)
+            return response
     if not isinstance(request.data, dict):
         return invalid_body()
     with transaction.atomic():
@@ -215,5 +226,6 @@ def password_change(request):
         profile = UserProfile.objects.select_for_update().get_or_create(user=locked)[0]
         profile.version += 1
         profile.save(update_fields=["version"])
-    update_session_auth_hash(request, user)
+    if request.auth is None:
+        update_session_auth_hash(request, user)
     return Response({"status": True, "message": "Kata sandi berhasil diperbarui."})

@@ -2,7 +2,8 @@ from datetime import timedelta
 from functools import wraps
 
 from django.utils.cache import patch_cache_control
-from rest_framework.decorators import api_view
+from rest_framework.decorators import api_view, parser_classes
+from rest_framework.parsers import FormParser, MultiPartParser
 from rest_framework.response import Response
 
 from apps.recipe.services import stock_matches
@@ -43,12 +44,15 @@ def delegate(web_view, request, *args, method=None, **kwargs):
     method request sementara karena klien mobile hanya bisa GET/POST."""
     raw = request._request
     original = raw.method
+    original_user = raw.user
+    raw.user = request.user
     if method:
         raw.method = method
     try:
         return web_view(raw, *args, **kwargs)
     finally:
         raw.method = original
+        raw.user = original_user
 
 @api_view(["GET", "POST"])
 @no_store
@@ -118,6 +122,7 @@ def recipe_matches(request):
     return Response({"recipes": recipes, "servings": servings})
 
 @api_view(["POST"])
+@parser_classes([MultiPartParser, FormParser])
 @no_store
 def receipt_scan(request):
     """Membaca foto struk (multipart, field `image`, maksimal 10 MB) lewat Gemini. Hasilnya belum

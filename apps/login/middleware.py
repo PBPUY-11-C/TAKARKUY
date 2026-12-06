@@ -111,6 +111,8 @@ class AuthRateLimitMiddleware:
             response["Retry-After"] = str(error.retry_after)
             patch_cache_control(response, private=True, no_store=True)
             return response
+        if action == "password":
+            request._auth_rate_limited_account = request.user.pk
         return None
 
     @staticmethod
