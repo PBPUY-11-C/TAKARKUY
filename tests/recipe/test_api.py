@@ -335,7 +335,9 @@ class RecipeApiTests(TestCase):
             owner_res = owner_mobile.get(pending_url)
             self.assertEqual(owner_res.status_code, 200)
             self.assertEqual(owner_res["Cache-Control"], "private, no-store")
-            owner_res.close()
+            for closer in list(owner_res._resource_closers):
+                closer()
+            owner_res._resource_closers.clear()
 
             review.photo_moderated_at = now
             review.photo_is_hidden = False
@@ -356,8 +358,12 @@ class RecipeApiTests(TestCase):
             self.assertEqual(public_anon.status_code, 200)
             self.assertEqual(public_anon["Content-Type"], "image/jpeg")
             self.assertEqual(public_anon["Cache-Control"], "private, max-age=3600")
-            public_anon.close()
+            for closer in list(public_anon._resource_closers):
+                closer()
+            public_anon._resource_closers.clear()
 
             public_token = other_mobile.get(approved_url)
             self.assertEqual(public_token.status_code, 200)
-            public_token.close()
+            for closer in list(public_token._resource_closers):
+                closer()
+            public_token._resource_closers.clear()
