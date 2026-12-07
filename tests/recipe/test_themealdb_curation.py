@@ -66,11 +66,11 @@ class TheMealDBCurationIntegrationTests(TestCase):
         )
         self.client.force_login(self.user)
 
-    def test_recipe_is_searchable_and_detail_shows_estimates_and_photo_placeholder(self):
+    def test_recipe_is_searchable_and_detail_shows_estimates_and_curated_photo(self):
         search = self.client.get(reverse("recipe:show_recipes"), {"q": "Sup Daging Sapi"})
         self.assertEqual(search.status_code, 200)
         self.assertContains(search, self.recipe.name)
-        self.assertContains(search, "Foto belum tersedia")
+        self.assertContains(search, "recipe-card-photo")
 
         detail = self.client.get(reverse("recipe:show_recipes"), {"q": "Sup Daging Sapi", "recipe": RECIPE_CODE})
         self.assertEqual(detail.status_code, 200)
@@ -78,8 +78,8 @@ class TheMealDBCurationIntegrationTests(TestCase):
         self.assertContains(detail, "Takaran estimasi")
         self.assertContains(detail, "Cara memasak")
         self.assertContains(detail, "https://www.themealdb.com/meal/52998")
-        self.assertContains(detail, "Foto belum tersedia")
-        self.assertFalse(detail.context["selected"].photo)
+        self.assertNotContains(detail, "Foto belum tersedia")
+        self.assertTrue(detail.context["selected"].photo)
         self.assertGreater(detail.context["detail"]["cost"], 0)
         self.assertTrue(
             all(value is not None for value in detail.context["detail"]["nutrition"].values())
