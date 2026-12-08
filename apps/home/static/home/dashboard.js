@@ -67,7 +67,7 @@ if (dialog) {
       for (const place of places) {
         if (!validPoint(place.lat, place.lon)) continue;
         const point = [place.lat, place.lon], popup = document.createElement('strong'); popup.textContent = place.name;
-        L.circleMarker(point, {radius: 7, color: '#007452'}).bindPopup(popup).addTo(layer); points.push(point);
+        L.circleMarker(point, {radius: 7, color: '#0f3d2e'}).bindPopup(popup).addTo(layer); points.push(point);
       }
       if (origin) { L.circleMarker(origin, {radius: 7, color: '#357cc0'}).bindPopup('Lokasiku').addTo(layer); points.push(origin); }
       if (points.length) map.fitBounds(points, {padding: [24,24], maxZoom: 14});
@@ -115,7 +115,7 @@ if (dialog) {
     }, {enableHighAccuracy: false, timeout: 8000, maximumAge: 300000});
   }
   document.querySelector('#open-market').addEventListener('click', () => {
-    dialog.showModal(); places = []; renderList(); findNearby();
+    dialog.showModal(); places = []; renderList(); message.textContent = 'Cari kota atau pakai GPS.';
   });
   form.addEventListener('submit', event => {
     event.preventDefault(); return search(regionPayload(form.elements), form.querySelector('[type=submit]'));

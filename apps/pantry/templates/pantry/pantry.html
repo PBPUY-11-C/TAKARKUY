@@ -10,7 +10,6 @@
     <div class="page-intro">
       <p class="eyebrow">PANTRY</p>
       <h1>Pantry</h1>
-      {% if messages %}<ul class="feedback-list" role="status">{% for message in messages %}<li>{{ message }}</li>{% endfor %}</ul>{% endif %}
     </div>
 
     <div class="panel-grid">
@@ -23,7 +22,6 @@
               <p class="panel-subtitle">Unggah struk untuk mendeteksi bahan secara otomatis.</p>
             </div>
           </div>
-          <span class="preview-badge">Pindai Struk</span>
         </div>
 
         <div class="receipt-summary">
@@ -86,7 +84,7 @@
           </div>
           <div class="footer-actions">
             <button id="add-draft-row" class="button secondary" type="button">+ Tambah Baris</button>
-            <button id="save-draft" class="button primary" type="button">Simpan ke Pantry</button>
+            <button id="save-draft" class="button primary" type="button" disabled>Simpan ke Pantry</button>
           </div>
         </div>
       </section>
@@ -100,7 +98,6 @@
               <p class="panel-subtitle">Tambah bahan tanpa struk</p>
             </div>
           </div>
-          <span class="preview-badge">Tanpa Struk</span>
         </div>
 
         <form id="manual-form" novalidate>

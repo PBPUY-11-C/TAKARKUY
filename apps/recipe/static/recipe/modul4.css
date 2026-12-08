@@ -26,8 +26,8 @@
   --color-text-info: #1E5A9E;
   --color-text-on-primary: #FFFFFF;
   --color-text-on-lime: #15372A;
-  --color-action-primary: #007F5F;
-  --color-action-primary-hover: #006A4F;
+  --color-action-primary: var(--green, #0f3d2e);
+  --color-action-primary-hover: var(--green-mid, #15503c);
   --color-progress-fill: #008967;
   --color-nav-active: #D7F35B;
   --color-focus-ring: #0D4032;
@@ -68,7 +68,7 @@
   --radius-pill: 999px;
 
 
-  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-sans: var(--font, "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif);
   --weight-regular: 400;
   --weight-medium: 500;
   --weight-semibold: 600;
@@ -744,8 +744,8 @@
 
 /* IV.0 · Font & wadah halaman mengikuti aplikasi ------------------------------------ */
 .book-shell, #cooking-dialog {
-  --font-sans: "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-heading: "Plus Jakarta Sans", "DM Sans", system-ui, sans-serif;
+  --font-sans: var(--font, "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif);
+  --font-heading: var(--font, "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif);
   font-family: var(--font-sans);
 }
 .book-shell { display: block; background: transparent; }

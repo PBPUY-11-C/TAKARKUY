@@ -41,6 +41,7 @@ function refreshDraftCount() {
   receiptCount.textContent = `${count} bahan terdeteksi`;
   draftTableWrap.hidden = !count;
   draftEmpty.hidden = !!count;
+  saveDraftButton.disabled = count === 0;
   draftEmpty.querySelector("p").textContent = hasUploaded
     ? "Belum ada bahan yang terdeteksi. Kamu bisa tambah baris secara manual."
     : "Belum ada struk yang diunggah. Unggah struk untuk mendeteksi bahan makanan secara otomatis.";
@@ -387,6 +388,7 @@ saveDraftButton.addEventListener("click", async () => {
   const rows = draftElements();
   if (!rows.length) {
     feedback(scanFeedback, "Belum ada bahan untuk disimpan.", true);
+    window.TakarKuy?.toast("Belum ada bahan untuk disimpan.", "error");
     return;
   }
   for (const row of rows) {
@@ -417,16 +419,59 @@ saveDraftButton.addEventListener("click", async () => {
   feedback(scanFeedback, "Menyimpan stok…");
   try {
     await saveItems(items, "ocr");
+    window.TakarKuy?.flash(`${items.length} bahan disimpan ke Pantry.`, "success");
     window.location.reload();
   } catch (error) {
     feedback(scanFeedback, error.message, true);
+    window.TakarKuy?.toast(error.message, "error");
     saveDraftButton.disabled = false;
   }
 });
 
+const MANUAL_FIELD_MESSAGES = {
+  name: "Nama bahan wajib diisi.",
+  category: "Pilih kategori bahan.",
+  quantity: "Jumlah harus lebih dari 0.",
+  unit: "Pilih satuan bahan.",
+};
+
+function clearManualErrors() {
+  manualForm.querySelectorAll(".is-invalid").forEach((el) => el.classList.remove("is-invalid"));
+  manualForm.querySelectorAll(".field-error").forEach((el) => el.remove());
+}
+
+function validateManualForm() {
+  clearManualErrors();
+  let firstInvalid = null;
+  for (const field of manualForm.querySelectorAll("input[required], select[required]")) {
+    const val = field.value.trim();
+    const invalid = !val || (field.type === "number" && !(Number(val) > 0));
+    if (invalid) {
+      field.classList.add("is-invalid");
+      const err = document.createElement("p");
+      err.className = "field-error";
+      err.textContent = MANUAL_FIELD_MESSAGES[field.name] || "Isian ini wajib diisi.";
+      field.closest(".field")?.append(err);
+      if (!firstInvalid) firstInvalid = field;
+    }
+  }
+  if (firstInvalid) {
+    firstInvalid.focus();
+    return false;
+  }
+  return true;
+}
+
+manualForm.addEventListener("input", (event) => {
+  const target = event.target;
+  if (!target.classList?.contains("is-invalid")) return;
+  target.classList.remove("is-invalid");
+  target.closest(".field")?.querySelector(".field-error")?.remove();
+});
+
 manualForm.addEventListener("submit", async (event) => {
   event.preventDefault();
-  if (!manualForm.reportValidity()) return;
+  if (!validateManualForm()) return;
   const item = Object.fromEntries(new FormData(manualForm).entries());
   delete item.csrfmiddlewaretoken;
   const submit = manualForm.querySelector('button[type="submit"]');
@@ -434,9 +479,11 @@ manualForm.addEventListener("submit", async (event) => {
   feedback(manualFeedback, "Menyimpan stok…");
   try {
     await saveItems([item], "manual");
+    window.TakarKuy?.flash(`${item.name} disimpan ke Pantry.`, "success");
     window.location.reload();
   } catch (error) {
     feedback(manualFeedback, error.message, true);
+    window.TakarKuy?.toast(error.message, "error");
     submit.disabled = false;
   }
 });
@@ -635,7 +682,15 @@ document.querySelectorAll("[data-pantry-item]").forEach((row) => {
     } catch (error) { feedback(rowFeedback, error.message, true); }
   });
   deleteButton.addEventListener("click", async () => {
-    if (!window.confirm(`Hapus ${deleteButton.dataset.itemName} dari stok pantry?`)) return;
+    const confirmed = window.TakarKuy?.confirm
+      ? await window.TakarKuy.confirm({
+          title: "Hapus stok Pantry?",
+          body: `${deleteButton.dataset.itemName} akan dihapus dari daftar stok kamu.`,
+          confirmLabel: "Hapus",
+          danger: true,
+        })
+      : false;
+    if (!confirmed) return;
     deleteButton.disabled = true;
     feedback(rowFeedback, "Menghapus…");
     try {
@@ -648,9 +703,11 @@ document.querySelectorAll("[data-pantry-item]").forEach((row) => {
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Bahan gagal dihapus. Coba lagi, ya.");
       row.remove();
+      window.TakarKuy?.toast(`${deleteButton.dataset.itemName} dihapus dari Pantry.`, "success");
       if (!document.querySelector("[data-pantry-item]")) window.location.reload();
     } catch (error) {
       feedback(rowFeedback, error.message || "Bahan gagal dihapus. Coba lagi, ya.", true);
+      window.TakarKuy?.toast(error.message || "Bahan gagal dihapus. Coba lagi, ya.", "error");
       deleteButton.disabled = false;
     }
   });
@@ -665,7 +722,37 @@ document.getElementById("stock-recipes-button").addEventListener("click", async 
     const response = await fetch(`/pantry/recipes/?servings=${encodeURIComponent(servings)}`, {credentials: "same-origin"});
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || "Tidak dapat membaca kecocokan stok.");
-    if (!data.recipes.length) output.textContent = "Belum ada menu cocok. Pastikan bahan terhubung ke katalog dan konversi berat tersedia. Stok tanpa tanggal kedaluwarsa tetap dapat dihitung dan akan ditandai.";
+    if (!data.recipes.length) {
+      const unconvertedRow = [...document.querySelectorAll("[data-pantry-item]")].find((row) => {
+        const unit = row.querySelector('[data-edit="unit"]')?.value || "";
+        const conv = row.querySelector('[data-edit="recipe_equivalent_quantity"]')?.value || "";
+        return unit && !["g", "kg", "ml", "l"].includes(unit.toLowerCase()) && !conv;
+      });
+      if (unconvertedRow) {
+        const name = unconvertedRow.querySelector(".c-name strong")?.textContent?.trim() || "Bahan ini";
+        const unit = unconvertedRow.querySelector('[data-edit="unit"]')?.value || "satuan";
+        const p = document.createElement("p");
+        p.textContent = `${name} (${unit}) belum bisa dihitung karena beratnya belum diketahui. `;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "button secondary";
+        btn.style.marginLeft = "6px";
+        btn.textContent = `Isi berat per ${unit}`;
+        btn.addEventListener("click", () => {
+          const editBtn = unconvertedRow.querySelector(".edit-toggle, [data-edit-toggle]");
+          if (editBtn) editBtn.click();
+          const details = unconvertedRow.querySelector("details");
+          if (details) details.open = true;
+          const convInput = unconvertedRow.querySelector('[data-edit="recipe_equivalent_quantity"]');
+          unconvertedRow.scrollIntoView({ behavior: "smooth", block: "center" });
+          if (convInput) convInput.focus();
+        });
+        p.append(btn);
+        output.replaceChildren(p);
+      } else {
+        output.textContent = "Belum ada menu yang cocok dengan stok saat ini. Coba tambah bahan atau lengkapi berat bahan di Pantry.";
+      }
+    }
     else output.replaceChildren(...data.recipes.map((recipe) => {
       const line = document.createElement("div");
       line.className = "stock-recipe-match";

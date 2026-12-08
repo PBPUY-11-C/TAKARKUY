@@ -19,9 +19,13 @@ if (form) {
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'Catatan gagal disimpan.');
       field.value = content;
-      status.textContent = data.saved ? 'Catatan pribadi tersimpan.' : 'Catatan pribadi dihapus.';
+      const msg = data.saved ? 'Catatan pribadi tersimpan.' : 'Catatan pribadi dihapus.';
+      status.textContent = msg;
+      window.TakarKuy?.toast(msg, 'success');
     } catch (error) {
-      status.textContent = error.message || 'Catatan gagal disimpan.';
+      const errMsg = error.message || 'Catatan gagal disimpan.';
+      status.textContent = errMsg;
+      window.TakarKuy?.toast(errMsg, 'error');
     } finally {
       buttons.forEach(button => { button.disabled = false; });
     }
@@ -31,7 +35,16 @@ if (form) {
     event.preventDefault();
     save(field.value);
   });
-  document.querySelector('#clear-recipe-note')?.addEventListener('click', () => {
-    if (!field.value.trim() || window.confirm('Hapus catatan pribadi untuk resep ini?')) save('');
+  document.querySelector('#clear-recipe-note')?.addEventListener('click', async () => {
+    if (!field.value.trim()) { save(''); return; }
+    const ok = window.TakarKuy?.confirm
+      ? await window.TakarKuy.confirm({
+          title: 'Hapus catatan pribadi?',
+          body: 'Catatan pribadi untuk resep ini akan dihapus.',
+          confirmLabel: 'Hapus',
+          danger: true,
+        })
+      : false;
+    if (ok) save('');
   });
 }

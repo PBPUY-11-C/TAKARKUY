@@ -87,6 +87,7 @@ if (detail) {
       if (current !== sequence) return;
       output.replaceChildren();
       externalIngredients.clear();
+      const fmtGrams = (g) => Number(g).toLocaleString('id-ID', { maximumFractionDigits: 1 });
       for (const item of data.external_ingredients || []) {
         externalIngredients.set(item.ingredient_code, item.grams);
         const label = document.createElement('label'); label.className = 'check-field external-ingredient';
@@ -96,7 +97,7 @@ if (detail) {
         checkbox.dataset.ingredientCode = item.ingredient_code;
         checkbox.dataset.grams = item.grams;
         const text = document.createElement('span');
-        text.textContent = `${item.name}: ${Number(item.grams).toFixed(1).replace(".", ",")} g tersedia di luar Pantry (stok Pantry tidak dikurangi untuk bagian ini).`;
+        text.textContent = `${item.name} · ${fmtGrams(item.grams)} g (dari luar Pantry)`;
         label.append(checkbox, text); output.append(label);
       }
       const heading = document.createElement('p');
@@ -104,25 +105,33 @@ if (detail) {
         ? (data.external_ingredients?.length
           ? 'Semua bahan tercukupi. Pemakaian stok Pantry yang akan dicatat:'
           : 'Stok cukup. Pemakaian yang akan dicatat:')
-        : 'Stok belum cukup:';
+        : 'Stok Pantry belum mencukupi untuk bahan berikut. Centang bahan yang kamu punya di luar Pantry, lalu periksa ulang:';
       output.append(heading);
       const names = new Map(data.ingredients.map(row => [row.ingredient_code, row.name]));
+      if (data.missing.length > 1) {
+        const markAllBtn = document.createElement('button');
+        markAllBtn.type = 'button';
+        markAllBtn.className = 'btn btn-secondary';
+        markAllBtn.style.marginBottom = '8px';
+        markAllBtn.textContent = 'Tandai semua dari luar Pantry';
+        markAllBtn.addEventListener('click', () => {
+          output.querySelectorAll('input[data-external-ingredient]').forEach((cb) => { cb.checked = true; });
+        });
+        output.append(markAllBtn);
+      }
       for (const row of data.missing) {
-        const line = document.createElement('p'); line.className = 'missing';
-        line.textContent = `${names.get(row.ingredient_code)}: kurang ${Number(row.grams).toFixed(1).replace(".", ",")} g`;
-        output.append(line);
         const label = document.createElement('label'); label.className = 'check-field external-ingredient';
         const checkbox = document.createElement('input'); checkbox.type = 'checkbox';
         checkbox.dataset.externalIngredient = 'true';
         checkbox.dataset.ingredientCode = row.ingredient_code;
         checkbox.dataset.grams = row.grams;
         const text = document.createElement('span');
-        text.textContent = `Saya punya kekurangan ${Number(row.grams).toFixed(1).replace(".", ",")} g ini di luar Pantry. Stok Pantry yang tersedia tetap akan dipakai. Centang lalu periksa ulang.`;
+        text.textContent = `${names.get(row.ingredient_code)} · kurang ${fmtGrams(row.grams)} g`;
         label.append(checkbox, text); output.append(label);
       }
       for (const row of data.batches) {
         const line = document.createElement('p');
-        line.textContent = `${row.name}: ${row.quantity} ${row.unit} (${Number(row.grams).toFixed(1).replace(".", ",")} g)${row.manual ? ' · manual' : ''}`;
+        line.textContent = `${row.name}: ${row.quantity} ${row.unit} (${fmtGrams(row.grams)} g)${row.manual ? ' · manual' : ''}`;
         output.append(line);
       }
       for (const batch of data.manual_batches) {

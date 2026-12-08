@@ -27,9 +27,16 @@
   // Minta konfirmasi sebelum meninggalkan halaman; dialog modal, atau window.confirm sebagai cadangan.
   function confirmLeave(action) {
     if (typeof popup.showModal !== 'function') {
-      if (window.confirm('Perubahan belum disimpan. Tinggalkan?')) {
-        leaving = true;
-        action();
+      if (window.TakarKuy?.confirm) {
+        window.TakarKuy.confirm({
+          title: 'Perubahan belum disimpan',
+          body: 'Tinggalkan halaman ini tanpa menyimpan?',
+          confirmLabel: 'Tinggalkan',
+          cancelLabel: 'Tetap di sini',
+          danger: true,
+        }).then((ok) => {
+          if (ok) { leaving = true; action(); }
+        });
       }
       return;
     }

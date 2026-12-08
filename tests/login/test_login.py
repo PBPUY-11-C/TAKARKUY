@@ -44,7 +44,7 @@ class AccountFlowTests(TestCase):
             self.assertContains(response, '<span class="avatar" aria-hidden="true">D</span>', html=True)
             self.assertContains(response, 'aria-label="Profil dan preferensi"')
             self.assertContains(response, f'href="{reverse("planner:show_planner")}"')
-            self.assertContains(response, 'action="/logout/"', count=1)
+            self.assertContains(response, 'action="/logout/"')
 
     def test_login_and_signup_have_explicit_link_back_to_landing(self):
         for page_name in ("login:login", "login:register"):
@@ -260,7 +260,7 @@ class AccountFlowTests(TestCase):
             response = self.client.get(reverse(name))
             self.assertContains(response, f'href="{reverse("home:show_dashboard")}"')
             self.assertContains(response, f'href="{reverse("login:show_profile")}"')
-            self.assertContains(response, 'action="/logout/"', count=1)
+            self.assertContains(response, 'action="/logout/"')
 
     def test_signup_and_login_post_require_csrf(self):
         client = Client(enforce_csrf_checks=True)

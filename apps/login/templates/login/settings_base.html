@@ -14,9 +14,9 @@
       <a href="{% url 'login:change_password' %}"{% if current == 'login:change_password' %} aria-current="page"{% endif %}>Keamanan Akun</a>
       <a href="{% url 'login:food_preferences' %}"{% if current == 'login:food_preferences' %} aria-current="page"{% endif %}>Preferensi Makanan &amp; Alergi</a>
       {% endwith %}
+      <form action="{% url 'login:logout' %}" method="post" data-confirm="Keluar dari akun TAKARKUY?" style="margin-top:8px;">{% csrf_token %}<button class="btn btn-danger" type="submit" style="width:100%;">Keluar dari Akun</button></form>
     </nav>
     <section class="profile-section settings-panel" aria-labelledby="settings-panel-title">
-      {% for message in messages %}<p class="success-message" role="status">{{ message }}</p>{% endfor %}
       {% if error %}<p class="form-errors" role="alert">{{ error }}</p>{% endif %}
       {% block settings_content %}{% endblock %}
     </section>

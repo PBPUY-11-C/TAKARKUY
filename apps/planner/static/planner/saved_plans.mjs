@@ -23,7 +23,16 @@ export function initSavedPlans() {
   document.querySelectorAll("[data-save-plan]").forEach((form) => form.addEventListener("submit", async (event) => {
     event.preventDefault();
     const replaceOriginal = event.submitter?.name === "replace_original";
-    if (replaceOriginal && !window.confirm("Ganti isi rencana asal dengan draft ini?")) return;
+    if (replaceOriginal) {
+      const ok = globalThis.TakarKuy?.confirm
+        ? await globalThis.TakarKuy.confirm({
+            title: "Ganti rencana asal?",
+            body: "Isi rencana asal akan diganti dengan draft ini.",
+            confirmLabel: "Ganti",
+          })
+        : false;
+      if (!ok) return;
+    }
     const buttons = [...form.querySelectorAll('button[type="submit"]')];
     const status = form.querySelector(".status");
     const title = form.querySelector('[name="title"]');
@@ -48,7 +57,15 @@ export function initSavedPlans() {
   }));
 
   document.querySelectorAll("[data-delete-plan]").forEach((button) => button.addEventListener("click", async () => {
-    if (!window.confirm(`Hapus rencana “${button.dataset.title}”? Stok pantry tidak berubah.`)) return;
+    const ok = globalThis.TakarKuy?.confirm
+      ? await globalThis.TakarKuy.confirm({
+          title: "Hapus rencana makan?",
+          body: `Rencana “${button.dataset.title}” akan dihapus. Stok pantry tidak berubah.`,
+          confirmLabel: "Hapus",
+          danger: true,
+        })
+      : false;
+    if (!ok) return;
     const row = button.closest("li");
     const list = row.parentElement;
     const next = row.nextSibling;
