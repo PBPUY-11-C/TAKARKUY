@@ -70,7 +70,7 @@ class MaintenanceTests(TestCase):
         generate.assert_not_called()
 
     def test_json_accept_header_returns_json_for_api_get(self):
-        response = self.client.get(reverse("pantry:recipe_matches"), HTTP_ACCEPT="application/json")
+        response = self.client.get(reverse("pantry:item_movements", args=[1]), HTTP_ACCEPT="application/json")
         self.assertEqual(response.status_code, 503)
         self.assertEqual(response.json()["retry_after"], 3600)
 
@@ -85,7 +85,7 @@ class MaintenanceTests(TestCase):
         downstream.assert_not_called()
 
     def test_named_api_get_returns_json_even_without_accept_header(self):
-        response = self.client.get(reverse("pantry:recipe_matches"))
+        response = self.client.get(reverse("pantry:item_movements", args=[1]))
         self.assertEqual(response.status_code, 503)
         self.assertEqual(response.json()["code"], "maintenance")
 

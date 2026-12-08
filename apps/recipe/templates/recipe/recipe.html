@@ -4,12 +4,8 @@
 {% block title %}{% if selected and not selection_error %}{{ selected.name }} — {% endif %}Buku Resep — TAKARKUY{% endblock %}
 
 {% block extra_head %}
-  <link rel="stylesheet" href="{% static 'recipe/modul4.css' %}?v=20261208-stitch2">
+  <link rel="stylesheet" href="{% static 'recipe/modul4.css' %}?v=20261208-ringkas">
   <script type="module" src="{% static 'recipe/book.js' %}"></script>
-  <script type="module" src="{% static 'recipe/cooking_mode.js' %}"></script>
-  <script type="module" src="{% static 'recipe/quality.js' %}"></script>
-  <script type="module" src="{% static 'recipe/reviews.js' %}"></script>
-  <script type="module" src="{% static 'recipe/notes.js' %}"></script>
   <script type="module" src="{% static 'recipe/servings.js' %}"></script>
   <script src="{% static 'recipe/image_fallback.js' %}" defer></script>
 {% endblock %}
@@ -104,11 +100,9 @@
       </section>
     {% endif %}
 
-    <aside class="rb-extras" aria-label="Status bahan, favorit, dan riwayat masak">
+    <aside class="rb-extras" aria-label="Status bahan dan favorit">
       {% include 'recipe/partials/favorites_sidebar.html' %}
-      {% include 'recipe/partials/history_sidebar.html' %}
       {% include 'recipe/partials/status_legend.html' %}
     </aside>
   </main>
-  {% include 'recipe/partials/cooking_dialog.html' %}
 {% endblock %}

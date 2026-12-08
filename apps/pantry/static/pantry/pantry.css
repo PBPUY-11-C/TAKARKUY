@@ -139,7 +139,7 @@
 /* ---------- Grid & cards ---------- */
 .pt-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 24px; align-items: start; }
 .pt-stock { grid-column: 1 / -1; }
-.pt-lower > * { grid-column: span 6; }
+.pt-lower > * { grid-column: 1 / -1; }
 .pt-card {
   border: 1px solid var(--c-line); border-radius: 20px; overflow: hidden;
   background: var(--c-glass); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: var(--c-shadow);
