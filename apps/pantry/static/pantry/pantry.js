@@ -507,7 +507,7 @@ function expiryBadge(value) {
   if (days < 0) return { tone: "bad", label: "Kedaluwarsa" };
   if (days === 0) return { tone: "warn", label: "Hari ini" };
   if (days <= 3) return { tone: "warn", label: `${days} hari lagi` };
-  return { tone: "ok", label: `${days} hari lagi` };
+  return { tone: "ok", label: `Segar · ${days} hari` };
 }
 
 // Teks label opsi yang sedang dipilih pada select, atau string kosong.
@@ -534,7 +534,8 @@ function refreshSummary(row) {
   const quantityText = rawQuantity !== "" && Number.isFinite(quantity)
     ? quantity.toLocaleString("id-ID", { maximumFractionDigits: 3 })
     : rawQuantity;
-  get("[data-sum-qty]").textContent = `${quantityText} ${selectedText(get("[data-edit-unit]"))}`.trim();
+  const unit = get("[data-edit-unit]").value;
+  get("[data-sum-qty]").textContent = `${quantityText} ${unit === "pack" ? "bungkus" : unit}`.trim();
   get("[data-sum-location]").textContent = selectedText(get("[data-pantry-location]"));
 
   const expiry = get("[data-pantry-expiry]").value;
@@ -542,6 +543,7 @@ function refreshSummary(row) {
   const badgeNode = get("[data-sum-badge]");
   badgeNode.className = `exp-badge ${badge.tone}`;
   badgeNode.textContent = badge.label;
+  row.dataset.tone = badge.tone;
   const dateNode = get("[data-sum-date]");
   const date = parseIsoDate(expiry);
   dateNode.textContent = date ? dateFormat.format(date) : "";
@@ -572,6 +574,17 @@ document.querySelectorAll("[data-pantry-item]").forEach((row) => {
     panel.hidden = !open;
     toggle.setAttribute("aria-expanded", String(open));
     toggle.textContent = open ? "Tutup" : "Ubah";
+    syncStepper();
+  }
+  // Stepper +/- memakai simpan yang sama; dimatikan saat panel edit terbuka agar isian setengah jadi tidak ikut tersimpan.
+  const stepButtons = [...row.querySelectorAll("[data-qty-step]")];
+  const quantityInput = row.querySelector("[data-edit-quantity]");
+  const stepSize = () => (["g", "ml"].includes(row.querySelector("[data-edit-unit]").value) ? 50 : 1);
+  const currentQuantity = () => Number(String(quantityInput.value).replace(",", "."));
+  function syncStepper() {
+    stepButtons.forEach((stepButton) => {
+      stepButton.disabled = !panel.hidden || (stepButton.dataset.qtyStep === "-1" && !(currentQuantity() - stepSize() > 0));
+    });
   }
   // Menyimpan snapshot nilai form agar bisa dibatalkan, lalu membuka panel dan fokus ke nama.
   function openEdit() {
@@ -617,7 +630,7 @@ document.querySelectorAll("[data-pantry-item]").forEach((row) => {
   row.querySelector("[data-edit-ingredient]").addEventListener("change", () => {
     renamed = false;
   });
-  button.addEventListener("click", async () => {
+  async function saveDetails() {
     const location = locationInput.value;
     if (!expiryInput.checkValidity()) {
       expiryInput.reportValidity();
@@ -656,6 +669,7 @@ document.querySelectorAll("[data-pantry-item]").forEach((row) => {
       feedback(rowFeedback, "");
       refreshSummary(row);
       setPanel(false);
+      updateStockView();
       toggle.focus();
       feedback(summaryFeedback, "Tersimpan");
       setTimeout(() => feedback(summaryFeedback, ""), 4000);
@@ -665,8 +679,29 @@ document.querySelectorAll("[data-pantry-item]").forEach((row) => {
       button.disabled = false;
       locationInput.disabled = false;
       expiryInput.disabled = false;
+      syncStepper();
     }
-  });
+  }
+  button.addEventListener("click", saveDetails);
+  stepButtons.forEach((stepButton) => stepButton.addEventListener("click", async () => {
+    if (!panel.hidden || button.disabled) return;
+    const before = quantityInput.value;
+    const next = Math.round((currentQuantity() + Number(stepButton.dataset.qtyStep) * stepSize()) * 1000) / 1000;
+    if (!(next > 0)) return;
+    quantityInput.value = String(next);
+    const version = row.dataset.version;
+    stepButtons.forEach((other) => { other.disabled = true; });
+    await saveDetails();
+    if (row.dataset.version === version) {
+      quantityInput.value = before;
+      feedback(summaryFeedback, rowFeedback.textContent || "Jumlah gagal disimpan.", true);
+      window.TakarKuy?.toast(rowFeedback.textContent || "Jumlah gagal disimpan.", "error");
+    }
+    updateStockView();
+    syncStepper();
+    stepButton.focus?.();
+  }));
+  syncStepper();
   row.querySelector(".pantry-history").addEventListener("click", async () => {
     const output = row.querySelector("[data-history-output]");
     try {
@@ -703,6 +738,7 @@ document.querySelectorAll("[data-pantry-item]").forEach((row) => {
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Bahan gagal dihapus. Coba lagi, ya.");
       row.remove();
+      updateStockView();
       window.TakarKuy?.toast(`${deleteButton.dataset.itemName} dihapus dari Pantry.`, "success");
       if (!document.querySelector("[data-pantry-item]")) window.location.reload();
     } catch (error) {
@@ -833,7 +869,7 @@ window.addEventListener("pagehide", () => {
 
     const items = [
       ...document.querySelectorAll(
-        ".stock-table tbody[data-pantry-item]"
+        ".stock-table [data-pantry-item]"
       ),
     ];
 
@@ -911,3 +947,91 @@ window.addEventListener("pagehide", () => {
     initExpiryFilter();
   }
 })();
+
+// Filter chip lokasi + pencarian nama (client-side) di atas filter kedaluwarsa; ikut menghitung badge hampir kedaluwarsa.
+let activeLocation = "all";
+function updateStockView() {
+  const rows = [...document.querySelectorAll(".stock-table [data-pantry-item]")].filter((row) => row.isConnected !== false && !row.removed);
+  const query = (document.getElementById("pantry-search")?.value || "").trim().toLowerCase();
+  const counts = { all: rows.length };
+  let visible = 0;
+  let expiring = 0;
+  rows.forEach((row) => {
+    const location = row.querySelector("[data-pantry-location]")?.value || "";
+    counts[location] = (counts[location] || 0) + 1;
+    if (row.dataset.tone === "warn") expiring += 1;
+    const name = (row.querySelector("[data-sum-name]")?.textContent || "").toLowerCase();
+    const match = (activeLocation === "all" || location === activeLocation) && (!query || name.includes(query));
+    row.classList?.toggle("is-filtered", !match);
+    if (match && !row.hidden) visible += 1;
+  });
+  document.querySelectorAll("[data-location-filter]").forEach((chip) => {
+    const count = chip.querySelector?.("[data-location-count]");
+    if (count && chip.dataset?.locationFilter) count.textContent = String(counts[chip.dataset.locationFilter] || 0);
+  });
+  const badge = document.getElementById("pantry-expiring");
+  if (badge) {
+    badge.textContent = `${expiring} bahan hampir kedaluwarsa`;
+    badge.hidden = !expiring;
+  }
+  const empty = document.getElementById("pantry-filter-empty");
+  if (empty) empty.hidden = !rows.length || visible > 0;
+  const result = document.getElementById("expiry-filter-result");
+  if (result && rows.length) result.textContent = `Menampilkan ${visible} dari ${rows.length} bahan.`;
+}
+
+document.querySelectorAll("[data-location-filter]").forEach((chip) => {
+  if (!chip.dataset?.locationFilter) return;
+  chip.addEventListener("click", () => {
+    activeLocation = chip.dataset.locationFilter;
+    document.querySelectorAll("[data-location-filter]").forEach((other) => {
+      other.setAttribute("aria-pressed", String(other === chip));
+    });
+    updateStockView();
+  });
+});
+document.getElementById("pantry-search")?.addEventListener("input", updateStockView);
+// Terdaftar setelah filter kedaluwarsa (IIFE di atas) sehingga hitungan akhir menggabungkan semua filter.
+document.getElementById("expiry-filter")?.addEventListener("change", updateStockView);
+updateStockView();
+
+// Tombol "Tambah Bahan" membuka form manual dalam dialog.
+const manualDialog = document.getElementById("manual-dialog");
+if (manualDialog && typeof manualDialog.showModal === "function") {
+  const manualOpener = document.getElementById("manual-open");
+  manualOpener.addEventListener("click", () => {
+    manualDialog.showModal();
+    document.getElementById("ingredient-name").focus();
+  });
+  manualDialog.querySelectorAll("[data-dialog-close]").forEach((button) => button.addEventListener("click", () => manualDialog.close()));
+  manualDialog.addEventListener("click", (event) => { if (event.target === manualDialog) manualDialog.close(); });
+  manualDialog.addEventListener("close", () => manualOpener.focus());
+}
+
+// "Pindai Struk" (header) dan "Pilih Foto Struk Sekarang" (panduan) membuka pemilih foto; kartu pindai digulir ke layar.
+const scanCard = document.getElementById("scan-card");
+function pickReceipt() {
+  scanCard?.scrollIntoView?.({ behavior: "smooth", block: "start" });
+  if (!fileInput.disabled) fileInput.click?.();
+}
+document.getElementById("pantry-scan-open")?.addEventListener("click", pickReceipt);
+document.getElementById("receipt-guide-pick")?.addEventListener("click", pickReceipt);
+
+// Seret-lepas foto struk ke zona unggah memakai alur change yang sama.
+const dropZone = document.getElementById("receipt-drop");
+if (dropZone && typeof DataTransfer !== "undefined") {
+  ["dragenter", "dragover"].forEach((name) => dropZone.addEventListener(name, (event) => {
+    event.preventDefault();
+    dropZone.classList.add("is-over");
+  }));
+  ["dragleave", "drop"].forEach((name) => dropZone.addEventListener(name, () => dropZone.classList.remove("is-over")));
+  dropZone.addEventListener("drop", (event) => {
+    event.preventDefault();
+    const file = event.dataTransfer?.files?.[0];
+    if (!file || fileInput.disabled) return;
+    const transfer = new DataTransfer();
+    transfer.items.add(file);
+    fileInput.files = transfer.files;
+    fileInput.dispatchEvent(new Event("change"));
+  });
+}

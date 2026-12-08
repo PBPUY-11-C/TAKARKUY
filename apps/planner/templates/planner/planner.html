@@ -4,7 +4,7 @@
 {% block body_class %}has-app-nav planner-page{% endblock %}
 {% block extra_head %}
   <meta name="description" content="Rencana makan TAKARKUY dari budget, katalog resep, dan harga bahan.">
-  <link rel="stylesheet" href="{% static 'planner/planner.css' %}?v=20261029-ganti">
+  <link rel="stylesheet" href="{% static 'planner/planner.css' %}?v=20261208-stitch2">
   {% if remembered_url %}
   <script>
     // Reopen the last plan only in a tab that already showed it (sessionStorage ends with the tab).
@@ -13,226 +13,266 @@
   {% endif %}
 {% endblock %}
 {% block content %}
-  <main id="main" class="page">
-    <div class="page-heading">
-      <h1>Rencana Makan</h1>
-      <nav class="plan-nav" aria-label="Navigasi rencana">
-        <button type="button" class="pill-link" data-open-dialog="rencana-saya">Rencana Tersimpan · <span data-saved-count>{{ saved_plans|length }}</span></button>
-        <a class="pill-link pill-dark" href="{% url 'planner:show_planner' %}?new=1" data-swap>Buat Rencana</a>
-      </nav>
-    </div>
-    <p id="plan-feedback" class="plan-feedback" role="status" aria-live="polite">{% if plan_missing %}Rencana ini sudah dihapus atau nggak ditemukan.{% endif %}</p>
-
-    <form class="planner-form card" method="post" action="{% url 'planner:show_planner' %}#hasil" novalidate>
-      {% csrf_token %}
-      {{ form.allergens }}
-      {% if plan %}<input type="hidden" name="plan_id" value="{{ plan.pk }}"><input type="hidden" name="version" value="{{ plan.version }}">{% else %}<input type="hidden" name="new_plan" value="1">{% endif %}
-      <div class="form-row">
-        <div class="field field-budget">
-          <label for="{{ form.budget.id_for_label }}">Budget</label>
-          <div class="input-box"><span aria-hidden="true">Rp</span>{{ form.budget }}</div>
-        </div>
-        <div class="field">
-          <label for="{{ form.days.id_for_label }}">Hari</label>
-          <div class="stepper" data-stepper><button type="button" data-step="-1" aria-label="Kurangi hari" hidden>−</button>{{ form.days }}<button type="button" data-step="1" aria-label="Tambah hari" hidden>+</button></div>
-        </div>
-        <div class="field">
-          <label for="{{ form.servings.id_for_label }}">Orang</label>
-          <div class="stepper" data-stepper><button type="button" data-step="-1" aria-label="Kurangi orang" hidden>−</button>{{ form.servings }}<button type="button" data-step="1" aria-label="Tambah orang" hidden>+</button></div>
-        </div>
-        <fieldset class="field">
-          <legend>Waktu makan</legend>
-          <div class="chips">{% for choice in form.meal_types %}<label class="choice-chip">{{ choice.tag }}<span>{{ choice.choice_label }}</span></label>{% endfor %}</div>
-        </fieldset>
-      </div>
-      <div class="form-row">
-        <fieldset class="field">
-          <legend>Target gizi</legend>
-          <div class="segmented">{% for choice in form.targets %}<label>{{ choice.tag }}<span>{{ choice.choice_label }}</span></label>{% endfor %}</div>
-        </fieldset>
-        <div class="field">
-          <label for="id_rice">Karbohidrat</label>
-          <select id="id_rice" name="rice" class="select-box">{% for value, label in staple_options %}<option value="{{ value }}"{% if value == rice_value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
-        </div>
-        <div class="form-spacer"></div>
-        <details class="avoid" data-avoid{% if form.exclude_ingredients.errors %} open{% endif %}>
-          <summary><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg>Hindari<span class="count" data-avoid-count{% if not avoid_count %} hidden{% endif %}>{{ avoid_count }}</span></summary>
-          <div class="avoid-panel">
-            <label for="{{ form.exclude_ingredients.id_for_label }}">Bahan yang dihindari</label>
-            <div class="avoid-chips" data-avoid-chips></div>
-            {{ form.exclude_ingredients }}
+  <main id="main" class="page pl">
+  {% if result and result.within_budget and not error %}
+    <section id="hasil" class="pl-results" aria-live="polite">
+      <header class="pl-hero">
+        <div class="pl-hero-text">
+          <div class="pl-hero-meta">
+            <span class="pl-hero-badge">{% if plan.status == 'saved' %}Tersimpan{% elif plan %}Draft{% else %}Pratinjau{% endif %} · {{ form.cleaned_data.days }} Hari</span>
+            <span>{{ form.cleaned_data.servings }} Orang · Target {% for choice in form.targets %}{% if choice.data.selected %}<span class="pl-target">{{ choice.choice_label|title }}</span>{% endif %}{% endfor %}</span>
           </div>
-        </details>
-        <button type="submit" class="primary-button">{% if plan.status == 'saved' %}Ganti semua menu{% else %}Buat rencana{% endif %}</button>
-      </div>
-      {% if not plan and active_draft %}
-      <input type="hidden" name="replace_draft_id" value="{{ active_draft.pk }}">
-      <input type="hidden" name="replace_draft_version" value="{{ active_draft.version }}">
-      <input type="hidden" name="replace_draft" value="1">
-      {% endif %}
-      {% if form.errors %}<ul class="form-errors" role="alert">{% for field in form %}{% for message in field.errors %}<li>{{ field.label }}: {{ message }}</li>{% endfor %}{% endfor %}{% for message in form.non_field_errors %}<li>{{ message }}</li>{% endfor %}</ul>{% endif %}
-    </form>
+          <h1>{% if plan %}{{ plan.title }}{% else %}Rencana Makan{% endif %}</h1>
+        </div>
+        <div class="pl-hero-side">
+          <div class="pl-hero-budget">
+            <div class="pl-hero-budget-head"><span>Estimasi Total Belanja</span><span class="pl-hero-chip">Sisa {{ result.difference|rupiah }}</span></div>
+            <p class="big">{{ result.net_total|rupiah }} <span>/ {{ form.cleaned_data.budget|rupiah }}</span></p>
+            <div class="pl-hero-bar"><span style="width:{% widthratio result.net_total form.cleaned_data.budget 100 %}%"></span></div>
+          </div>
+          <div class="pl-hero-actions">
+            <button type="button" class="pl-ghost" data-open-dialog="rencana-saya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v16l-6-4-6 4Z"/></svg>Tersimpan · <span data-saved-count>{{ saved_plans|length }}</span></button>
+            <a class="pl-ghost" href="{% url 'planner:show_planner' %}?new=1" data-swap><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Rencana Baru</a>
+          </div>
+        </div>
+      </header>
 
-    <section id="hasil" class="results" aria-live="polite">
-      {% if halal_warning %}<p class="notice notice-warn">Rencana ini memuat menu yang tidak sesuai preferensi halal terbaru. Ganti menunya atau buat rencana baru.</p>{% endif %}
-      {% if allergy_warning %}<p class="notice notice-warn">Rencana lama memiliki bahan yang tidak sesuai alergi terbaru atau belum ditinjau. Ganti menunya atau buat rencana baru.</p>{% endif %}
-      {% if error %}
-        <p class="notice notice-warn"><strong>Rencana belum bisa dihitung.</strong> {{ error }}</p>
-      {% elif result %}
-        {% if result.missing_meal_labels %}<p class="notice notice-warn">Belum ada menu yang cocok untuk {{ result.missing_meal_labels|join:", " }}.</p>{% endif %}
-        {% if result.unmatched_exclusions %}<p class="notice notice-warn">Tidak ditemukan di resep: {{ result.unmatched_exclusions|join:", " }}.</p>{% endif %}
-        {% if not result.within_budget %}
-        <div class="card infeasible">
+      <p id="plan-feedback" class="pl-feedback" role="status" aria-live="polite">{% if plan_missing %}Rencana ini sudah dihapus atau nggak ditemukan.{% endif %}</p>
+      {% if halal_warning %}<p class="pl-notice">Rencana ini memuat menu yang tidak sesuai preferensi halal terbaru. Ganti menunya atau buat rencana baru.</p>{% endif %}
+      {% if allergy_warning %}<p class="pl-notice">Rencana lama memiliki bahan yang tidak sesuai alergi terbaru atau belum ditinjau. Ganti menunya atau buat rencana baru.</p>{% endif %}
+      {% if result.missing_meal_labels %}<p class="pl-notice">Belum ada menu yang cocok untuk {{ result.missing_meal_labels|join:", " }}.</p>{% endif %}
+      {% if result.unmatched_exclusions %}<p class="pl-notice">Tidak ditemukan di resep: {{ result.unmatched_exclusions|join:", " }}.</p>{% endif %}
+
+      <div class="pl-tabbar">
+        <div class="pl-tabs" role="tablist" aria-label="Bagian Rencana Makan" data-plan-tabs hidden>
+          <button type="button" role="tab" data-plan-tab="jadwal" aria-controls="tab-jadwal">Jadwal Menu</button>
+          <button type="button" role="tab" data-plan-tab="belanja" aria-controls="tab-belanja">Daftar Belanja</button>
+          <button type="button" role="tab" data-plan-tab="gizi" aria-controls="tab-gizi">Ringkasan Gizi</button>
+          <button type="button" role="tab" data-plan-tab="atur" aria-controls="tab-atur">Atur Ulang</button>
+        </div>
+        {% if result.stock_used or pantry_saving %}
+        <p class="pl-pantry-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3.5 11.6 8a3 3 0 0 0 1.9 1.9L18 11.5l-4.5 1.6a3 3 0 0 0-1.9 1.9L10 19.5 8.4 15a3 3 0 0 0-1.9-1.9L2 11.5 6.5 9.9A3 3 0 0 0 8.4 8Z"/></svg>{% if result.stock_used %}Stok Pantry terpakai — nilai menu {{ result.total|rupiah }}, sebagian dari Pantry{% else %}Stok Pantry bisa menghemat ±{{ pantry_saving|rupiah }}{% endif %}</p>
+        {% endif %}
+      </div>
+
+      <div class="pl-grid">
+        <div class="pl-main">
+          <div id="tab-jadwal" class="pl-panel" role="tabpanel" data-plan-panel="jadwal">
+            <section class="pl-card pl-schedule" aria-labelledby="jadwal-title">
+              <div class="pl-card-head">
+                <h2 id="jadwal-title">Jadwal Menu</h2>
+                <div class="pl-day-tabs" data-day-tabs hidden>{% for day in display_schedule %}<button type="button" data-day-tab="{{ day.number }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}">Hari {{ day.number }}</button>{% endfor %}</div>
+              </div>
+              {% for day in display_schedule %}
+              <div class="pl-day-panel" data-day-panel="{{ day.number }}">
+                <h3 class="pl-day-title">Hari {{ day.number }}{% if day.date %} <span>· {{ day.date|date:'l, d M Y' }}</span>{% endif %}{% if result.protein_floor or result.calorie_cap %} <span class="pl-day-nutrition">· {{ day.protein }} g protein · {{ day.calories }} kkal / orang</span>{% endif %}</h3>
+                <div class="pl-rows">
+                  {% for meal in day.meals %}
+                  <article class="pl-meal">
+                    {% if meal.photo %}<img class="pl-meal-photo" src="{{ meal.photo.image_url }}" alt="" title="Foto: {{ meal.photo.creator }} ({{ meal.photo.license_name }})" loading="lazy">{% else %}<span class="pl-meal-photo pl-meal-photo-empty" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12h16a8 8 0 0 1-16 0Z"/><path d="M9 8c0-2 2-2 2-4M14 8c0-2 2-2 2-4"/></svg></span>{% endif %}
+                    <div class="pl-meal-body">
+                      <span class="pl-meal-label">{{ meal.label }}</span>
+                      <h4>{{ meal.name }}{% if meal.with_rice %} + Nasi{% elif meal.staple %} + {{ meal.staple.label }}{% endif %}{% if meal.cooked %} <span class="pl-status">Sudah masak</span>{% elif meal.skipped %} <span class="pl-status pl-status-muted">Dilewati</span>{% endif %}</h4>
+                      <p>{{ meal.cost|rupiah }} · {{ meal.calories }} kkal/porsi{% if meal.expiring_stock %} · <span class="pl-pantry-note">Pakai stok: {{ meal.expiring_stock|join:", " }}</span>{% endif %}</p>
+                    </div>
+                    <div class="pl-meal-actions">
+                      <a class="pl-btn-outline pl-btn-sm" href="{% url 'recipe:show_recipes' %}?{% if meal.planned_meal_id %}slot={{ meal.planned_meal_id }}{% else %}recipe={{ meal.recipe_code|urlencode }}{% endif %}">Resep</a>
+                      {% if plan and not meal.cooked %}<button class="pl-btn-outline pl-btn-sm" type="button" data-replace-menu data-day="{{ day.number }}" data-meal="{{ meal.type }}" data-label="{{ meal.label }}" data-name="{{ meal.name }}" data-total="{{ result.net_total }}" data-budget="{{ form.cleaned_data.budget }}" data-alternatives-url="{% url 'planner:recipe_alternatives' plan.pk %}" data-preview-url="{% url 'planner:preview_plan' plan.pk %}" data-version="{{ plan.version }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>Ganti</button>{% endif %}
+                    </div>
+                  </article>
+                  {% endfor %}
+                </div>
+              </div>
+              {% endfor %}
+            </section>
+          </div>
+
+          <div id="tab-belanja" class="pl-panel" role="tabpanel" data-plan-panel="belanja">
+            {% for group in shopping_groups %}
+            {% with key=group.name|lower %}
+            <article class="pl-card pl-shop-group">
+              <div class="pl-card-head">
+                <div class="pl-shop-title">
+                  <span class="pl-cat pl-cat-{% if key == 'protein' or key == 'karbohidrat' or key == 'sayur' or key == 'buah' %}{{ key }}{% else %}lainnya{% endif %}" aria-hidden="true"><svg viewBox="0 0 24 24">{% if key == "protein" %}<path d="M15.5 4.5a4 4 0 0 1 0 5.7l-5 5-4.2-4.2 5-5a4 4 0 0 1 4.2-1.5Z"/><path d="M8.3 13.3 4.5 17a1.8 1.8 0 1 0 2.5 2.5l3.8-3.7"/>{% elif key == "karbohidrat" %}<path d="M12 21V8"/><path d="M12 8c-2.5-1-4-3.4-4-6 2.6 0 4 2 4 4.5C12 4 13.4 2 16 2c0 2.6-1.5 5-4 6Z"/><path d="M12 14c-2.5-.6-4.5-2.6-4.5-5 2.5 0 4.5 2 4.5 4.5 0-2.5 2-4.5 4.5-4.5 0 2.4-2 4.4-4.5 5Z"/>{% elif key == "sayur" %}<path d="M5 19c0-8 5-14 15-15-1 10-7 15-15 15Z"/><path d="M5 19 14 10"/>{% elif key == "buah" %}<path d="M12 8c-4-2-8 1-7 6s4 8 7 6c3 2 6-1 7-6s-3-8-7-6Z"/><path d="M12 8c0-2 1-4 3-5"/>{% else %}<path d="M4 12h16a8 8 0 0 1-16 0Z"/><path d="M9 8c0-2 2-2 2-4M14 8c0-2 2-2 2-4"/>{% endif %}</svg></span>
+                  <h2>{{ group.name }}</h2>
+                </div>
+                <span class="pl-meta">{{ group.items|length }} item · {{ group.subtotal|rupiah }}</span>
+              </div>
+              <ul class="pl-rows">
+                {% for item in group.items %}
+                <li class="pl-shop-item{% if item.to_buy == 0 or item.added_to_pantry %} is-covered{% endif %}">
+                  <span class="pl-tick" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 12.5 4 4L18 8.5"/></svg></span>
+                  <div class="pl-shop-text">
+                    <span class="pl-shop-name"><span>{{ item.name }}</span>{% if item.added_to_pantry %} <span class="pl-tag">Sudah di Pantry</span>{% elif item.to_buy == 0 %} <span class="pl-tag">Ada di Pantry</span>{% elif item.in_pantry %} <span class="pl-tag pl-tag-soft">Sebagian di Pantry</span>{% endif %}</span>
+                    <span class="pl-shop-qty">{% if item.purchase_units %}{{ item.purchase_units }} {{ item.purchase_unit }} · {% endif %}{{ item.quantity }} g{% if item.in_pantry and item.to_buy %} · perlu beli {{ item.to_buy }} g{% endif %}</span>
+                  </div>
+                  <span class="pl-shop-cost">{{ item.cost|rupiah }}</span>
+                </li>
+                {% endfor %}
+              </ul>
+            </article>
+            {% endwith %}
+            {% endfor %}
+          </div>
+
+          <div id="tab-gizi" class="pl-panel" role="tabpanel" data-plan-panel="gizi">
+            <section class="pl-card pl-nutrition-card" aria-labelledby="gizi-title">
+              <div class="pl-card-head"><h2 id="gizi-title">Ringkasan Gizi</h2><span class="pl-meta">Rata-rata harian / orang</span></div>
+              <div class="pl-nutrition">
+                {% for ring in nutrition_rings %}
+                <div class="pl-nutrient pl-nutrient-{{ ring.key }}">
+                  <svg class="pl-ring" viewBox="0 0 56 56" role="img" aria-label="{{ ring.value }} {{ ring.label }}, {{ ring.percent }}% dari acuan label gizi {{ ring.reference }}">
+                    <circle class="pl-ring-track" cx="28" cy="28" r="24" pathLength="100"/>
+                    <circle class="pl-ring-fill" cx="28" cy="28" r="24" pathLength="100" stroke-dasharray="{{ ring.percent }} 100"/>
+                    <g class="pl-ring-icon" transform="translate(18 18)">
+                      {% if ring.key == "energy" %}<path d="M10 2c1 3 4 4.5 4 8.5a4 4 0 0 1-8 0c0-2 1-3 2-4 0 1.5.8 2.5 2 2.5 0-2.5-1.5-4.5 0-7Z"/>
+                      {% elif ring.key == "protein" %}<path d="M13.5 3.5a3.5 3.5 0 0 1 0 5l-4 4-3-3 4-4a3.5 3.5 0 0 1 3-2Z"/><path d="M6.5 9.5 3 13a1.5 1.5 0 1 0 2 2l.5-.5a1.5 1.5 0 1 0 2-2L10.5 9"/>
+                      {% elif ring.key == "carbs" %}<path d="M10 18V6"/><path d="M10 6c-2-1-3-3-3-5 2 0 3 1.5 3 3.5 0-2 1-3.5 3-3.5 0 2-1 4-3 5Z"/><path d="M10 11c-2-.5-3.5-2-3.5-4 2 0 3.5 1.5 3.5 3.5 0-2 1.5-3.5 3.5-3.5 0 2-1.5 3.5-3.5 4Z"/>
+                      {% else %}<path d="M10 2.5S4.5 8.5 4.5 12a5.5 5.5 0 0 0 11 0C15.5 8.5 10 2.5 10 2.5Z"/>{% endif %}
+                    </g>
+                  </svg>
+                  <strong>{{ ring.value }}</strong>
+                  <span>{{ ring.label }}</span>
+                  <small>{{ ring.percent }}% acuan</small>
+                </div>
+                {% endfor %}
+              </div>
+              {% if result.protein_floor or result.calorie_cap %}<p class="pl-meta">Target {% if result.protein_floor %}≥ {{ result.protein_floor }} g protein{% endif %}{% if result.protein_floor and result.calorie_cap %} · {% endif %}{% if result.calorie_cap %}≤ {{ result.calorie_cap }} kkal{% endif %}</p>{% endif %}
+            </section>
+          </div>
+
+          <div id="tab-atur" class="pl-panel" role="tabpanel" data-plan-panel="atur">
+            {% include "planner/planner_form.html" %}
+          </div>
+        </div>
+
+        <aside class="pl-aside">
+          {% if plan %}
+          <form class="pl-card pl-save" data-save-plan data-url="{% url 'planner:save_plan' plan.pk %}" data-version="{{ plan.version }}">
+            <div class="pl-aside-head">
+              <h2>Simpan Rencana</h2>
+              <p class="pl-meta">Status <span class="status">· {% if plan.status == 'draft' %}Draft{% else %}Tersimpan{% endif %}</span></p>
+            </div>
+            <div class="pl-field">
+              <label for="plan-title" class="pl-label">Nama Rencana</label>
+              <input id="plan-title" class="pl-input" name="title" maxlength="100" required value="{{ plan.title }}">
+            </div>
+            <div class="pl-field">
+              <label for="plan-start" class="pl-label">Mulai</label>
+              <input id="plan-start" class="pl-input" name="starts_on" type="date" value="{{ start_value|date:'Y-m-d' }}" min="{{ start_min|date:'Y-m-d' }}" max="{{ start_max|date:'Y-m-d' }}"{% if date_locked %} disabled title="Sudah ada menu yang dimasak"{% endif %}>
+            </div>
+            <p class="pl-save-error" role="alert" data-save-error hidden></p>
+            <button class="pl-btn-primary" type="submit">{% if plan.status == 'draft' %}Simpan Rencana{% else %}Simpan Perubahan{% endif %}</button>
+            {% if plan.status == 'draft' and plan.source_plan_id %}<button class="pl-btn-text" type="submit" name="replace_original" value="yes">Simpan ke rencana asal</button>{% endif %}
+          </form>
+          {% endif %}
+
+          <section class="pl-card pl-summary" aria-labelledby="belanja-title">
+            <div class="pl-aside-head">
+              <h2 id="belanja-title">Ringkasan Belanja</h2>
+              <p class="pl-meta">Total sudah dibulatkan ke ukuran kemasan beli.</p>
+            </div>
+            <dl class="pl-summary-rows">
+              <div><dt>Total Item Belanja</dt><dd>{{ item_count }} bahan · {{ form.cleaned_data.days }} hari</dd></div>
+              {% for row in shopping_summary %}<div><dt>{{ row.label }} <small>({{ row.count }})</small></dt><dd>{{ row.subtotal|rupiah }}</dd></div>{% endfor %}
+              {% if result.stock_used %}<div><dt>Nilai menu</dt><dd>{{ result.total|rupiah }}</dd></div>{% elif pantry_saving %}<div><dt>Hemat dari Pantry</dt><dd class="pl-accent-text">± {{ pantry_saving|rupiah }}</dd></div>{% endif %}
+              <div class="pl-summary-total"><dt>Sisa Estimasi Belanja</dt><dd>{{ result.net_total|rupiah }}</dd></div>
+            </dl>
+            <div class="pl-summary-actions">
+              {% if plan.status == 'saved' and pantry_items %}<button type="button" class="pl-btn-primary" data-open-dialog="pantry-dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 12.5 4 4L14 8.5M10 16.5l1 1 9-9"/></svg>Masukkan ke Pantry</button>{% endif %}
+              {% if plan %}<a class="pl-btn-outline" href="{% url 'planner:download_shopping_list' plan.pk %}" download><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Unduh Daftar Belanja (PDF)</a>{% endif %}
+            </div>
+          </section>
+        </aside>
+      </div>
+    </section>
+  {% else %}
+    <div class="pl-head">
+      <div>
+        <span class="pl-eyebrow">Smart Meal Planner</span>
+        <h1>Buat Rencana Makan Baru</h1>
+        <p>Atur budget, durasi, dan target gizimu dalam satu halaman — TAKARKUY otomatis menyusun menu dan daftar belanjanya.</p>
+      </div>
+      <button type="button" class="pl-btn-outline" data-open-dialog="rencana-saya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v16l-6-4-6 4Z"/></svg>Rencana Tersimpan · <span data-saved-count>{{ saved_plans|length }}</span></button>
+    </div>
+    <p id="plan-feedback" class="pl-feedback" role="status" aria-live="polite">{% if plan_missing %}Rencana ini sudah dihapus atau nggak ditemukan.{% endif %}</p>
+
+    <div class="pl-split">
+      {% include "planner/planner_form.html" %}
+      <aside id="hasil" class="pl-side" aria-live="polite">
+        {% if halal_warning %}<p class="pl-notice">Rencana ini memuat menu yang tidak sesuai preferensi halal terbaru. Ganti menunya atau buat rencana baru.</p>{% endif %}
+        {% if allergy_warning %}<p class="pl-notice">Rencana lama memiliki bahan yang tidak sesuai alergi terbaru atau belum ditinjau. Ganti menunya atau buat rencana baru.</p>{% endif %}
+        {% if error %}
+        <div class="pl-card pl-preview pl-infeasible">
+          <span class="pl-preview-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 2 20h20Z"/><path d="M12 10v4M12 17h.01"/></svg></span>
+          <h2>Rencana belum bisa dihitung</h2>
+          <p>{{ error }}</p>
+        </div>
+        {% elif result %}
+        {% if result.missing_meal_labels %}<p class="pl-notice">Belum ada menu yang cocok untuk {{ result.missing_meal_labels|join:", " }}.</p>{% endif %}
+        {% if result.unmatched_exclusions %}<p class="pl-notice">Tidak ditemukan di resep: {{ result.unmatched_exclusions|join:", " }}.</p>{% endif %}
+        <div class="pl-card pl-preview pl-infeasible">
+          <span class="pl-preview-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 2 20h20Z"/><path d="M12 10v4M12 17h.01"/></svg></span>
           <h2>Budget belum cukup</h2>
           <p>Paling hemat {{ result.minimum_budget|rupiah }} untuk {{ form.cleaned_data.days }} hari × {{ form.cleaned_data.servings }} orang (kurang {{ result.difference|rupiah }}).</p>
-          <ul class="suggestions">
-            <li>Naikkan budget ke {{ result.minimum_budget|rupiah }}</li>
-            {% if result.feasible_days %}<li>Atau kurangi jadi {{ result.feasible_days }} hari</li>{% endif %}
-            {% if result.feasible_servings %}<li>Atau kurangi jadi {{ result.feasible_servings }} orang</li>{% endif %}
+          <ul class="pl-preview-stats">
+            <li><span>Naikkan budget ke</span><strong>{{ result.minimum_budget|rupiah }}</strong></li>
+            {% if result.feasible_days %}<li><span>Atau kurangi jadi</span><strong>{{ result.feasible_days }} hari</strong></li>{% endif %}
+            {% if result.feasible_servings %}<li><span>Atau kurangi jadi</span><strong>{{ result.feasible_servings }} orang</strong></li>{% endif %}
           </ul>
         </div>
         {% else %}
-        <div class="summary">
-          <div class="card summary-card">
-            <div class="summary-top"><span class="label">Belanja</span><span class="badge">Dalam Budget</span></div>
-            <p class="big">{{ result.net_total|rupiah }} <span>/ {{ form.cleaned_data.budget|rupiah }}</span></p>
-            <div class="bar"><span style="width:{% widthratio result.net_total form.cleaned_data.budget 100 %}%"></span></div>
-            <p class="muted">Sisa {{ result.difference|rupiah }}{% if result.stock_used %} · Nilai menu {{ result.total|rupiah }}, sebagian dari Pantry{% elif pantry_saving %} · Stok Pantry bisa menghemat ±{{ pantry_saving|rupiah }}{% endif %}</p>
-          </div>
-          <div class="card summary-card">
-            <span class="label">Rata-rata Gizi Harian / Orang</span>
-            <div class="nutrition">
-              {% for ring in nutrition_rings %}
-              <div class="nutrient nutrient-{{ ring.key }}">
-                <svg class="ring" viewBox="0 0 56 56" role="img" aria-label="{{ ring.value }} {{ ring.label }}, {{ ring.percent }}% dari acuan label gizi {{ ring.reference }}">
-                  <circle class="ring-track" cx="28" cy="28" r="24" pathLength="100"/>
-                  <circle class="ring-fill" cx="28" cy="28" r="24" pathLength="100" stroke-dasharray="{{ ring.percent }} 100"/>
-                  <g class="ring-icon" transform="translate(18 18)">
-                    {% if ring.key == "energy" %}<path d="M10 2c1 3 4 4.5 4 8.5a4 4 0 0 1-8 0c0-2 1-3 2-4 0 1.5.8 2.5 2 2.5 0-2.5-1.5-4.5 0-7Z"/>
-                    {% elif ring.key == "protein" %}<path d="M13.5 3.5a3.5 3.5 0 0 1 0 5l-4 4-3-3 4-4a3.5 3.5 0 0 1 3-2Z"/><path d="M6.5 9.5 3 13a1.5 1.5 0 1 0 2 2l.5-.5a1.5 1.5 0 1 0 2-2L10.5 9"/>
-                    {% elif ring.key == "carbs" %}<path d="M10 18V6"/><path d="M10 6c-2-1-3-3-3-5 2 0 3 1.5 3 3.5 0-2 1-3.5 3-3.5 0 2-1 4-3 5Z"/><path d="M10 11c-2-.5-3.5-2-3.5-4 2 0 3.5 1.5 3.5 3.5 0-2 1.5-3.5 3.5-3.5 0 2-1.5 3.5-3.5 4Z"/>
-                    {% else %}<path d="M10 2.5S4.5 8.5 4.5 12a5.5 5.5 0 0 0 11 0C15.5 8.5 10 2.5 10 2.5Z"/>{% endif %}
-                  </g>
-                </svg>
-                <strong>{{ ring.value }}</strong>
-                <span>{{ ring.label }}</span>
-              </div>
-              {% endfor %}
-            </div>
-            {% if result.protein_floor or result.calorie_cap %}<p class="muted">Target {% if result.protein_floor %}≥ {{ result.protein_floor }} g protein{% endif %}{% if result.protein_floor and result.calorie_cap %} · {% endif %}{% if result.calorie_cap %}≤ {{ result.calorie_cap }} kkal{% endif %}</p>{% endif %}
-          </div>
-          {% if plan %}
-          <form class="card summary-card plan-save" data-save-plan data-url="{% url 'planner:save_plan' plan.pk %}" data-version="{{ plan.version }}">
-            <label for="plan-title" class="label">Judul rencana <span class="status">· {% if plan.status == 'draft' %}Draft{% else %}Tersimpan{% endif %}</span></label>
-            <input id="plan-title" name="title" maxlength="100" required value="{{ plan.title }}">
-            <div class="plan-save-row">
-              <div class="plan-date">
-                <label for="plan-start" class="label">Mulai</label>
-                <input id="plan-start" name="starts_on" type="date" value="{{ start_value|date:'Y-m-d' }}" min="{{ start_min|date:'Y-m-d' }}" max="{{ start_max|date:'Y-m-d' }}"{% if date_locked %} disabled title="Sudah ada menu yang dimasak"{% endif %}>
-              </div>
-              <button class="primary-button" type="submit">{% if plan.status == 'draft' %}Simpan Rencana{% else %}Simpan Perubahan{% endif %}</button>
-            </div>
-            <p class="save-error" role="alert" data-save-error hidden></p>
-            {% if plan.status == 'draft' and plan.source_plan_id %}<button class="link-button" type="submit" name="replace_original" value="yes">Simpan ke rencana asal</button>{% endif %}
-          </form>
-          {% endif %}
+        <div class="pl-card pl-preview">
+          <span class="pl-preview-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg></span>
+          <h2>Pratinjau Jadwalmu</h2>
+          <p>Belum ada rencana makan aktif. Tekan <strong>Buat Rencana Sekarang</strong> untuk melihat jadwal makan dan daftar belanjanya.</p>
+          <ul class="pl-preview-stats">
+            <li><span>Total Porsi Terjadwal</span><strong data-stitch-portions>—</strong></li>
+            <li><span>Batas Anggaran</span><strong class="pl-accent-text" data-stitch-budget>—</strong></li>
+            <li><span>Preferensi Aktif</span><strong data-stitch-prefs>—</strong></li>
+          </ul>
         </div>
-
-        <div class="result-grid">
-          <section class="card" aria-labelledby="jadwal-title">
-            <div class="card-head">
-              <h2 id="jadwal-title">Jadwal masak</h2>
-              <div class="day-tabs" data-day-tabs hidden>{% for day in display_schedule %}<button type="button" data-day-tab="{{ day.number }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}">Hari {{ day.number }}</button>{% endfor %}</div>
-            </div>
-            <div class="day-panels">
-            {% for day in display_schedule %}
-            <div class="day" data-day-panel="{{ day.number }}">
-              <h3 class="day-title"><span class="day-name">Hari {{ day.number }}</span>{% if day.date %} <span class="day-date">{{ day.date|date:'l, d M Y' }}</span>{% endif %}{% if result.protein_floor or result.calorie_cap %} <span class="day-nutrition">· {{ day.protein }} g protein · {{ day.calories }} kkal / orang</span>{% endif %}</h3>
-              {% for meal in day.meals %}
-              <article class="meal">
-                {% if meal.photo %}<img class="meal-photo" src="{{ meal.photo.image_url }}" alt="" title="Foto: {{ meal.photo.creator }} ({{ meal.photo.license_name }})" loading="lazy">{% else %}<div class="meal-photo meal-photo-empty" aria-hidden="true">♨</div>{% endif %}
-                <div class="meal-body">
-                  <span class="meal-label">{{ meal.label }}</span>
-                  <h4>{{ meal.name }}{% if meal.with_rice %} + Nasi{% elif meal.staple %} + {{ meal.staple.label }}{% endif %}{% if meal.cooked %} <span class="meal-status">Sudah masak</span>{% elif meal.skipped %} <span class="meal-status">Dilewati</span>{% endif %}</h4>
-                  <p>{{ meal.cost|rupiah }} · {{ meal.calories }} kkal/porsi{% if meal.expiring_stock %} · <span class="pantry-note">Pakai stok: {{ meal.expiring_stock|join:", " }}</span>{% endif %}</p>
-                </div>
-                <div class="meal-actions">
-                  <a class="link-button" href="{% url 'recipe:show_recipes' %}?{% if meal.planned_meal_id %}slot={{ meal.planned_meal_id }}{% else %}recipe={{ meal.recipe_code|urlencode }}{% endif %}">Resep</a>
-                  {% if plan and not meal.cooked %}<button class="secondary-button" type="button" data-replace-menu data-day="{{ day.number }}" data-meal="{{ meal.type }}" data-label="{{ meal.label }}" data-name="{{ meal.name }}" data-total="{{ result.net_total }}" data-budget="{{ form.cleaned_data.budget }}" data-alternatives-url="{% url 'planner:recipe_alternatives' plan.pk %}" data-preview-url="{% url 'planner:preview_plan' plan.pk %}" data-version="{{ plan.version }}">Ganti</button>{% endif %}
-                </div>
-              </article>
-              {% endfor %}
-            </div>
-            {% endfor %}
-            </div>
-          </section>
-
-          <section class="card shopping-card" aria-labelledby="belanja-title">
-            <h2 id="belanja-title">Daftar belanja</h2>
-            <p class="muted">{{ item_count }} bahan · {{ form.cleaned_data.days }} hari</p>
-            <ul class="shop-summary">
-              {% for row in shopping_summary %}
-              <li>
-                <span class="shop-icon shop-icon-{{ row.key }}" aria-hidden="true"><svg viewBox="0 0 24 24">{% if row.key == "protein" %}<path d="M15.5 4.5a4 4 0 0 1 0 5.7l-5 5-4.2-4.2 5-5a4 4 0 0 1 4.2-1.5Z"/><path d="M8.3 13.3 4.5 17a1.8 1.8 0 1 0 2.5 2.5l3.8-3.7"/>{% elif row.key == "karbohidrat" %}<path d="M12 21V8"/><path d="M12 8c-2.5-1-4-3.4-4-6 2.6 0 4 2 4 4.5C12 4 13.4 2 16 2c0 2.6-1.5 5-4 6Z"/><path d="M12 14c-2.5-.6-4.5-2.6-4.5-5 2.5 0 4.5 2 4.5 4.5 0-2.5 2-4.5 4.5-4.5 0 2.4-2 4.4-4.5 5Z"/>{% elif row.key == "sayur" %}<path d="M5 19c0-8 5-14 15-15-1 10-7 15-15 15Z"/><path d="M5 19 14 10"/>{% elif row.key == "buah" %}<path d="M12 8c-4-2-8 1-7 6s4 8 7 6c3 2 6-1 7-6s-3-8-7-6Z"/><path d="M12 8c0-2 1-4 3-5"/>{% else %}<path d="M4 12h16a8 8 0 0 1-16 0Z"/><path d="M9 8c0-2 2-2 2-4M14 8c0-2 2-2 2-4"/>{% endif %}</svg></span>
-                <span class="shop-name">{{ row.label }}<span class="muted">{{ row.count }} bahan</span></span>
-                <strong>{{ row.subtotal|rupiah }}</strong>
-              </li>
-              {% endfor %}
-            </ul>
-            <p class="shop-total"><span>Total</span><span>{{ result.total|rupiah }}</span></p>
-            <p class="muted">Total sudah dibulatkan ke ukuran kemasan beli.</p>
-            <div class="shop-actions">
-              {% if plan %}<a class="secondary-button download-button" href="{% url 'planner:download_shopping_list' plan.pk %}" download><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Unduh Daftar Belanja (PDF)</a>{% endif %}
-              {% if plan.status == 'saved' and pantry_items %}<button type="button" class="link-button" data-open-dialog="pantry-dialog">Sudah belanja? Masukkan ke Pantry</button>{% endif %}
-            </div>
-          </section>
-        </div>
-
         {% endif %}
-      {% elif not form.errors %}
-        <div class="card empty-state">
-          <h2>Rencanamu akan muncul di sini</h2>
-          <p class="muted">Atur budget dan waktu makan, lalu tekan Buat rencana.</p>
-        </div>
-      {% endif %}
-    </section>
+      </aside>
+    </div>
+  {% endif %}
 
-    <dialog id="rencana-saya" class="plan-dialog" aria-labelledby="saved-plans-title">
-      <div class="dialog-head">
-        <div><h2 id="saved-plans-title">Rencana Tersimpan</h2><p class="muted"><span data-saved-count>{{ saved_plans|length }}</span> rencana tersimpan</p></div>
-        <button type="button" class="icon-button" data-close-dialog aria-label="Tutup">×</button>
+    <dialog id="rencana-saya" class="pl-dialog" aria-labelledby="saved-plans-title">
+      <div class="pl-dialog-head">
+        <div><span class="pl-dialog-eyebrow"><span data-saved-count>{{ saved_plans|length }}</span> rencana tersimpan</span><h2 id="saved-plans-title">Rencana Tersimpan</h2></div>
+        <button type="button" class="pl-close" data-close-dialog aria-label="Tutup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       </div>
-      <div class="dialog-body">
+      <div class="pl-dialog-body">
         <ul class="saved-list">
           {% for saved in saved_plans %}
           <li>
-            <a class="saved-open" href="{% url 'planner:show_planner' %}?plan={{ saved.pk }}#hasil" data-swap>
+            <a class="pl-saved-open" href="{% url 'planner:show_planner' %}?plan={{ saved.pk }}#hasil" data-swap>
               <strong>{{ saved.title }}</strong>
               <span class="muted">{{ saved.starts_on|date:'d M Y' }} · {{ saved.inputs.days }} hari · {{ saved.inputs.servings }} orang · {{ saved.net_total|rupiah }}</span>
             </a>
-            <button class="danger-button" type="button" data-delete-plan data-plan-id="{{ saved.pk }}" data-url="{% url 'planner:delete_plan' saved.pk %}" data-version="{{ saved.version }}" data-title="{{ saved.title }}">Hapus</button>
+            <button class="pl-btn-danger" type="button" data-delete-plan data-plan-id="{{ saved.pk }}" data-url="{% url 'planner:delete_plan' saved.pk %}" data-version="{{ saved.version }}" data-title="{{ saved.title }}">Hapus</button>
           </li>
           {% empty %}
-          <li class="muted">Belum ada rencana tersimpan. Buat rencana, lalu tekan Simpan Rencana.</li>
+          <li class="muted empty-state">Belum ada rencana tersimpan. Buat rencana, lalu tekan Simpan Rencana.</li>
           {% endfor %}
         </ul>
       </div>
     </dialog>
     {% if plan.status == 'saved' and pantry_items %}
-    <dialog id="pantry-dialog" class="plan-dialog" aria-labelledby="pantry-title">
-      <div class="dialog-head">
-        <div><h2 id="pantry-title">Masukkan ke Pantry</h2><p class="muted">Centang bahan yang sudah dibeli.</p></div>
-        <button type="button" class="icon-button" data-close-dialog aria-label="Tutup">×</button>
+    <dialog id="pantry-dialog" class="pl-dialog" aria-labelledby="pantry-title">
+      <div class="pl-dialog-head">
+        <div><span class="pl-dialog-eyebrow">Sudah belanja?</span><h2 id="pantry-title">Masukkan ke Pantry</h2><p class="muted">Centang bahan yang sudah dibeli.</p></div>
+        <button type="button" class="pl-close" data-close-dialog aria-label="Tutup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       </div>
-      <div class="dialog-body">
-        <ul class="pantry-list">
+      <div class="pl-dialog-body">
+        <ul class="pl-pantry-list">
           {% for item in pantry_items %}
           <li><label><input class="pantry-pick" type="checkbox" data-ingredient="{{ item.ingredient_code }}" data-grams="{% if item.to_buy %}{{ item.to_buy }}{% else %}{{ item.quantity }}{% endif %}"> <span>{{ item.name }}</span> <span class="muted">{% if item.purchase_units %}{{ item.purchase_units }} {{ item.purchase_unit }}{% elif item.in_pantry %}perlu beli {{ item.to_buy }} g{% else %}{{ item.quantity }} g{% endif %}</span></label></li>
           {% endfor %}
         </ul>
       </div>
-      <div class="dialog-foot">
-        <div class="dialog-actions"><button type="button" class="secondary-button" data-close-dialog>Batal</button><button type="button" class="primary-button" id="add-to-pantry" data-url="{% url 'planner:add_to_pantry' plan.pk %}" data-version="{{ plan.version }}">Masukkan ke Pantry</button></div>
+      <div class="pl-dialog-foot">
+        <button type="button" class="pl-btn-outline" data-close-dialog>Batal</button><button type="button" class="pl-btn-primary" id="add-to-pantry" data-url="{% url 'planner:add_to_pantry' plan.pk %}" data-version="{{ plan.version }}">Masukkan ke Pantry</button>
       </div>
     </dialog>
     {% endif %}
@@ -241,6 +281,6 @@
   </main>
 {% endblock %}
 {% block scripts %}
-  <script type="module" src="{% static 'planner/plans.js' %}?v=20261030-modul"></script>
+  <script type="module" src="{% static 'planner/plans.js' %}?v=20261208-stitch2"></script>
   <script src="{% static 'recipe/image_fallback.js' %}" defer></script>
 {% endblock %}

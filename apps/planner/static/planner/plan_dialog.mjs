@@ -16,12 +16,22 @@ function replacementOption(recipe, checked) {
   const name = document.createElement("span");
   name.className = "option-name";
   name.textContent = recipe.name;
+  const thumb = document.createElement("span");
+  thumb.className = "option-thumb";
+  const price = document.createElement("span");
+  price.className = "option-price";
   const change = document.createElement("span");
   change.className = delta < 0 ? "option-delta cheaper" : delta > 0 ? "option-delta pricier" : "option-delta";
   change.textContent = delta ? `${delta > 0 ? "+" : "−"}${rupiah(Math.abs(delta))}` : "Harga sama";
+  const note = document.createElement("span");
+  note.className = "option-note";
+  note.textContent = delta < 0 ? "lebih hemat" : delta > 0 ? "selisih budget" : "total tetap";
+  price.append(change);
+  price.append(note);
   option.append(radio);
+  option.append(thumb);
   option.append(name);
-  option.append(change);
+  option.append(price);
   return option;
 }
 
@@ -79,7 +89,10 @@ export function initPlanDialog() {
   document.querySelectorAll("[data-open-dialog]").forEach((button) => button.addEventListener("click", () => document.getElementById(button.dataset.openDialog)?.showModal()));
   if (window.location.hash === "#rencana-saya") document.getElementById("rencana-saya")?.showModal?.();
   document.querySelectorAll("[data-replace-menu]").forEach((button) => button.addEventListener("click", async () => {
-    resetDialog("Ganti menu", `Hari ${button.dataset.day} · ${button.dataset.label || ""} · sekarang ${button.dataset.name || ""}`);
+    resetDialog("Pilih Menu Pengganti", `Menu saat ini: ${button.dataset.name || ""}`);
+    const eyebrow = document.getElementById("preview-eyebrow");
+    eyebrow.textContent = `Hari ${button.dataset.day} · ${button.dataset.label || ""}`;
+    eyebrow.hidden = false;
     const generation = dialogGeneration;
     previewFeedback.textContent = "Mencari alternatif…";
     button.disabled = true;

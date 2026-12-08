@@ -1,0 +1,329 @@
+/* ==========================================================================
+   TAKARKUY — Botanical Aurora Gradient & Frosted Glassmorphism Theme
+   Selaras dengan Stitch Unified Design System (Light & Dark Mode)
+   ========================================================================== */
+
+:root {
+  --aurora-bg-light:
+    radial-gradient(ellipse 68% 52% at 6% 4%, rgba(184, 235, 210, 0.62) 0%, transparent 62%),
+    radial-gradient(ellipse 58% 48% at 94% 8%, rgba(233, 249, 168, 0.52) 0%, transparent 58%),
+    radial-gradient(ellipse 62% 54% at 50% 96%, rgba(212, 243, 228, 0.58) 0%, transparent 65%),
+    #eef7f1;
+  --aurora-bg-dark:
+    radial-gradient(ellipse 65% 50% at 8% 4%, rgba(16, 78, 59, 0.68) 0%, transparent 60%),
+    radial-gradient(ellipse 55% 46% at 92% 10%, rgba(46, 77, 31, 0.52) 0%, transparent 56%),
+    radial-gradient(ellipse 60% 50% at 52% 96%, rgba(13, 56, 43, 0.55) 0%, transparent 64%),
+    #07130f;
+
+  --glass-light: rgba(255, 255, 255, 0.80);
+  --glass-light-border: rgba(196, 224, 208, 0.90);
+  --glass-light-shadow: 0 10px 32px rgba(15, 61, 46, 0.06), 0 1px 2px rgba(15, 61, 46, 0.04);
+
+  --glass-dark: rgba(16, 35, 28, 0.76);
+  --glass-dark-strong: rgba(13, 29, 23, 0.88);
+  --glass-dark-border: rgba(45, 92, 72, 0.55);
+  --glass-dark-glow: rgba(212, 244, 90, 0.14);
+  --glass-dark-shadow: 0 16px 40px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+
+  --hero-aurora: linear-gradient(135deg, #0b3527 0%, #14533e 55%, #1d6442 100%);
+}
+
+/* 1. Full-Page Botanical Aurora Canvas (Light & Dark) */
+html,
+body,
+body.page-home,
+body.page-pantry,
+body.page-planner,
+body.page-recipe,
+body.page-login,
+body.profile-page,
+.planner-page {
+  background: var(--aurora-bg-light) !important;
+  background-attachment: fixed !important;
+}
+
+:root[data-theme="dark"],
+:root[data-theme="dark"] body,
+:root[data-theme="dark"] body.page-home,
+:root[data-theme="dark"] body.page-pantry,
+:root[data-theme="dark"] body.page-planner,
+:root[data-theme="dark"] body.page-recipe,
+:root[data-theme="dark"] body.page-login,
+:root[data-theme="dark"] body.profile-page,
+:root[data-theme="dark"] .planner-page {
+  background: var(--aurora-bg-dark) !important;
+  background-attachment: fixed !important;
+  color: #e6f2ec;
+}
+
+/* 2. Sticky Header Refinement — True Center Grid on Desktop */
+.app-header {
+  background: rgba(15, 61, 46, 0.92) !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(212, 244, 90, 0.12);
+}
+
+@media (min-width: 961px) {
+  .app-header {
+    display: grid !important;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 16px;
+  }
+  .app-brand { justify-self: start; }
+  .app-nav {
+    justify-self: center;
+    gap: 6px;
+    padding: 4px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .app-nav a {
+    min-height: 38px;
+    padding: 6px 16px;
+    font-size: 13.5px;
+    transition: background 0.16s ease, color 0.16s ease, transform 0.12s ease;
+  }
+  .app-account { justify-self: end; }
+}
+
+/* 3. Frosted Glassmorphism Cards across ALL Modules */
+.card,
+.panel,
+.summary-card,
+.dashboard-panel,
+.recipe-card,
+.auth-card,
+.settings-panel,
+.planner-page .card,
+.planner-page .planner-form,
+.planner-page .empty-state {
+  background: var(--glass-light) !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--glass-light-border) !important;
+  border-radius: 20px !important;
+  box-shadow: var(--glass-light-shadow) !important;
+}
+
+:root[data-theme="dark"] .card,
+:root[data-theme="dark"] .panel,
+:root[data-theme="dark"] .summary-card,
+:root[data-theme="dark"] .dashboard-panel,
+:root[data-theme="dark"] .recipe-card,
+:root[data-theme="dark"] .auth-card,
+:root[data-theme="dark"] .settings-panel,
+:root[data-theme="dark"] .planner-page .card,
+:root[data-theme="dark"] .planner-page .planner-form,
+:root[data-theme="dark"] .planner-page .empty-state,
+:root[data-theme="dark"] body.page-recipe .panel,
+:root[data-theme="dark"] body.page-pantry .panel {
+  background: var(--glass-dark) !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--glass-dark-border) !important;
+  border-radius: 20px !important;
+  box-shadow: var(--glass-dark-shadow) !important;
+  color: #e6f2ec;
+}
+
+/* Hero Featured Card (Menu Hari Ini) */
+.hero-menu-panel,
+:root[data-theme="dark"] .hero-menu-panel {
+  background: var(--hero-aurora) !important;
+  border: 1px solid rgba(212, 244, 90, 0.24) !important;
+  box-shadow: 0 20px 48px rgba(7, 25, 19, 0.32), inset 0 1px 0 rgba(212, 244, 90, 0.16) !important;
+  color: #ffffff !important;
+}
+
+/* 4. Unified Pill CTAs (Lime in Dark Mode, Forest Green in Light Mode) */
+.btn-primary,
+.primary-button,
+.button.primary,
+.submit,
+.auth-card .submit,
+.settings-panel .submit {
+  border-radius: 999px !important;
+  font-weight: 700 !important;
+  transition: transform 0.12s ease, background 0.16s ease, box-shadow 0.16s ease !important;
+}
+
+:root[data-theme="dark"] .btn-primary,
+:root[data-theme="dark"] .primary-button,
+:root[data-theme="dark"] .button.primary,
+:root[data-theme="dark"] .settings-panel .submit,
+:root[data-theme="dark"] .auth-card .submit,
+:root[data-theme="dark"] .primary {
+  background: #d4f45a !important;
+  border-color: #d4f45a !important;
+  color: #0b2c21 !important;
+  box-shadow: 0 8px 22px rgba(212, 244, 90, 0.22) !important;
+}
+
+:root[data-theme="dark"] .btn-primary:hover:not(:disabled),
+:root[data-theme="dark"] .primary-button:hover:not(:disabled),
+:root[data-theme="dark"] .button.primary:hover:not(:disabled),
+:root[data-theme="dark"] .settings-panel .submit:hover:not(:disabled),
+:root[data-theme="dark"] .auth-card .submit:hover:not(:disabled),
+:root[data-theme="dark"] .primary:hover:not(:disabled) {
+  background: #e1fa7d !important;
+  transform: translateY(-1px);
+}
+
+/* 5. Botanical Inputs in Dark Mode (Kill all cold blue-gray #1e2530) */
+:root[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+:root[data-theme="dark"] select,
+:root[data-theme="dark"] textarea {
+  background: rgba(9, 22, 17, 0.85) !important;
+  border-color: rgba(45, 92, 72, 0.65) !important;
+  color: #e6f2ec !important;
+  border-radius: 12px;
+}
+
+:root[data-theme="dark"] input:focus,
+:root[data-theme="dark"] select:focus,
+:root[data-theme="dark"] textarea:focus {
+  border-color: #d4f45a !important;
+  box-shadow: 0 0 0 3px rgba(212, 244, 90, 0.16) !important;
+}
+
+/* Input di dalam wrapper komposit (Budget .input-box, Stepper .stepper, Search) harus transparan agar tidak ada kotak gelap dobel */
+:root[data-theme="dark"] .input-box input,
+:root[data-theme="dark"] .stepper input,
+:root[data-theme="dark"] .search__input {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+/* 6. Pengaturan Akun: Avatar Tiles without ugly native radio circles (B-06) */
+.settings-nav a {
+  border-radius: 12px !important;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+:root[data-theme="dark"] .settings-nav a[aria-current="page"] {
+  background: rgba(21, 80, 60, 0.55) !important;
+  border: 1px solid rgba(212, 244, 90, 0.35);
+  color: #d4f45a !important;
+}
+
+.avatar-option {
+  position: relative;
+  border-radius: 16px !important;
+  transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.avatar-option input[type="radio"] {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+
+.avatar-option:has(input:checked) {
+  border: 2px solid #0f3d2e !important;
+  background: rgba(230, 245, 236, 0.9) !important;
+  box-shadow: 0 6px 18px rgba(15, 61, 46, 0.12);
+}
+
+:root[data-theme="dark"] .avatar-option {
+  background: rgba(11, 27, 21, 0.78) !important;
+  border: 1px solid rgba(45, 92, 72, 0.55) !important;
+}
+
+:root[data-theme="dark"] .avatar-option:has(input:checked) {
+  border: 2px solid #d4f45a !important;
+  background: rgba(21, 80, 60, 0.45) !important;
+  box-shadow: 0 0 20px rgba(212, 244, 90, 0.16) !important;
+}
+
+/* 7. Dialogs & Modals Glassmorphism */
+:root[data-theme="dark"] dialog {
+  background: var(--glass-dark-strong) !important;
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--glass-dark-border) !important;
+  color: #e6f2ec !important;
+}
+
+/* 8. Buku Resep — Hover Lift & Clean Favorites Sidebar */
+.recipe-card {
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease !important;
+}
+.recipe-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(212, 244, 90, 0.35) !important;
+}
+.side-list a {
+  text-decoration: none !important;
+  font-weight: 600;
+}
+.side-list a:hover {
+  text-decoration: underline !important;
+}
+.side-list .text-button {
+  color: var(--muted) !important;
+  text-decoration: none !important;
+  padding: 4px 8px;
+  border-radius: 8px;
+}
+.side-list .text-button:hover {
+  color: var(--danger) !important;
+  background: rgba(180, 35, 24, 0.12);
+}
+
+/* 9. Preferensi Makanan — Unified Pill Chips (B-05) */
+.preference-chip,
+.pref-chip,
+.settings-panel .chip-grid label {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 16px;
+  border-radius: 999px !important;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.settings-panel .chip-grid input[type="checkbox"],
+.settings-panel .chip-grid input[type="radio"] {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+.settings-panel .chip-grid label:has(input:checked) {
+  background: var(--green) !important;
+  border-color: var(--green) !important;
+  color: #ffffff !important;
+}
+:root[data-theme="dark"] .settings-panel .chip-grid label:has(input:checked) {
+  background: rgba(21, 80, 60, 0.72) !important;
+  border-color: #d4f45a !important;
+  color: #d4f45a !important;
+}
+
+/* 10. Rencana Makan — Sleek Empty State & Active Pills */
+.planner-page .empty-state {
+  padding: 48px 28px !important;
+  text-align: center;
+}
+:root[data-theme="dark"] .planner-page .pill-toggle[aria-pressed="true"],
+:root[data-theme="dark"] .planner-page input:checked + .pill-toggle {
+  background: rgba(21, 80, 60, 0.75) !important;
+  border-color: #d4f45a !important;
+  color: #d4f45a !important;
+}
+
+/* 11. Pantry Edit Row Actions (B-09) */
+.pantry-edit .button,
+.pantry-edit button {
+  min-height: 40px !important;
+  border-radius: 999px !important;
+}

@@ -53,6 +53,7 @@ function bindSteppers() {
         const max = Number(input.max) || 99;
         const next = (Number(input.value) || min) + Number(button.dataset.step);
         input.value = String(Math.min(max, Math.max(min, next)));
+        input.dispatchEvent(new Event("input", { bubbles: true }));
       });
     });
   });
@@ -81,6 +82,57 @@ function bindDayTabs() {
   });
 }
 
+// Tab Jadwal/Belanja/Gizi/Atur Ulang di rencana aktif; tanpa JS semua bagian tampil berurutan.
+function bindPlanTabs() {
+  const tabs = document.querySelector("[data-plan-tabs]");
+  if (!tabs) return;
+  const buttons = Array.from(tabs.querySelectorAll("[data-plan-tab]"));
+  const panels = Array.from(document.querySelectorAll("[data-plan-panel]"));
+  const show = (name) => {
+    buttons.forEach((button) => button.setAttribute("aria-selected", String(button.dataset.planTab === name)));
+    panels.forEach((panel) => { panel.hidden = panel.dataset.planPanel !== name; });
+  };
+  tabs.hidden = false;
+  buttons.forEach((button) => button.addEventListener("click", () => show(button.dataset.planTab)));
+  show(buttons[0].dataset.planTab);
+}
+
+// Chip budget cepat dan kartu pratinjau (porsi, budget, preferensi) mengikuti isi form.
+function bindPreview() {
+  const form = document.querySelector(".planner-form");
+  if (!form) return;
+  const budgetEl = form.querySelector('[name="budget"]');
+  const servingsEl = form.querySelector('[name="servings"]');
+  const presets = Array.from(form.querySelectorAll("[data-budget-preset]"));
+  const out = (selector, text) => { const node = document.querySelector(selector); if (node) node.textContent = text; };
+  const digits = (value) => Number(String(value || "").replace(/[^\d]/g, "")) || 0;
+  const rupiah = (value) => "Rp " + Math.round(value).toLocaleString("id-ID");
+  const sync = () => {
+    const budget = digits(budgetEl?.value);
+    const days = digits(form.querySelector('[name="days"]:checked')?.value) || 1;
+    const servings = Math.max(1, digits(servingsEl?.value));
+    const meals = form.querySelectorAll('[name="meal_types"]:checked').length;
+    const prefs = Array.from(form.querySelectorAll('[name="targets"]:checked'), (box) => box.nextElementSibling?.textContent.trim());
+    const avoid = String(form.querySelector('[name="exclude_ingredients"]')?.value || "").split(",").map((term) => term.trim()).filter(Boolean);
+    if (avoid.length) prefs.push(`Tanpa ${avoid.join(", ")}`);
+    out("[data-stitch-per-day]", budget ? `≈ ${rupiah(budget / (days * servings))} / orang / hari` : "");
+    out("[data-stitch-portions]", `${days * servings * meals} porsi (${days} hari × ${meals} makan)`);
+    out("[data-stitch-budget]", rupiah(budget));
+    out("[data-stitch-prefs]", prefs.join(" · ") || "—");
+    presets.forEach((button) => button.classList.toggle("is-active", Number(button.dataset.budgetPreset) === budget));
+  };
+  presets.forEach((button) => button.addEventListener("click", () => {
+    if (!budgetEl) return;
+    budgetEl.value = button.dataset.budgetPreset;
+    budgetEl.dispatchEvent(new Event("input", { bubbles: true }));
+  }));
+  form.addEventListener("input", sync);
+  form.addEventListener("change", sync);
+  // Chip "Hindari" mengubah field tersembunyi tanpa event input.
+  form.addEventListener("click", () => setTimeout(sync, 0));
+  sync();
+}
+
 // Memasang semua perilaku form planner; menandai di sessionStorage jika ada rencana yang bisa disimpan.
 export function initPlannerForm() {
   if (document.querySelector("[data-save-plan]")) {
@@ -91,4 +143,6 @@ export function initPlannerForm() {
   bindTargets();
   bindSteppers();
   bindDayTabs();
+  bindPlanTabs();
+  bindPreview();
 }

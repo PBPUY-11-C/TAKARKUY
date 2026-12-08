@@ -1,0 +1,73 @@
+<form class="planner-form pl-card pl-form" method="post" action="{% url 'planner:show_planner' %}#hasil" novalidate>
+  {% csrf_token %}
+  {{ form.allergens }}
+  {% if plan %}<input type="hidden" name="plan_id" value="{{ plan.pk }}"><input type="hidden" name="version" value="{{ plan.version }}">{% else %}<input type="hidden" name="new_plan" value="1">{% endif %}
+
+  <div class="pl-field">
+    <div class="pl-field-head">
+      <label class="pl-label" for="{{ form.budget.id_for_label }}">Total Anggaran</label>
+      <span class="pl-hint" data-stitch-per-day></span>
+    </div>
+    <div class="pl-budget">
+      <div class="pl-budget-amount"><span aria-hidden="true">Rp</span>{{ form.budget }}</div>
+      <div class="pl-presets" role="group" aria-label="Pilihan cepat anggaran">
+        <button type="button" class="pl-preset" data-budget-preset="100000">100rb</button>
+        <button type="button" class="pl-preset" data-budget-preset="150000">150rb</button>
+        <button type="button" class="pl-preset" data-budget-preset="250000">250rb</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="pl-row pl-row-days">
+    <fieldset class="pl-field">
+      <legend class="pl-label">Durasi Rencana</legend>
+      {% with days_value=form.days.value|stringformat:"s" %}
+      <div class="pl-days">{% for n in "1234567" %}<label class="pl-day"><input type="radio" name="days" value="{{ n }}"{% if n == days_value %} checked{% endif %}><span>{{ n }} Hr</span></label>{% endfor %}</div>
+      {% endwith %}
+    </fieldset>
+    <div class="pl-field">
+      <label class="pl-label" for="{{ form.servings.id_for_label }}">Jumlah Orang</label>
+      <div class="pl-stepper" data-stepper>
+        <button type="button" data-step="-1" aria-label="Kurangi orang" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button>
+        <span class="pl-stepper-value">{{ form.servings }}<span aria-hidden="true">Orang</span></span>
+        <button type="button" data-step="1" aria-label="Tambah orang" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></button>
+      </div>
+    </div>
+  </div>
+
+  <fieldset class="pl-field">
+    <legend class="pl-label">Waktu Makan</legend>
+    <div class="pl-pills">{% for choice in form.meal_types %}<label class="pl-meal-chip">{{ choice.tag }}<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>{% if choice.data.value == "sarapan" %}Sarapan{% elif choice.data.value == "makan_siang" %}Makan Siang{% elif choice.data.value == "makan_malam" %}Makan Malam{% else %}{{ choice.choice_label }}{% endif %}</span></label>{% endfor %}</div>
+  </fieldset>
+
+  <div class="pl-row pl-row-half">
+    <fieldset class="pl-field">
+      <legend class="pl-label">Target Gizi</legend>
+      <div class="pl-pills pl-pills-tight">{% for choice in form.targets %}<label class="pl-pill">{{ choice.tag }}<span>{{ choice.choice_label|title }}</span></label>{% endfor %}</div>
+    </fieldset>
+    <fieldset class="pl-field">
+      <legend class="pl-label">Sumber Karbohidrat</legend>
+      <div class="pl-pills pl-pills-tight">{% for value, label in staple_options %}<label class="pl-pill"><input type="radio" name="rice" value="{{ value }}"{% if value == rice_value %} checked{% endif %}><span>{{ label }}</span></label>{% endfor %}</div>
+    </fieldset>
+  </div>
+
+  <div class="pl-avoid" data-avoid>
+    <div class="pl-avoid-head">
+      <span class="pl-avoid-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/></svg></span>
+      <div>
+        <label class="pl-avoid-title" for="{{ form.exclude_ingredients.id_for_label }}">Hindari bahan tertentu <span class="pl-count" data-avoid-count{% if not avoid_count %} hidden{% endif %}>{{ avoid_count }}</span></label>
+        <span class="pl-avoid-sub">Menu tidak akan memakai bahan yang kamu tulis di sini.</span>
+      </div>
+    </div>
+    <div class="pl-avoid-chips" data-avoid-chips></div>
+    {{ form.exclude_ingredients }}
+  </div>
+
+  {% if not plan and active_draft %}
+  <input type="hidden" name="replace_draft_id" value="{{ active_draft.pk }}">
+  <input type="hidden" name="replace_draft_version" value="{{ active_draft.version }}">
+  <input type="hidden" name="replace_draft" value="1">
+  {% endif %}
+  {% if form.errors %}<ul class="pl-errors" role="alert">{% for field in form %}{% for message in field.errors %}<li>{{ field.label }}: {{ message }}</li>{% endfor %}{% endfor %}{% for message in form.non_field_errors %}<li>{{ message }}</li>{% endfor %}</ul>{% endif %}
+  <button type="submit" class="pl-cta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3.5 11.6 8a3 3 0 0 0 1.9 1.9L18 11.5l-4.5 1.6a3 3 0 0 0-1.9 1.9L10 19.5 8.4 15a3 3 0 0 0-1.9-1.9L2 11.5 6.5 9.9A3 3 0 0 0 8.4 8Z"/><path d="M18.5 2.5v4M16.5 4.5h4M19 16v3M17.5 17.5h3"/></svg>{% if plan.status == 'saved' %}Ganti semua menu{% else %}Buat Rencana Sekarang{% endif %}</button>
+</form>
