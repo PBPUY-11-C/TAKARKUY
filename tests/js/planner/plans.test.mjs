@@ -188,10 +188,12 @@ test("deleting a saved plan hides it at once and puts it back when the server re
         : selector === "[data-saved-count]" ? [counter] : [],
     },
     window: { confirm: () => true },
+    TakarKuy: { confirm: async () => true, toast() {}, flash() {} },
     fetch: () => new Promise((resolve) => { answer = resolve; }),
   });
   initSavedPlans();
   const pending = remove.trigger();
+  await Promise.resolve();
   assert.deepEqual(list.rows, []);
   assert.equal(counter.textContent, "1");
   answer({ ok: false, status: 409, json: async () => ({ error: "Rencana berubah di tab lain." }) });

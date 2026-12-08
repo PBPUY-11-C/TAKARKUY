@@ -40,7 +40,7 @@ function setup({scan = false} = {}) {
   let next = {ok: true, data: {version: 2, location: "suhu_ruang", expiry_source: "manual", estimated_expires_on: "2026-10-06", message: "Tersimpan"}};
   const context = {createActionKeyStore, locationExpiry, isAISuggestion, correctionConsent, storagePreview, needsGeminiFallback: () => true, parseReceiptText: () => [{name: "BYM", quantity: 1, unit: "g"}], URL: {createObjectURL: () => "blob:test", revokeObjectURL() {}}, crypto: {randomUUID: () => `key-${requests.length}`},
     document: {getElementById: get, createElement: () => new Element(), createTextNode: text => ({textContent: text}), querySelector: () => ({value: "csrf"}), querySelectorAll: () => row.removed ? [] : [row]},
-    window: {Tesseract: {createWorker: async () => ({recognize: async () => ({data: {text: "BYM", confidence: 50}})})}, addEventListener() {}, confirm: () => true, location: {reload() {}}},
+    window: {Tesseract: {createWorker: async () => ({recognize: async () => ({data: {text: "BYM", confidence: 50}})})}, addEventListener() {}, confirm: () => true, TakarKuy: {confirm: async () => true, toast() {}, flash() {}}, location: {reload() {}}},
     fetch: async (url, options) => { requests.push({url, options}); return {ok: next.ok, json: async () => next.data}; },
   };
   runInNewContext(script, context);

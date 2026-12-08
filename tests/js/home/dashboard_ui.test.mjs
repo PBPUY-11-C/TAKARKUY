@@ -33,16 +33,19 @@ function setup(){
 }
 test('opening the dialog detects location and searches nearby markets',async()=>{
   const ui=setup(); await ui.get('#open-market').trigger();
-  assert.equal(ui.gps(),1);assert.equal(ui.requests.length,0);
+  assert.equal(ui.gps(),0);assert.equal(ui.requests.length,0);
+  await ui.get('#locate-market').trigger();
+  assert.equal(ui.gps(),1);
   await ui.locate();
   assert.deepEqual(ui.requests[0],{lat:-7.2,lon:107.9});
   const info=ui.get('#market-results').children[0].children[0];
   assert.equal(info.children[0].textContent,'<img onerror=alert(1)>');
-  assert.match(info.children[2].textContent,/km dari Anda/);
+  assert.match(info.children[2].textContent,/km dari/);
 });
 test('denied location falls back to region search without coordinates',async()=>{
-  const ui=setup();await ui.get('#open-market').trigger();ui.deny();
-  assert.equal(ui.get('#market-message').textContent,'Lokasi tidak diizinkan. Cari nama kota atau kabupaten.');
+  const ui=setup();await ui.get('#open-market').trigger();
+  await ui.get('#locate-market').trigger();ui.deny();
+  assert.equal(ui.get('#market-message').textContent,'Akses lokasi diblokir. Cari pakai nama kota, ya.');
   await ui.get('#market-form').trigger('submit');
   assert.deepEqual(ui.requests[0],{region:'Garut'});
 });
