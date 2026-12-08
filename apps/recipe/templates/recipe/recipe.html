@@ -4,8 +4,7 @@
 {% block title %}{% if selected and not selection_error %}{{ selected.name }} — {% endif %}Buku Resep — TAKARKUY{% endblock %}
 
 {% block extra_head %}
-  <link rel="stylesheet" href="{% static 'recipe/modul4.css' %}?v=20261030-layout-fix2">
-  <link rel="stylesheet" href="{% static 'recipe/reviews.css' %}">
+  <link rel="stylesheet" href="{% static 'recipe/modul4.css' %}?v=20261208-stitch2">
   <script type="module" src="{% static 'recipe/book.js' %}"></script>
   <script type="module" src="{% static 'recipe/cooking_mode.js' %}"></script>
   <script type="module" src="{% static 'recipe/quality.js' %}"></script>
@@ -18,115 +17,98 @@
 {% block content %}
   {% include 'recipe/partials/icons.html' %}
   <main class="book-shell" id="main">
-    <div class="page__body {% if selected and not selection_error %}page--detail{% else %}page--search{% endif %}">
-      <div id="page-message" class="notice notice--error" role="status" hidden></div>
-      <form id="csrf-bootstrap" hidden>{% csrf_token %}</form>
-      {% if selection_error %}
-        <div class="notice notice--error" role="alert">
-          <p class="notice__title"><svg class="icon icon--sm" aria-hidden="true"><use href="#m4-i-warn"/></svg>{{ selection_error }}</p>
-        </div>
-      {% endif %}
+    <div id="page-message" class="rb-notice rb-notice--error" role="status" hidden></div>
+    <form id="csrf-bootstrap" hidden>{% csrf_token %}</form>
+    {% if selection_error %}
+      <p class="rb-notice rb-notice--error" role="alert"><svg class="rb-icon" aria-hidden="true"><use href="#m4-i-warn"/></svg>{{ selection_error }}</p>
+    {% endif %}
 
-      {% if selected and not selection_error %}
-        <div class="detail-view">
-          <nav class="detail-view__nav" aria-label="Navigasi resep">
-            <a class="link back-link" href="?{{ query_params }}&amp;page={{ recipes.number }}#results"><svg class="icon icon--sm" aria-hidden="true"><use href="#m4-i-back"/></svg>Kembali ke hasil</a>
-            {% if slot %}<a class="link" href="{% url 'planner:show_planner' %}">Kembali ke Rencana Makan</a>{% endif %}
-          </nav>
-          {% include 'recipe/partials/recipe_detail.html' %}
-          {% include 'recipe/reviews.html' %}
-          <aside class="page__aside detail-view__aside" aria-label="Status bahan, favorit, dan riwayat masak">
-            {% include 'recipe/partials/status_legend.html' %}
-            {% include 'recipe/partials/favorites_sidebar.html' %}
-            {% include 'recipe/partials/history_sidebar.html' %}
-          </aside>
-        </div>
-      {% else %}
-        <div class="page-title">
-          <div class="page-title__text"><p class="eyebrow">DAPURKU</p><h1>Buku Resep</h1></div>
-          <a class="link" href="{% url 'pantry:show_pantry' %}">Kelola Pantry<svg class="icon icon--sm" aria-hidden="true"><use href="#m4-i-right"/></svg></a>
-        </div>
-
-        <div class="page__layout">
-          <div class="page__main" id="results">
-            <form class="search-panel" method="get" action="{% url 'recipe:show_recipes' %}">
-              <div class="search" role="search">
-                <label class="search__label" for="recipe-search">Cari resep atau bahan</label>
-                <div class="search__field">
-                  <svg class="icon" aria-hidden="true"><use href="#m4-i-search"/></svg>
-                  <input class="search__input" id="recipe-search" name="q" type="search" value="{{ q }}" placeholder="Cari resep atau bahan…" maxlength="100">
-                  <button class="btn btn--primary" type="submit">Cari</button>
-                </div>
-              </div>
-              <fieldset class="filters">
-                <legend class="field-label">Filter Stok &amp; Batas Harga</legend>
-                <div class="filters__row">
-                  <label class="chip chip--dropdown chip--select"><span class="chip__label">Waktu makan</span>
-                    <select name="meal"><option value="">Semua Waktu</option><option value="sarapan" {% if meal == 'sarapan' %}selected{% endif %}>Sarapan</option><option value="makan_siang" {% if meal == 'makan_siang' %}selected{% endif %}>Makan Siang</option><option value="makan_malam" {% if meal == 'makan_malam' %}selected{% endif %}>Makan Malam</option></select>
-                    <svg class="icon icon--sm chip__chevron" aria-hidden="true"><use href="#m4-i-chevron"/></svg>
-                  </label>
-                  <label class="chip chip--dropdown chip--select"><span class="chip__label">Kecocokan Stok Pantry</span>
-                    <select name="stock"><option value="">Semua resep</option><option value="best" {% if filters.stock == 'best' %}selected{% endif %}>Paling cocok stok</option><option value="complete" {% if filters.stock == 'complete' %}selected{% endif %}>Stok lengkap</option><option value="soon" {% if filters.stock == 'soon' %}selected{% endif %}>Hampir kedaluwarsa</option></select>
-                    <svg class="icon icon--sm chip__chevron" aria-hidden="true"><use href="#m4-i-chevron"/></svg>
-                  </label>
-                  <label class="chip chip--dropdown chip--select"><span class="chip__label">Batas Estimasi Harga (Rp)</span>
-                    <select name="max_price"><option value="">Tanpa batas</option>{% for limit in price_limits %}<option value="{{ limit }}" {% if max_price == limit %}selected{% endif %}>Maks. {{ limit|rupiah }}</option>{% endfor %}</select>
-                    <svg class="icon icon--sm chip__chevron" aria-hidden="true"><use href="#m4-i-chevron"/></svg>
-                  </label>
-                  <label class="chip chip--toggle"><input class="chip__input" type="checkbox" name="favorites" value="1" {% if filters.favorites == '1' %}checked{% endif %}><svg class="icon icon--sm chip__check" aria-hidden="true"><use href="#m4-i-check"/></svg>Favorit</label>
-                  <label class="chip chip--toggle"><input class="chip__input" type="checkbox" name="guidance" value="1" {% if guidance_only %}checked{% endif %}><svg class="icon icon--sm chip__check" aria-hidden="true"><use href="#m4-i-check"/></svg>Ada panduan memasak</label>
-                </div>
-                <p class="filters__hint">Pilih filter, lalu tekan <strong>Cari</strong>.</p>
-              </fieldset>
-            </form>
-
-            <section class="recipe-list" aria-labelledby="recipe-list-title">
-              <div class="results-header">
-                <div class="stack">
-                  <h2 id="recipe-list-title" class="text-h3">{% if filters.stock == 'best' %}Paling cocok dengan Pantry-mu{% else %}Resep{% endif %}</h2>
-                  <p class="recipe-result-summary" role="status"><strong class="result-count">{{ recipes.paginator.count }} resep cocok</strong> dari {{ available_recipe_count }} resep untukmu.</p>
-                </div>
-              </div>
-              {% if active_filters %}<div class="filters__active active-filter-list" aria-label="Filter aktif"><span>Filter aktif:</span>{% for active_filter in active_filters %}<span class="active-filter-chip">{{ active_filter }}</span>{% endfor %}</div>{% endif %}
-              {% if unknown_count or allergen_count %}<p class="notice notice--info"><svg class="icon icon--sm" aria-hidden="true"><use href="#m4-i-info"/></svg><span>{{ unknown_count }} resep disembunyikan karena data alergennya belum lengkap; {{ allergen_count }} disembunyikan sesuai alergimu. <a class="link" href="{% url 'login:show_profile' %}">Cek Profil</a></span></p>{% endif %}
-              <details class="disclosure disclosure--quiet results-about">
-                <summary><svg class="icon icon--sm" aria-hidden="true"><use href="#m4-i-info"/></svg><span class="disclosure__text"><span class="disclosure__title">Tentang hasil ini</span></span><svg class="icon icon--sm disclosure__chevron" aria-hidden="true"><use href="#m4-i-chevron"/></svg></summary>
-                <div class="disclosure__body">
-                  {% if not active_filters %}<p class="helper">Belum ada pencarian atau filter aktif.</p>{% endif %}
-                  <p class="helper">Hanya resep halal yang siap dipakai yang ditampilkan. Preferensi dan alergi di profilmu tetap berlaku.</p>
-                  {% if max_price and price_unavailable_count %}<p class="helper price-availability-note">{{ price_unavailable_count }} dari {{ price_candidate_count }} resep belum punya harga acuan, jadi disembunyikan oleh batas harga. Jumlah ini dihitung sebelum filter stok Pantry.</p>{% endif %}
-                  {% if held_count and not guidance_only %}<p class="helper">{{ held_count }} resep belum punya panduan memasak. Resepnya tetap tampil, dan detailnya menjelaskan bagian yang belum lengkap.</p>{% endif %}
-                </div>
-              </details>
-
-              {% if recipes %}
-                <ul class="recipe-grid recipe-cards">
-                  {% for recipe in recipes %}{% include 'recipe/partials/recipe_card.html' %}{% endfor %}
-                </ul>
-              {% elif filters.stock == 'best' %}
-                <section class="empty-pantry" role="status">
-                  <span class="empty-pantry__icon"><svg class="icon icon--lg" aria-hidden="true"><use href="#m4-i-pot"/></svg></span>
-                  <div class="empty-pantry__text"><h3 class="text-h4">Belum ada resep yang cocok dengan Pantry</h3><p>Tambah stok Pantry-mu untuk menemukan resep yang siap dimasak.</p></div>
-                  <a class="btn btn--primary" href="{% url 'pantry:show_pantry' %}">Buka Pantry<svg class="icon icon--sm btn__icon" aria-hidden="true"><use href="#m4-i-right"/></svg></a>
-                </section>
-              {% else %}
-                <section class="empty-state" role="status">
-                  <svg class="icon icon--lg" aria-hidden="true"><use href="#m4-i-search"/></svg>
-                  <h3 class="text-h4">Nggak ada resep yang cocok</h3>
-                  <p>Coba kata kunci lain, hapus filter, atau cek preferensi di profilmu.</p>
-                </section>
-              {% endif %}
-              <nav class="pagination" aria-label="Halaman resep">{% if recipes.has_previous %}<a class="btn btn--secondary btn--small" href="?{{ query_params }}&amp;page={{ recipes.previous_page_number }}#results"><svg class="icon icon--sm" aria-hidden="true"><use href="#m4-i-back"/></svg>Sebelumnya</a>{% endif %}<span>Halaman {{ recipes.number }} dari {{ recipes.paginator.num_pages }}</span>{% if recipes.has_next %}<a class="btn btn--secondary btn--small" href="?{{ query_params }}&amp;page={{ recipes.next_page_number }}#results">Berikutnya<svg class="icon icon--sm" aria-hidden="true"><use href="#m4-i-right"/></svg></a>{% endif %}</nav>
-            </section>
+    {% if selected and not selection_error %}
+      <nav class="rb-crumbs" aria-label="Navigasi resep">
+        <a href="?{{ query_params }}&amp;page={{ recipes.number }}#results">Buku Resep</a>
+        <span aria-hidden="true">/</span>
+        {% if slot %}<a href="{% url 'planner:show_planner' %}">Rencana Makan</a><span aria-hidden="true">/</span>{% endif %}
+        <span class="rb-crumbs__current" aria-current="page">{{ selected.name }}</span>
+      </nav>
+      {% include 'recipe/partials/recipe_detail.html' %}
+    {% else %}
+      <form class="search-panel rb-browse" method="get" action="{% url 'recipe:show_recipes' %}">
+        <section class="rb-head">
+          <div class="rb-head__text">
+            <span class="rb-eyebrow">Koleksi Kurasi TAKARKUY</span>
+            <h1 class="rb-h1">Buku Resep</h1>
+            <p class="rb-lead">Resep dengan takaran jelas dan kecocokan otomatis dengan stok <a href="{% url 'pantry:show_pantry' %}">Pantry</a>-mu.</p>
           </div>
-          <aside class="page__aside" aria-label="Status bahan, favorit, dan riwayat masak">
-            {% include 'recipe/partials/status_legend.html' %}
-            {% include 'recipe/partials/favorites_sidebar.html' %}
-            {% include 'recipe/partials/history_sidebar.html' %}
-          </aside>
+          <div class="rb-search" role="search">
+            <label class="sr-only" for="recipe-search">Cari resep atau bahan</label>
+            <svg class="rb-icon rb-search__icon" aria-hidden="true"><use href="#m4-i-search"/></svg>
+            <input class="search__input" id="recipe-search" name="q" type="search" value="{{ q }}" placeholder="Cari ayam, tempe, atau bahan lain…" maxlength="100">
+            <button class="sr-only" type="submit">Cari</button>
+          </div>
+        </section>
+        <fieldset class="rb-pills">
+          <legend class="sr-only">Filter Stok &amp; Batas Harga</legend>
+          <label class="rb-pill"><input type="radio" name="stock" value="" {% if not filters.stock %}checked{% endif %}>Semua Resep</label>
+          <label class="rb-pill"><input type="radio" name="stock" value="best" {% if filters.stock == 'best' %}checked{% endif %}>Cocok dengan Pantry</label>
+          <label class="rb-pill"><input type="radio" name="stock" value="complete" {% if filters.stock == 'complete' %}checked{% endif %}>Stok lengkap</label>
+          <label class="rb-pill"><input type="radio" name="stock" value="soon" {% if filters.stock == 'soon' %}checked{% endif %}>Hampir kedaluwarsa</label>
+          <label class="rb-pill"><input type="checkbox" name="favorites" value="1" {% if filters.favorites == '1' %}checked{% endif %}>Favorit</label>
+          <label class="rb-pill"><input type="checkbox" name="guidance" value="1" {% if guidance_only %}checked{% endif %}>Ada panduan</label>
+          <label class="rb-pill rb-pill--select"><span class="sr-only">Waktu makan</span>
+            <select name="meal"><option value="">Waktu makan</option><option value="sarapan" {% if meal == 'sarapan' %}selected{% endif %}>Sarapan</option><option value="makan_siang" {% if meal == 'makan_siang' %}selected{% endif %}>Makan Siang</option><option value="makan_malam" {% if meal == 'makan_malam' %}selected{% endif %}>Makan Malam</option></select>
+            <svg class="rb-icon rb-icon--sm" aria-hidden="true"><use href="#m4-i-chevron"/></svg>
+          </label>
+          <label class="rb-pill rb-pill--select"><span class="sr-only">Batas estimasi harga</span>
+            <select name="max_price"><option value="">Batas harga</option>{% for limit in price_limits %}<option value="{{ limit }}" {% if max_price == limit %}selected{% endif %}>≤ {{ limit|rupiah }}</option>{% endfor %}</select>
+            <svg class="rb-icon rb-icon--sm" aria-hidden="true"><use href="#m4-i-chevron"/></svg>
+          </label>
+        </fieldset>
+      </form>
+
+      <section class="recipe-list rb-results" id="results" aria-labelledby="recipe-list-title">
+        <h2 id="recipe-list-title" class="sr-only">{% if filters.stock == 'best' %}Paling cocok dengan Pantry-mu{% else %}Resep{% endif %}</h2>
+        <div class="rb-results__bar">
+          <p class="rb-count" role="status"><strong>{{ recipes.paginator.count }} resep cocok</strong> dari {{ available_recipe_count }} resep untukmu.</p>
+          {% if active_filters %}<div class="rb-active" aria-label="Filter aktif">{% for active_filter in active_filters %}<span>{{ active_filter }}</span>{% endfor %}</div>{% endif %}
+          <details class="rb-about">
+            <summary><svg class="rb-icon rb-icon--sm" aria-hidden="true"><use href="#m4-i-info"/></svg>Tentang hasil ini</summary>
+            <div class="rb-about__body">
+              {% if not active_filters %}<p>Belum ada pencarian atau filter aktif.</p>{% endif %}
+              <p>Hanya resep halal yang siap dipakai yang ditampilkan. Preferensi dan alergi di profilmu tetap berlaku.</p>
+              {% if max_price and price_unavailable_count %}<p>{{ price_unavailable_count }} dari {{ price_candidate_count }} resep belum punya harga acuan, jadi disembunyikan oleh batas harga. Jumlah ini dihitung sebelum filter stok Pantry.</p>{% endif %}
+              {% if held_count and not guidance_only %}<p>{{ held_count }} resep belum punya panduan memasak. Resepnya tetap tampil, dan detailnya menjelaskan bagian yang belum lengkap.</p>{% endif %}
+            </div>
+          </details>
         </div>
-      {% endif %}
-    </div>
+        {% if unknown_count or allergen_count %}<p class="rb-notice"><svg class="rb-icon rb-icon--sm" aria-hidden="true"><use href="#m4-i-info"/></svg><span>{{ unknown_count }} resep disembunyikan karena data alergennya belum lengkap; {{ allergen_count }} disembunyikan sesuai alergimu. <a href="{% url 'login:show_profile' %}">Cek Profil</a></span></p>{% endif %}
+
+        {% if recipes %}
+          <ul class="recipe-grid recipe-cards">
+            {% for recipe in recipes %}{% include 'recipe/partials/recipe_card.html' %}{% endfor %}
+          </ul>
+        {% elif filters.stock == 'best' %}
+          <div class="rb-empty" role="status">
+            <svg class="rb-icon rb-icon--lg" aria-hidden="true"><use href="#m4-i-pot"/></svg>
+            <h3>Belum ada resep yang cocok dengan Pantry</h3>
+            <p>Tambah stok Pantry-mu untuk menemukan resep yang siap dimasak.</p>
+            <a class="rb-btn rb-btn--primary" href="{% url 'pantry:show_pantry' %}">Buka Pantry<svg class="rb-icon rb-icon--sm" aria-hidden="true"><use href="#m4-i-right"/></svg></a>
+          </div>
+        {% else %}
+          <div class="rb-empty" role="status">
+            <svg class="rb-icon rb-icon--lg" aria-hidden="true"><use href="#m4-i-search"/></svg>
+            <h3>Nggak ada resep yang cocok</h3>
+            <p>Coba kata kunci lain, hapus filter, atau cek preferensi di profilmu.</p>
+          </div>
+        {% endif %}
+        <nav class="rb-pager" aria-label="Halaman resep">{% if recipes.has_previous %}<a class="rb-btn rb-btn--ghost" href="?{{ query_params }}&amp;page={{ recipes.previous_page_number }}#results"><svg class="rb-icon rb-icon--sm" aria-hidden="true"><use href="#m4-i-back"/></svg>Sebelumnya</a>{% endif %}<span>Halaman {{ recipes.number }} dari {{ recipes.paginator.num_pages }}</span>{% if recipes.has_next %}<a class="rb-btn rb-btn--ghost" href="?{{ query_params }}&amp;page={{ recipes.next_page_number }}#results">Berikutnya<svg class="rb-icon rb-icon--sm" aria-hidden="true"><use href="#m4-i-right"/></svg></a>{% endif %}</nav>
+      </section>
+    {% endif %}
+
+    <aside class="rb-extras" aria-label="Status bahan, favorit, dan riwayat masak">
+      {% include 'recipe/partials/favorites_sidebar.html' %}
+      {% include 'recipe/partials/history_sidebar.html' %}
+      {% include 'recipe/partials/status_legend.html' %}
+    </aside>
   </main>
   {% include 'recipe/partials/cooking_dialog.html' %}
 {% endblock %}

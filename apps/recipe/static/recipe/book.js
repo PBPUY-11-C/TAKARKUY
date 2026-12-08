@@ -15,6 +15,9 @@ async function post(url, payload) {
 }
 // Menampilkan pesan error di area pesan halaman.
 function showError(error) { message.textContent = error.message; message.hidden = false; }
+// Pil filter langsung menerapkan pilihan; kotak cari tetap dikirim lewat Enter.
+const filterForm = document.querySelector('.search-panel');
+filterForm?.addEventListener('change', (event) => { if (event.target.name !== 'q') filterForm.requestSubmit(); });
 for (const button of document.querySelectorAll('[data-remove-favorite]')) {
   button.addEventListener('click', async () => {
     button.disabled = true;

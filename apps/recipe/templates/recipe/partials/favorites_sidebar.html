@@ -1,20 +1,20 @@
-<section class="panel favorites" aria-labelledby="favorites-title">
-  <div class="panel__header"><h2 class="text-h4" id="favorites-title">Resep Favorit</h2><span class="panel__count">{{ favorites|length }}</span></div>
-  <ul class="side-list">
+<section class="rb-panel" aria-labelledby="favorites-title">
+  <div class="rb-panel__head"><h2 id="favorites-title">Resep Favorit</h2><span class="rb-count-pill">{{ favorites|length }}</span></div>
+  <ul class="rb-side">
   {% for favorite in favorites %}
-    <li class="side-list__item">
-      <div class="side-list__text">
+    <li>
+      <div class="rb-side__text">
       {% if favorite.available %}
-        <a class="link" href="?recipe={{ favorite.recipe_id|urlencode }}#recipe-detail">{{ favorite.recipe.name }}</a>
+        <a href="?recipe={{ favorite.recipe_id|urlencode }}#recipe-detail">{{ favorite.recipe.name }}</a>
       {% else %}
-        <span class="side-list__title">{{ favorite.recipe.name }}</span>
+        <b>{{ favorite.recipe.name }}</b>
         <small>Tidak tersedia / tidak sesuai preferensi</small>
       {% endif %}
       </div>
-      <button type="button" class="btn btn--secondary btn--small btn--quiet" data-remove-favorite="{{ favorite.recipe_id }}" data-url="{% url 'recipe:set_favorite' %}" aria-label="Hapus {{ favorite.recipe.name }} dari favorit">Hapus</button>
+      <button type="button" class="rb-btn rb-btn--ghost rb-btn--sm" data-remove-favorite="{{ favorite.recipe_id }}" data-url="{% url 'recipe:set_favorite' %}" aria-label="Hapus {{ favorite.recipe.name }} dari favorit">Hapus</button>
     </li>
   {% empty %}
-    <li class="side-list__empty">Simpan resep lewat tombol <svg class="icon icon--sm icon--inline" aria-hidden="true"><use href="#m4-i-heart"/></svg><span class="sr-only">favorit</span> di halaman resep.</li>
+    <li class="rb-side__empty">Simpan resep lewat tombol <svg class="rb-icon rb-icon--sm" aria-hidden="true"><use href="#m4-i-heart"/></svg> <b>Simpan ke Favorit</b> di halaman resep.</li>
   {% endfor %}
   </ul>
 </section>

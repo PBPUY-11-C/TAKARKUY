@@ -1,18 +1,32 @@
 {% extends "base.html" %}
+{% block title %}{{ judul }} — TAKARKUY{% endblock %}
+{% block body_class %}has-app-nav page-home{% endblock %}
 {% block content %}
-<main class="container">
-  <h1>{{ judul }}</h1>
-  <form method="post">
-    {% csrf_token %}
-    {% for field in form %}
-      <div>
-        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-        {{ field }}
-        {% for error in field.errors %}<p class="error">{{ error }}</p>{% endfor %}
+<main id="main" class="page-shell" style="max-width:780px;">
+  <div style="margin-bottom:18px;">
+    <a class="btn btn-secondary" href="{% if recipe %}{% url 'home:show_recipe' recipe.pk %}{% else %}{% url 'home:show_dashboard' %}{% endif %}">Kembali</a>
+  </div>
+
+  <section class="card">
+    <p class="eyebrow" style="margin-bottom:6px;">RESEPKU</p>
+    <h1 style="margin:0 0 8px;font-size:clamp(24px,3vw,30px);">{{ judul }}</h1>
+    <p class="hint" style="margin:0 0 24px;">Simpan resep andalanmu agar mudah dibuka kapan saja dari Beranda.</p>
+
+    <form method="post" style="display:grid;gap:18px;">
+      {% csrf_token %}
+      {% for field in form %}
+        <div style="display:grid;gap:6px;">
+          <label for="{{ field.id_for_label }}" style="font-size:13px;font-weight:700;">{{ field.label }}</label>
+          {{ field }}
+          {% if field.help_text %}<p class="hint" style="margin:0;">{{ field.help_text }}</p>{% endif %}
+          {% for error in field.errors %}<p style="margin:0;color:var(--danger);font-size:12px;font-weight:600;">{{ error }}</p>{% endfor %}
+        </div>
+      {% endfor %}
+      <div style="display:flex;justify-content:flex-end;gap:12px;margin-top:8px;padding-top:18px;border-top:1px solid var(--line);">
+        <a class="btn btn-secondary" href="{% if recipe %}{% url 'home:show_recipe' recipe.pk %}{% else %}{% url 'home:show_dashboard' %}{% endif %}">Batal</a>
+        <button class="btn btn-primary" type="submit">Simpan Resep</button>
       </div>
-    {% endfor %}
-    <button type="submit">Simpan</button>
-    <a href="{% if recipe %}{% url 'home:show_recipe' recipe.pk %}{% else %}{% url 'home:show_dashboard' %}{% endif %}">Batal</a>
-  </form>
+    </form>
+  </section>
 </main>
 {% endblock %}

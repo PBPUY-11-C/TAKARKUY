@@ -11,7 +11,7 @@ function changeSavedCount(delta) {
 // Baris pengganti saat daftar "Rencana Saya" kosong setelah rencana terakhir dihapus.
 function emptySavedRow() {
   const row = document.createElement("li");
-  row.className = "muted";
+  row.className = "muted empty-state";
   row.textContent = "Belum ada rencana tersimpan. Buat rencana, lalu tekan Simpan Rencana.";
   return row;
 }

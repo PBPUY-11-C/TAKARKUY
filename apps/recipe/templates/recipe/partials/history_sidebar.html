@@ -1,12 +1,12 @@
-<section class="panel history" id="cooking-history" aria-labelledby="history-title">
-  <div class="panel__header"><h2 class="text-h4" id="history-title">Riwayat Sudah Masak</h2><span class="panel__count">{{ week_count }} / 7 hari</span></div>
-  <ul class="side-list">
+<section class="rb-panel" id="cooking-history" aria-labelledby="history-title">
+  <div class="rb-panel__head"><h2 id="history-title">Riwayat Sudah Masak</h2><span class="rb-count-pill">{{ week_count }} / 7 hari</span></div>
+  <ul class="rb-side">
   {% for entry in history %}
-    <li class="side-list__item side-list__item--stack">
+    <li class="rb-side__stack">
       <small>{{ entry.cooked_at|date:'d M Y, H:i' }}</small>
-      <span class="side-list__title">{{ entry.recipe_name }}</span>
-      <span class="side-list__meta"><svg class="icon icon--sm" aria-hidden="true"><use href="#m4-i-check"/></svg>{{ entry.servings }} porsi · Stok tercatat</span>
-      <details class="mini-disclosure">
+      <b>{{ entry.recipe_name }}</b>
+      <span class="rb-side__meta"><svg class="rb-icon rb-icon--sm" aria-hidden="true"><use href="#m4-i-check"/></svg>{{ entry.servings }} porsi · Stok tercatat</span>
+      <details class="rb-mini">
         <summary>Bahan terpakai</summary>
         <ul>
         {% for move in entry.operation.pantrymovement_set.all %}
@@ -17,7 +17,7 @@
         </ul>
       </details>
       {% if entry.snapshot.external_ingredients %}
-      <details class="mini-disclosure">
+      <details class="rb-mini">
         <summary>Bahan dari luar Pantry</summary>
         <ul>
         {% for item in entry.snapshot.external_ingredients %}
@@ -28,13 +28,15 @@
       {% endif %}
     </li>
   {% empty %}
-    <li class="side-list__empty">Belum ada masakan tercatat. Resep yang Anda konfirmasi lewat <strong>Sudah Masak</strong> muncul di sini.</li>
+    <li class="rb-side__empty">Belum ada masakan tercatat. Resep yang Anda konfirmasi lewat <strong>Sudah Masak</strong> muncul di sini.</li>
   {% endfor %}
   </ul>
-  <nav class="pagination pagination--compact" aria-label="Halaman riwayat">
-    {% if history.has_previous %}<a class="icon-btn" href="?{{ history_params }}&amp;history_page={{ history.previous_page_number }}" aria-label="Riwayat sebelumnya"><svg class="icon icon--sm" aria-hidden="true"><use href="#m4-i-back"/></svg></a>{% endif %}
+  {% if history.has_previous or history.has_next %}
+  <nav class="rb-pager rb-pager--compact" aria-label="Halaman riwayat">
+    {% if history.has_previous %}<a class="rb-icon-btn" href="?{{ history_params }}&amp;history_page={{ history.previous_page_number }}" aria-label="Riwayat sebelumnya"><svg class="rb-icon rb-icon--sm" aria-hidden="true"><use href="#m4-i-back"/></svg></a>{% endif %}
     <span>{{ history.number }} / {{ history.paginator.num_pages }}</span>
-    {% if history.has_next %}<a class="icon-btn" href="?{{ history_params }}&amp;history_page={{ history.next_page_number }}" aria-label="Riwayat berikutnya"><svg class="icon icon--sm" aria-hidden="true"><use href="#m4-i-right"/></svg></a>{% endif %}
+    {% if history.has_next %}<a class="rb-icon-btn" href="?{{ history_params }}&amp;history_page={{ history.next_page_number }}" aria-label="Riwayat berikutnya"><svg class="rb-icon rb-icon--sm" aria-hidden="true"><use href="#m4-i-right"/></svg></a>{% endif %}
   </nav>
-  <p class="helper">Salah input? Koreksi lewat <a class="link" href="{% url 'pantry:show_pantry' %}">Smart Pantry</a>. Koreksi stok tidak menghapus riwayat masak.</p>
+  {% endif %}
+  <p class="rb-help">Salah input? Koreksi lewat <a href="{% url 'pantry:show_pantry' %}">Smart Pantry</a>. Koreksi stok tidak menghapus riwayat masak.</p>
 </section>

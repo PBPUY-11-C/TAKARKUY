@@ -1,22 +1,43 @@
 {% extends "base.html" %}
+{% block title %}{{ recipe.nama }} — Resepku — TAKARKUY{% endblock %}
+{% block body_class %}has-app-nav page-home{% endblock %}
 {% block content %}
-<main class="container">
-  <a href="{% url 'home:show_dashboard' %}">Kembali ke Beranda</a>
-  <h1>{{ recipe.nama }}</h1>
-  <p>{{ recipe.get_waktu_makan_display }} · {{ recipe.porsi }} porsi
-    {% if recipe.estimasi_harga %} · Rp {{ recipe.estimasi_harga }}{% endif %}</p>
+<main id="main" class="page-shell" style="max-width:960px;">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:20px;">
+    <a class="btn btn-secondary" href="{% url 'home:show_dashboard' %}">Kembali ke Beranda</a>
+    <div style="display:flex;gap:10px;align-items:center;">
+      <a class="btn btn-secondary" href="{% url 'home:edit_recipe' recipe.pk %}">Edit Resep</a>
+      <form method="post" action="{% url 'home:delete_recipe' recipe.pk %}" data-confirm="Hapus resep {{ recipe.nama }}?" style="margin:0;">
+        {% csrf_token %}
+        <button class="btn btn-danger" type="submit">Hapus</button>
+      </form>
+    </div>
+  </div>
 
-  <h2>Bahan</h2>
-  <ul>{% for b in recipe.daftar_bahan %}<li>{{ b }}</li>{% endfor %}</ul>
+  <section class="card" style="margin-bottom:22px;">
+    <p class="eyebrow" style="margin-bottom:8px;">RESEPKU</p>
+    <h1 style="margin:0 0 14px;font-size:clamp(24px,3.2vw,32px);line-height:1.2;">{{ recipe.nama }}</h1>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;">
+      <span class="pill pill-ok">{{ recipe.get_waktu_makan_display }}</span>
+      <span class="pill">{{ recipe.porsi }} porsi</span>
+      {% if recipe.estimasi_harga %}<span class="pill">Rp {{ recipe.estimasi_harga }}</span>{% endif %}
+    </div>
+  </section>
 
-  <h2>Cara memasak</h2>
-  <ol>{% for s in recipe.daftar_langkah %}<li>{{ s }}</li>{% endfor %}</ol>
-  
-  <a href="{% url 'home:edit_recipe' recipe.pk %}">Edit</a>
-  <form method="post" action="{% url 'home:delete_recipe' recipe.pk %}" style="display:inline">
-    {% csrf_token %}
-    <button type="submit">Hapus</button>
-  </form>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;align-items:start;">
+    <section class="card">
+      <h2 style="margin:0 0 14px;font-size:18px;">Bahan-Bahan</h2>
+      <ul style="margin:0;padding-left:20px;display:grid;gap:10px;line-height:1.6;">
+        {% for b in recipe.daftar_bahan %}<li>{{ b }}</li>{% endfor %}
+      </ul>
+    </section>
 
+    <section class="card">
+      <h2 style="margin:0 0 14px;font-size:18px;">Cara Memasak</h2>
+      <ol style="margin:0;padding-left:22px;display:grid;gap:12px;line-height:1.65;">
+        {% for s in recipe.daftar_langkah %}<li>{{ s }}</li>{% endfor %}
+      </ol>
+    </section>
+  </div>
 </main>
 {% endblock %}
