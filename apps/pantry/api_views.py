@@ -6,8 +6,6 @@ from rest_framework.decorators import api_view, parser_classes
 from rest_framework.parsers import FormParser, MultiPartParser
 from rest_framework.response import Response
 
-from apps.recipe.services import stock_matches
-
 from . import views as web
 from .models import PantryItem
 from .serializers import (
@@ -15,10 +13,8 @@ from .serializers import (
     ItemListQuerySerializer,
     PantryItemSerializer,
     PantryMovementSerializer,
-    RecipeMatchQuerySerializer,
     today,
 )
-from .services import StockError
 
 
 def active_items(request):
@@ -107,19 +103,6 @@ def item_movements(request, item_id):
         return Response({"error": "Stok tidak ditemukan."}, status=404)
     rows = item.movements.order_by("-pk")[:100]
     return Response({"movements": PantryMovementSerializer(rows, many=True).data})
-
-@api_view(["GET"])
-@no_store
-def recipe_matches(request):
-    """Ide menu dari stok yang belum kedaluwarsa; `?servings=1..10`, maksimal 20 resep."""
-    query = RecipeMatchQuerySerializer(data=request.query_params)
-    query.is_valid(raise_exception=True)
-    servings = query.validated_data["servings"]
-    try:
-        recipes = stock_matches(request.user, servings)[:20]
-    except StockError as exc:
-        return Response({"error": str(exc)}, status=exc.status)
-    return Response({"recipes": recipes, "servings": servings})
 
 @api_view(["POST"])
 @parser_classes([MultiPartParser, FormParser])

@@ -242,7 +242,6 @@ class AccountFlowTests(TestCase):
         self.assertContains(response, "Rencana Makan")
         self.assertContains(response, f'href="{reverse("home:show_dashboard")}"')
         self.assertContains(response, "Resep Favorit")
-        self.assertContains(response, "Riwayat Sudah Masak")
 
         for name, template in (("pantry:show_pantry", "pantry/pantry.html"), ("recipe:show_recipes", "recipe/recipe.html")):
             response = self.client.get(reverse(name))

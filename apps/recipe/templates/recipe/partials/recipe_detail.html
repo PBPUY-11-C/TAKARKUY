@@ -1,5 +1,5 @@
 {% load planner_format %}
-<article class="recipe-detail" id="recipe-detail" aria-labelledby="recipe-title" data-code="{{ selected.pk }}" data-servings="{{ detail.servings }}" data-slot="{% if slot %}{{ slot.pk }}{% endif %}" data-version="{% if slot %}{{ slot.plan.version }}{% endif %}" data-preview-url="{% url 'recipe:cooking_preview' %}" data-cook-url="{% url 'recipe:record_cooking' %}" data-estimate-url="{% url 'recipe:estimate_cost' %}" data-favorite-url="{% url 'recipe:set_favorite' %}">
+<article class="recipe-detail" id="recipe-detail" aria-labelledby="recipe-title" data-code="{{ selected.pk }}" data-servings="{{ detail.servings }}" data-slot="{% if slot %}{{ slot.pk }}{% endif %}" data-version="{% if slot %}{{ slot.plan.version }}{% endif %}" data-estimate-url="{% url 'recipe:estimate_cost' %}" data-favorite-url="{% url 'recipe:set_favorite' %}">
   <section class="rb-hero">
     {% if selected.photo %}
     <figure class="rb-hero__media">
@@ -18,7 +18,6 @@
         <div class="rb-hero__chips">
           <span class="chip rb-badge rb-badge--{% if detail.complete %}ok{% else %}warn{% endif %}">{% if detail.complete %}Semua bahan tersedia{% else %}Cek stok bahan{% endif %}</span>
           {% if detail.unknown_expiry %}<span class="rb-badge rb-badge--info">Tanggal stok belum diketahui</span>{% endif %}
-          <a class="rb-rating" href="#recipe-reviews"><svg class="rb-icon rb-icon--sm" aria-hidden="true"><use href="#m4-i-star"/></svg>{% if review_stats.count %}{{ review_stats.average|floatformat:1 }} ({{ review_stats.count }} ulasan){% else %}Belum ada ulasan{% endif %}</a>
         </div>
         <h1 id="recipe-title" class="rb-h1">{{ selected.name }}</h1>
         {% if slot %}<p class="rb-lead">{{ slot.plan.title }} · Hari {{ slot.day }} · {{ slot.get_status_display }} · {{ slot.servings }} porsi{% if staple %} · dengan {{ staple.label|lower }} dari rencana{% endif %}</p>
@@ -50,12 +49,6 @@
       <p id="serving-scale-status" class="rb-help" role="status" hidden></p>
 
       <div class="rb-actions">
-        <button id="open-cooking" class="rb-btn rb-btn--primary rb-btn--lg" type="button" aria-haspopup="dialog" aria-controls="cooking-dialog" {% if slot and slot.status != 'planned' %}disabled{% endif %}><svg class="rb-icon rb-icon--sm" aria-hidden="true"><use href="#m4-i-pot"/></svg>Sudah Masak &amp; Catat Stok</button>
-        {% if slot and slot.status == 'planned' %}
-        <button id="slot-status" class="rb-btn rb-btn--ghost rb-btn--lg" type="button" data-url="{% url 'recipe:set_slot_status' %}" data-status="skipped">Lewati menu ini</button>
-        {% elif slot and slot.status == 'skipped' %}
-        <button id="slot-status" class="rb-btn rb-btn--ghost rb-btn--lg" type="button" data-url="{% url 'recipe:set_slot_status' %}" data-status="planned">Batalkan lewati</button>
-        {% endif %}
         {% if slot %}<a class="rb-btn rb-btn--ghost rb-btn--lg" href="{% url 'planner:show_planner' %}"><svg class="rb-icon rb-icon--sm" aria-hidden="true"><use href="#m4-i-calendar"/></svg>Kembali ke Rencana Makan</a>{% endif %}
         <button class="rb-btn rb-btn--ghost rb-btn--lg rb-fav" id="favorite-button" type="button" aria-pressed="{% if detail.favorite %}true{% else %}false{% endif %}"><svg class="rb-icon rb-icon--sm" aria-hidden="true"><use href="#m4-i-heart"/></svg>{% if detail.favorite %}Favorit tersimpan{% else %}Simpan ke Favorit{% endif %}</button>
       </div>
@@ -85,78 +78,14 @@
           {% endfor %}
         </ul>
       </section>
-
-      <section class="rb-panel rb-more" aria-label="Catatan dan laporan">
-        <details class="rb-disclosure">
-          <summary><svg class="rb-icon" aria-hidden="true"><use href="#m4-i-note"/></svg><span><b>Catatan Masak (Opsional)</b><small>Hanya kamu yang bisa melihat</small></span><svg class="rb-icon rb-icon--sm rb-disclosure__chev" aria-hidden="true"><use href="#m4-i-chevron"/></svg></summary>
-          <form id="recipe-note-form" class="rb-form" data-url="{% url 'recipe:save_note' %}" data-code="{{ selected.pk }}">
-            <label for="recipe-note-content">Catatan untuk resep ini</label>
-            <textarea class="rb-field" id="recipe-note-content" name="content" maxlength="2000" rows="4" placeholder="Contoh: kurangi cabai menjadi 1 sdt">{{ personal_note.content }}</textarea>
-            <div class="rb-form__actions">
-              <button class="rb-btn rb-btn--primary" type="submit">Simpan catatan</button>
-              <button id="clear-recipe-note" type="button" class="rb-btn rb-btn--ghost">Hapus catatan</button>
-            </div>
-            <p id="recipe-note-status" class="rb-help" role="status" aria-live="polite"></p>
-          </form>
-        </details>
-        <details class="rb-disclosure">
-          <summary><svg class="rb-icon" aria-hidden="true"><use href="#m4-i-flag"/></svg><span><b>Laporkan informasi yang keliru</b><small>Bahan, panduan, foto, atau gizi</small></span><svg class="rb-icon rb-icon--sm rb-disclosure__chev" aria-hidden="true"><use href="#m4-i-chevron"/></svg></summary>
-          <form id="recipe-data-report" class="rb-form" data-url="{% url 'recipe:report_data' %}" data-code="{{ selected.pk }}">
-            <label for="report-category">Bagian yang perlu diperiksa</label>
-            <select class="rb-field" id="report-category" name="category" required>
-              <option value="">Pilih bagian</option>
-              <option value="ingredients">Bahan atau takaran</option>
-              <option value="instructions">Panduan memasak</option>
-              <option value="photo">Foto resep</option>
-              <option value="nutrition">Informasi gizi</option>
-              <option value="other">Lainnya</option>
-            </select>
-            <label for="report-details">Jelaskan masalahnya</label>
-            <textarea class="rb-field" id="report-details" name="details" maxlength="1000" minlength="5" rows="3" required></textarea>
-            <div class="rb-form__actions"><button class="rb-btn rb-btn--primary" type="submit">Kirim Laporan</button></div>
-            <p id="recipe-data-report-status" class="rb-help" role="status"></p>
-          </form>
-        </details>
-      </section>
     </div>
 
     <div class="rb-col">
       <section class="rb-panel" aria-labelledby="guide-title">
         <div class="rb-panel__head">
           <h2 id="guide-title">Langkah Memasak</h2>
-          {% if detail.guidance %}<button id="start-cooking-mode" class="rb-tag-btn" type="button" aria-controls="cooking-mode" aria-expanded="false"><svg class="rb-icon rb-icon--sm" aria-hidden="true"><use href="#m4-i-play"/></svg>Mode Memasak</button>{% endif %}
         </div>
         {% if detail.guidance %}
-        <section id="cooking-mode" class="rb-cookmode" aria-label="Mode memasak" hidden>
-          <div class="rb-cookmode__top">
-            <h3 id="cooking-step-count">Langkah 1</h3>
-            <div class="rb-cookmode__tools">
-              <button id="reset-cooking-progress" class="rb-btn rb-btn--ghost rb-btn--sm" type="button">Mulai ulang</button>
-              <button id="exit-cooking-mode" class="rb-btn rb-btn--ghost rb-btn--sm" type="button">Keluar mode</button>
-            </div>
-          </div>
-          <div class="rb-progress" id="cooking-progress" role="progressbar" aria-labelledby="cooking-step-count" aria-valuemin="1" aria-valuemax="{{ detail.steps|length }}" aria-valuenow="1"><div></div></div>
-          <p id="cooking-current-step" class="rb-cookmode__step" tabindex="-1"></p>
-          <p id="cooking-mode-status" class="rb-help" role="status" aria-live="polite" aria-atomic="true"></p>
-          <div class="rb-cookmode__nav">
-            <button id="previous-cooking-step" class="rb-btn rb-btn--ghost" type="button">Sebelumnya</button>
-            <button id="next-cooking-step" class="rb-btn rb-btn--primary" type="button">Berikutnya</button>
-          </div>
-          <details class="rb-disclosure">
-            <summary><svg class="rb-icon" aria-hidden="true"><use href="#m4-i-check"/></svg><span><b>Cek Bahan</b><small>Centang bahan yang sudah disiapkan</small></span><svg class="rb-icon rb-icon--sm rb-disclosure__chev" aria-hidden="true"><use href="#m4-i-chevron"/></svg></summary>
-            <ul id="cooking-ingredients" class="rb-checklist"></ul>
-          </details>
-          <div class="rb-timer">
-            <label for="step-timer-minutes">Timer opsional (menit)</label>
-            <div class="rb-timer__row">
-              <input id="step-timer-minutes" class="rb-field" type="number" min="1" max="240" value="5">
-              <button id="start-step-timer" class="rb-btn rb-btn--ghost" type="button">Mulai timer</button>
-              <button id="reset-step-timer" class="rb-btn rb-btn--ghost" type="button">Atur ulang</button>
-              <p id="step-timer-display" class="rb-timer__display" role="timer" aria-live="off" aria-atomic="true">05:00</p>
-            </div>
-            <p id="step-timer-status" class="rb-help" role="status" aria-live="polite" aria-atomic="true"></p>
-          </div>
-        </section>
         <ol class="rb-steps" id="full-cooking-steps">
           {% for step in detail.steps %}<li>{{ step }}</li>
           {% endfor %}
@@ -168,7 +97,6 @@
         <p class="rb-notice"><svg class="rb-icon rb-icon--sm" aria-hidden="true"><use href="#m4-i-info"/></svg><span>Estimasi gizi, bukan jaminan bebas alergen. Periksa komposisi produk dan kemungkinan kontaminasi silang.</span></p>
       </section>
 
-      {% include 'recipe/reviews.html' %}
     </div>
   </div>
 </article>

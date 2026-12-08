@@ -1,12 +1,10 @@
 """Endpoint REST Modul 4 untuk aplikasi mobile; aturan resep, kuota, dan validasi memakai kode web.
 Hanya GET dan POST karena pbp_django_auth di Flutter hanya mendukung dua method itu."""
 
-from datetime import timedelta
 from functools import wraps
 
 from django.core.paginator import Paginator
 from django.db.models import Case, IntegerField, Q, Value, When
-from django.utils import timezone
 from django.utils.cache import patch_cache_control
 from rest_framework import status
 from rest_framework.decorators import api_view
@@ -18,23 +16,19 @@ from apps.login.preferences import preferences_for
 from apps.pantry.services import StockError, plan_consumption
 
 from . import views as web
-from .models import CookingHistory, RecipeFavorite, RecipeNote
+from .models import RecipeFavorite
 from .serializers import (
-    CookingHistorySerializer,
     RecipeCardSerializer,
     RecipeFavoriteSerializer,
     photo_data,
 )
 from .services import (
     RecipeBookRateLimit,
-    cook,
     estimated_recipe_cost,
     get_recipe,
-    preview_cooking,
     recipe_costs,
     recipe_query,
     recipe_requirements,
-    reserve_recipe_book_preview,
     stock_matches,
     with_guidance,
 )
@@ -169,7 +163,7 @@ def recipe_list(request):
 @recipe_errors
 def recipe_detail(request, code):
     """Detail resep untuk porsi `servings` (default porsi profil): bahan dan kekurangan stok, gizi,
-    estimasi harga, favorit, catatan pribadi. Langkah dan sumber hanya dikirim bila panduan layak."""
+    estimasi harga, dan favorit. Langkah dan sumber hanya dikirim bila panduan layak."""
     servings = int_param(request, "servings", preferences_for(request.user).servings, 1, 10)
     recipe = get_recipe(request.user, code)
     needs, ingredients, nutrition = recipe_requirements(
@@ -179,7 +173,6 @@ def recipe_detail(request, code):
     for row in ingredients:
         row["missing"] = str(stock["missing"].get(row["ingredient_code"], 0))
     guidance = with_guidance(Recipe.objects.filter(pk=recipe.pk)).exists()
-    note = RecipeNote.objects.filter(user=request.user, recipe=recipe).first()
     return Response(
         {
             "recipe_code": recipe.pk,
@@ -203,7 +196,6 @@ def recipe_detail(request, code):
             if guidance and recipe.source_url.startswith(("https://", "http://"))
             else "",
             "favorite": RecipeFavorite.objects.filter(user=request.user, recipe=recipe).exists(),
-            "note": {"content": note.content, "updated_at": note.updated_at} if note else None,
         }
     )
 
@@ -224,40 +216,3 @@ def favorites(request):
         .values_list("pk", flat=True)
     )
     return Response(RecipeFavoriteSerializer(rows, many=True, context={"available": available}).data)
-
-
-@api_view(["POST"])
-@recipe_errors
-def save_note(request):
-    """POST {recipe_code, content}: menyimpan catatan pribadi maks 2000 karakter; content kosong
-    berarti menghapus catatan."""
-    return web.save_recipe_note.__wrapped__(request, json_object(request))
-
-
-@api_view(["GET"])
-@recipe_errors
-def cooking_history(request):
-    """Riwayat Sudah Masak milik user (terbaru dulu, 7 per halaman bawaan) dan jumlah masak 7 hari."""
-    entries = CookingHistory.objects.filter(user=request.user).prefetch_related(
-        "operation__pantrymovement_set"
-    )
-    page, meta = paginate(request, entries, 7)
-    week_count = entries.filter(cooked_at__gte=timezone.now() - timedelta(days=7)).count()
-    results = CookingHistorySerializer(page.object_list, many=True).data
-    return Response({**meta, "week_count": week_count, "results": results})
-
-
-@api_view(["POST"])
-@recipe_errors
-def cooking_preview(request):
-    """Pratinjau pemakaian stok sebelum Sudah Masak tanpa mengubah data; memakai kuota Buku Resep."""
-    data = json_object(request)
-    reserve_recipe_book_preview(request.user)
-    return Response(preview_cooking(request.user, data))
-
-
-@api_view(["POST"])
-@recipe_errors
-def record_cooking(request):
-    """Sudah Masak: mencatat riwayat dan mengurangi stok pantry; operation_key mencegah catatan ganda."""
-    return Response(cook(request.user, json_object(request)), status=status.HTTP_201_CREATED)

@@ -79,16 +79,15 @@ TAKARKUY bertujuan mendukung pola konsumsi pangan yang terencana, efisien secara
 - **Input bahan:** foto struk dibaca dengan Tesseract.js (Gemini sebagai cadangan bila diaktifkan dan hasilnya kurang yakin), dilengkapi panduan foto struk yang bisa dipindai. Bahan juga bisa diinput manual atau dimasukkan dari daftar belanja Modul 1. Hasil pindai selalu bisa diperiksa dan diedit sebelum disimpan.
 - **Virtual Pantry:** tabel stok (berupa kartu di HP) dengan filter sudah kedaluwarsa, 7 hari ke depan, dan tanggal belum diketahui. Perkiraan kedaluwarsa dihitung dari lokasi simpan dan acuan masa simpan, dan setiap bahan punya riwayat perubahan.
 - **Bumbu dapur yang dilacak:** pengguna memilih bumbu yang ikut dicatat dan dikurangi saat memasak.
-- **Ide menu dari stok:** menyarankan resep dari stok yang belum kedaluwarsa sesuai jumlah porsi.
-- **Integrasi:** `execute_consumption()` mengurangi stok saat **Sudah Masak** di Modul 4, memakai bahan yang paling cepat kedaluwarsa lebih dulu.
+- **Integrasi:** stok Pantry dipakai Modul 1 saat menyusun rencana dan Modul 4 untuk menandai ketersediaan bahan pada resep.
 - **Data yang dipegang:** `PantryItem`, `PantryMovement`, `PantryOperation`, `ShelfLifeEstimate`, `NameResolution`, `PantryNameCorrection`, `PantryLLMUsage`.
-- **Halaman:** 1 halaman berisi panel pindai struk, input manual, tabel stok, bumbu yang dilacak, dan ide menu dari stok.
+- **Halaman:** 1 halaman berisi panel pindai struk, input manual, tabel stok, dan bumbu yang dilacak.
 
 **CRUD Smart Pantry:**
 
 - **Create:** menambah bahan dari struk, input manual, atau daftar belanja.
 - **Read:** melihat stok, lokasi simpan, perkiraan kedaluwarsa, dan riwayat perubahan per bahan.
-- **Update:** mengubah nama, jumlah, satuan, kategori, lokasi simpan, tanggal kedaluwarsa, bahan katalog, dan berat per satuan. Jumlah juga berkurang otomatis saat **Sudah Masak**.
+- **Update:** mengubah nama, jumlah, satuan, kategori, lokasi simpan, tanggal kedaluwarsa, bahan katalog, dan berat per satuan.
 - **Delete:** menghapus (mengarsipkan) satu bahan; riwayatnya tetap tercatat.
 
 ### Modul 3 — User Account & Food Preference
@@ -114,29 +113,26 @@ TAKARKUY bertujuan mendukung pola konsumsi pangan yang terencana, efisien secara
 **PIC:** Alena Aura Deviyana
 
 - **Recipe book:** cari resep berdasarkan nama atau bahan (termasuk nama lain bahan), dengan filter waktu makan, stok di Pantry, harga, dan favorit. Detail berisi bahan, gizi, estimasi harga, dan cara memasak; takaran dan biaya menyesuaikan jumlah porsi.
-- **Mode memasak bertahap:** langkah demi langkah dengan timer, dan progresnya tersimpan bila halaman ditutup.
-- **Sudah Masak:** pratinjau pemakaian stok, termasuk bahan yang kurang di Pantry, lalu konfirmasi; stok dikurangi lewat Modul 2 dan riwayat masak tercatat bersamaan.
-- **Pengalaman memasak:** setelah mencatat **Sudah Masak**, pengguna dapat memberi rating, menulis ulasan atau tips, dan mengunggah foto hasil masak. Pengunggah harus menyatakan bahwa foto miliknya atau sudah mendapat izin, serta memberi izin tampilan yang dapat dicabut. Foto JPG, PNG, atau WebP maksimal 6 MB menunggu moderasi; setelah disetujui, foto juga dapat menjadi foto utama cadangan untuk resep tanpa foto kurasi.
-- **Catatan dan laporan:** catatan pribadi per resep, serta laporan bila informasi resep keliru untuk ditinjau administrator.
-- **Integrasi rencana:** menu dari jadwal Modul 1 bisa dibuka, dimasak, atau dilewati.
-- **Endpoint Modul 4:** `GET /recipes/` menampilkan recipe book. Aksi pengguna ditangani `POST /recipes/favorite/`, `/recipes/note/`, `/recipes/estimate/`, `/recipes/preview/`, `/recipes/cook/`, `/recipes/report-data/`, `/recipes/review/`, `/recipes/review/photo/`, `/recipes/review/photo/delete/`, dan `/recipes/slot-status/`. Foto ulasan dilayani melalui `GET /recipes/reviews/<id>/photo/` setelah izin dan moderasi terpenuhi.
-- **Penyimpanan foto ulasan:** secara default, Django menyimpan foto lokal di `MEDIA_ROOT` (`BASE_DIR / "media"`, lihat `config/settings.py`). Penyimpanan lokal cocok untuk pengembangan. Untuk deployment, gunakan disk persisten yang dicadangkan dan tersedia bagi semua instance, atau konfigurasi `STORAGES["default"]` ke object storage S3-compatible. Jangan simpan media hanya di filesystem container sementara: setelah deploy atau pergantian instance, berkas dapat hilang sementara database masih menyimpan referensinya. Jika memakai worker foto di `Procfile`, jalankan worker sebagai proses terpisah di platform hosting.
+- **Ketersediaan bahan:** setiap bahan di detail resep ditandai tersedia atau kurang berdasarkan stok Pantry.
+- **Resep favorit:** menyimpan dan menghapus resep favorit dari halaman detail maupun daftar favorit.
+- **Integrasi rencana:** menu dari jadwal Modul 1 bisa dibuka untuk melihat resep dan ketersediaan bahannya.
+- **Endpoint Modul 4:** `GET /recipes/` menampilkan recipe book. Aksi pengguna ditangani `POST /recipes/favorite/` dan `POST /recipes/estimate/`.
 - **Data, sumber, dan API:** lihat [DATA_API.md](DATA_API.md).
-- **Data yang dipegang:** `RecipeFavorite`, `RecipeNote`, `CookingHistory`, `RecipeReview`, `RecipeDataReport`, `RecipePhotoCleanup`, `ReviewQuota`, `RecipeBookPreviewQuota`.
-- **Halaman:** 1 halaman berisi daftar resep, detail resep, favorit, dan riwayat masak.
+- **Data yang dipegang:** `RecipeFavorite` dan `RecipeBookPreviewQuota`.
+- **Halaman:** 1 halaman berisi daftar resep, detail resep, dan resep favorit.
 
 **CRUD Recipe Book & Cooking Tracker:**
 
-- **Create:** menyimpan favorit, mencatat riwayat lewat **Sudah Masak**, menulis catatan pribadi, melaporkan data resep, dan mengirim ulasan/foto setelah memasak. Resep ditambahkan administrator.
-- **Read:** mencari dan melihat resep, favorit, riwayat masak, catatan, serta ulasan dan foto yang telah disetujui.
-- **Update:** pengguna mengubah catatan dan ulasan sendiri, serta menandai menu rencana sebagai dilewati atau membatalkannya; administrator mengubah resep dan memoderasi foto ulasan.
-- **Delete:** menghapus favorit, catatan, dan ulasan sendiri (termasuk foto). Administrator menghapus resep tanpa menghapus riwayat masak.
+- **Create:** menyimpan resep ke favorit. Resep ditambahkan administrator.
+- **Read:** mencari dan melihat resep, detail resep, serta resep favorit.
+- **Update:** administrator mengubah data resep.
+- **Delete:** menghapus resep dari favorit. Administrator dapat menghapus resep.
 
 ### Modul 5 — Dashboard, Resep Saya & Market Locator
 
 **PIC:** Aiko Zahwa
 
-- **Dashboard:** beranda setelah masuk, berisi ringkasan, pintasan modul, menu hari ini, jadwal 7 hari ke depan, bahan yang segera digunakan, dan masakan terakhir.
+- **Dashboard:** beranda setelah masuk, berisi ringkasan, pintasan modul, menu hari ini, jadwal 7 hari ke depan, dan bahan yang segera digunakan.
 - **Resep Saya:** pengguna membuat dan menyimpan resep pribadi (nama, waktu makan, porsi, bahan, langkah, dan estimasi harga) lewat popup di Dashboard, lalu melihat, mengubah, atau menghapusnya.
 - **Market locator:** popup di Dashboard yang memakai lokasi pengguna untuk menampilkan pasar tradisional terdekat di peta dan daftar, diurutkan dari yang paling dekat.
 - **Data yang dipegang:** `MyRecipe`, serta cache dan kuota pencarian peta (`MapLookupCache`, `MapProviderGate`, `MapQuota`). Ringkasan Dashboard dibaca dari Modul 1, 2, dan 4.
@@ -155,17 +151,16 @@ TAKARKUY bertujuan mendukung pola konsumsi pangan yang terencana, efisien secara
 2. **Modul 3 → Modul 1 dan 4:** target gizi, waktu makan, porsi, alergi, dan bahan yang dihindari menjadi acuan perencanaan serta penyaringan resep.
 3. **Modul 1 → Modul 2:** setelah berbelanja, bahan di daftar belanja bisa dimasukkan ke Pantry; stok Pantry juga dipakai lebih dulu saat menyusun rencana.
 4. **Modul 2 → Modul 4:** stok dan perkiraan kedaluwarsa dipakai untuk filter ketersediaan bahan dan prioritas bahan yang segera dipakai.
-5. **Modul 4 → Modul 2:** **Sudah Masak** memanggil `execute_consumption()` lalu mencatat `CookingHistory` dalam satu transaksi agar stok dan riwayat tetap konsisten.
-6. **Modul 1, 2, dan 4 → Modul 5:** rencana, stok, dan riwayat masak menjadi sumber ringkasan di Dashboard.
+5. **Modul 1 dan 2 → Modul 5:** rencana dan stok menjadi sumber ringkasan di Dashboard.
 
 ## Ringkasan Halaman
 
 | Modul | Halaman / Tampilan | Jumlah Halaman Mandiri |
 | --- | --- | --- |
 | 1 | Landing; Planner (form, hasil, dan dialog Rencana Saya). | 2 |
-| 2 | Pindai struk, input manual, tabel stok, bumbu yang dilacak, dan ide menu dari stok. | 1 |
+| 2 | Pindai struk, input manual, tabel stok, dan bumbu yang dilacak. | 1 |
 | 3 | Daftar, Masuk, Profil, Preferensi Makanan, dan Ganti Kata Sandi. | 5 |
-| 4 | Daftar resep, detail resep, favorit, dan riwayat masak. | 1 |
+| 4 | Daftar resep, detail resep, dan resep favorit. | 1 |
 | 5 | Dashboard (beranda setelah masuk) dan detail Resep Saya; form resep dan peta berupa popup. | 2 |
 
 Total aplikasi **11 halaman**, ditambah halaman error (403, 404, 500) dan maintenance yang dipakai bersama.
@@ -179,10 +174,10 @@ Total aplikasi **11 halaman**, ditambah halaman error (403, 404, 500) dan mainte
 | ![Memilih bahan yang sudah dibeli untuk dimasukkan ke Pantry](docs/screenshots/planner-ke-pantry.jpg) | ![Tabel stok dengan lokasi simpan dan perkiraan kedaluwarsa](docs/screenshots/pantry.jpg) |
 | **Modul 2 — Panduan pindai struk** | **Modul 3 — Preferensi makanan** |
 | ![Contoh foto struk yang bisa dan tidak bisa dipindai](docs/screenshots/pantry-panduan-struk.jpg) | ![Pengaturan target gizi, waktu makan, porsi, dan alergi](docs/screenshots/profil-preferensi.jpg) |
-| **Modul 4 — Detail resep** | **Modul 4 → 2 — Sudah Masak mengecek stok** |
-| ![Detail resep dengan bahan, gizi, estimasi harga, dan cara memasak](docs/screenshots/resep-detail.jpg) | ![Konfirmasi masak menampilkan bahan yang kurang di Pantry](docs/screenshots/resep-sudah-masak.jpg) |
-| **Modul 5 — Dashboard** | **Modul 5 — Pasar terdekat** |
-| ![Dashboard dengan menu hari ini, 7 hari ke depan, dan Resep Saya](docs/screenshots/dashboard.jpg) | ![Popup peta pasar tradisional terdekat dari lokasi pengguna](docs/screenshots/dashboard-pasar.jpg) |
+| **Modul 4 — Detail resep** | **Modul 5 — Dashboard** |
+| ![Detail resep dengan bahan, gizi, estimasi harga, dan cara memasak](docs/screenshots/resep-detail.jpg) | ![Dashboard dengan menu hari ini, 7 hari ke depan, dan Resep Saya](docs/screenshots/dashboard.jpg) |
+| **Modul 5 — Pasar terdekat** | |
+| ![Popup peta pasar tradisional terdekat dari lokasi pengguna](docs/screenshots/dashboard-pasar.jpg) | |
 
 ## Public API
 
@@ -209,7 +204,7 @@ Rincian cara kerja, pengaturan, sumber dataset, dan lisensinya ada di [DATA_API.
 | Peran | Hak Akses |
 | --- | --- |
 | Guest | Mengakses landing page dan informasi fitur, serta register/login. Simulasi kalkulator budget bersifat opsional. |
-| Registered User | Mengelola budget planner, daftar belanja, Virtual Pantry melalui OCR struk atau input manual, profil dan preferensi, serta resep favorit; melihat resep dan riwayat masak, mencatat **Sudah Masak**, serta mengakses Dashboard dan modal market locator. |
+| Registered User | Mengelola budget planner, daftar belanja, Virtual Pantry melalui OCR struk atau input manual, profil dan preferensi, serta resep favorit; melihat resep, serta mengakses Dashboard dan modal market locator. |
 | Administrator | Mengelola master bahan, harga referensi, serta database resep masakan Indonesia. |
 
 ## Akses dan Keamanan
@@ -303,7 +298,7 @@ Setiap anggota memakai asisten AI sebagai alat bantu, bukan pengganti pemahaman.
 | Alfredo (Modul 1) | Claude | Menyusun logika planner dan tesnya, redesign landing page, memecah JavaScript planner menjadi modul ES, menyiapkan CI/CD, serta merapikan README dan dokumentasi. | Menentukan desain dan teks landing page lewat beberapa putaran revisi, mencocokkan hasil rencana dengan budget dan data katalog, menjalankan tes dan mengecek tampilan di browser sebelum commit. |
 | Rajendra (Modul 2) | ChatGPT | Membantu tampilan tabel stok dan kartu di HP, filter kedaluwarsa, modal panduan struk, serta tes Pantry. | Menyamakan tampilan dengan halaman lain, mengecek mode gelap, dan menguji alur input stok secara langsung. |
 | Attar (Modul 3) | Claude | Membantu pemisahan halaman profil, preferensi, dan ganti kata sandi, perbaikan celah login, serta tes akun. | Mengecek navigasi keyboard, fokus popup, dan keterbacaan di mode gelap; memastikan halaman yang wajib login tidak bisa dilewati. |
-| Alena (Modul 4) | ChatGPT | Membantu fitur mode memasak, ulasan dan moderasi foto, penyesuaian porsi, serta kurasi data resep. | Memeriksa takaran dan langkah resep, alur moderasi foto, dan jumlah query pada halaman resep. |
+| Alena (Modul 4) | ChatGPT | Membantu katalog dan detail resep, penyesuaian porsi, resep favorit, serta kurasi data resep. | Memeriksa takaran dan langkah resep serta jumlah query pada halaman resep. |
 | Aiko (Modul 5) | ChatGPT | Membantu CRUD Resep Saya, tampilan Dashboard, serta unit test Modul 5. | Mengecek data Dashboard terhadap rencana, stok, dan riwayat masak, serta alur tambah, ubah, dan hapus resep. |
 
 **Strategi prompt yang kami pakai:**

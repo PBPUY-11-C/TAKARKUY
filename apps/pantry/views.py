@@ -605,20 +605,3 @@ def pantry_movements(request, item_id):
             ]
         }
     )
-
-
-@api_login_required
-@require_http_methods(["GET"])
-def pantry_recipe_matches(request):
-    """Pintasan baca-saja ke pencocokan stok Recipe Book; porsi 1 s.d. 10, maksimal 20 resep."""
-    from apps.recipe.services import stock_matches
-
-    try:
-        servings = int(request.GET.get("servings", "1"))
-        if not 1 <= servings <= 10:
-            raise ValueError
-    except (ValueError, TypeError):
-        return JsonResponse({"error": "Porsi harus 1–10."}, status=400)
-    return JsonResponse(
-        {"recipes": stock_matches(request.user, servings)[:20], "servings": servings}
-    )

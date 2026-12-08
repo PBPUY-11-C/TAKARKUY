@@ -5,7 +5,6 @@ from apps.pantry.views import (
     fallback_receipt_ocr,
     pantry_movements,
     pantry_page,
-    pantry_recipe_matches,
     save_pantry_items,
     save_staple_preferences,
     suggest_receipt_items,
@@ -22,6 +21,5 @@ urlpatterns = [
     path("items/<int:item_id>/movements/", pantry_movements, name="item_movements"),
     path("suggestions/", suggest_receipt_items, name="suggest_items"),
     path("ocr-fallback/", fallback_receipt_ocr, name="ocr_fallback"),
-    path("recipes/", pantry_recipe_matches, name="recipe_matches"),
     path("staples/", save_staple_preferences, name="save_staples"),
 ]

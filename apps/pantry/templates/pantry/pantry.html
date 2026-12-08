@@ -3,7 +3,7 @@
 {% block title %}Pantry — TAKARKUY{% endblock %}
 {% block extra_head %}
   <meta name="description" content="Pindai struk dan catat stok dapur TAKARKUY.">
-  <link rel="stylesheet" href="{% static 'pantry/pantry.css' %}?v=20261208-stitch3">
+  <link rel="stylesheet" href="{% static 'pantry/pantry.css' %}?v=20261208-ringkas">
 {% endblock %}
 {% block content %}
   <main class="page pt" id="main">
@@ -190,7 +190,7 @@
     <div class="pt-grid pt-lower">
       <section class="pt-card pt-pad" aria-labelledby="staple-preferences-list">
         <div class="pt-scan-head"><h2 id="staple-preferences-list">Bumbu dapur yang dilacak</h2></div>
-        <p class="pt-desc">Bumbu yang dipilih akan dikurangi saat memasak.</p>
+        <p class="pt-desc">Bumbu yang dipilih ikut dihitung saat mencocokkan stok dengan resep.</p>
         <form method="post" action="{% url 'pantry:save_staples' %}" class="staple-preferences-form">
           {% csrf_token %}
           <input type="hidden" name="version" value="{{ staple_preferences_form.version.value }}">
@@ -199,29 +199,12 @@
             <details class="pantry-more">
               <summary>Cara bumbu dilacak</summary>
               <p class="sample-note">Bumbu tetap dicantumkan dengan takarannya di resep. Secara default, garam, merica,
-              air, gula, dan penyedap tidak menghalangi ide menu atau konfirmasi masak. Jika sebuah bumbu dipilih, stoknya harus tersedia di Pantry. Minyak goreng dilacak
+              air, gula, dan penyedap tidak menjadi syarat kecocokan stok resep. Jika sebuah bumbu dipilih, stoknya harus tersedia di Pantry. Minyak goreng dilacak
               secara default agar aplikasi tidak menganggap semua dapur selalu memilikinya.</p>
             </details>
             <button class="pt-btn pt-btn-solid sm" type="submit">Simpan pilihan bumbu</button>
           </div>
         </form>
-      </section>
-
-      <section class="pt-card pt-pad" aria-labelledby="stock-recipes-title">
-        <div class="pt-scan-head"><h2 id="stock-recipes-title">Ide Menu dari Stok</h2></div>
-        <p class="pt-desc">Menu disarankan dari stok yang belum kedaluwarsa.</p>
-        <div class="stock-recipe-details">
-          <label class="pt-servings" for="stock-recipe-servings">Porsi <input id="stock-recipe-servings" type="number" min="1" max="10" inputmode="numeric" value="1"></label>
-          <button class="pt-btn pt-btn-solid sm" type="button" id="stock-recipes-button">Cari Menu dari Stok</button>
-        </div>
-        <div id="stock-recipes-output" role="status" aria-live="polite"></div>
-        <details class="pantry-more">
-          <summary>Bagaimana ide menu dipilih</summary>
-          <p class="sample-note">Berdasarkan stok yang terhubung ke katalog, memiliki konversi berat, dan belum
-          kedaluwarsa. Stok dengan tanggal kedaluwarsa yang belum diketahui tetap dihitung
-          dan ditandai. Bumbu yang kamu atur untuk tidak dilacak tidak menjadi syarat stok; minyak goreng
-          dilacak secara default. Ide menu tidak mengurangi stok.</p>
-        </details>
       </section>
     </div>
 

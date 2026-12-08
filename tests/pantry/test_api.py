@@ -62,7 +62,6 @@ class PantryApiTests(TestCase):
             ("post", f"{BASE}1/update/"),
             ("post", f"{BASE}1/delete/"),
             ("get", f"{BASE}1/movements/"),
-            ("get", "/api/pantry/recipes/"),
             ("post", "/api/pantry/receipt/scan/"),
         ]:
             self.assertEqual(getattr(self.client, method)(url).status_code, 403, url)
@@ -171,20 +170,6 @@ class PantryApiTests(TestCase):
         rows = self.client.get(f"{BASE}{item.pk}/movements/").json()["movements"]
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0]["kind"], "Masuk")
-
-    def test_recipe_matches_validates_servings(self):
-        url = "/api/pantry/recipes/"
-        default = self.client.get(url)
-        self.assertEqual(default.status_code, 200)
-        self.assertEqual(default.json()["servings"], 1)
-        for valid in ("1", "4", "10"):
-            response = self.client.get(url, {"servings": valid})
-            self.assertEqual(response.status_code, 200, valid)
-            self.assertEqual(response.json()["servings"], int(valid))
-        for invalid in ("0", "11", "99", "abc", "nan"):
-            response = self.client.get(url, {"servings": invalid})
-            self.assertEqual(response.status_code, 400, invalid)
-            self.assertEqual(response.json()["error"], "Porsi harus 1–10.", invalid)
 
     def test_list_filter_selects_by_expiry(self):
         expired = self.item("Susu", days=-1)

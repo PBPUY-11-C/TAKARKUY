@@ -7,18 +7,16 @@ from uuid import uuid4
 from django.contrib.auth import get_user_model
 from django.core.management import call_command
 from django.db import IntegrityError, transaction
-from django.test import Client, TestCase
+from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
-from apps.catalog.aggregation import expected_allergens
 from apps.catalog.models import Ingredient, IngredientAlias, Recipe, RecipeIngredient, RecipeTag
 from apps.login.preferences import preferences_for
 from apps.pantry.models import PantryItem, PantryMovement, PantryOperation
 from apps.pantry.services import StockError, plan_consumption
-from apps.planner.models import BudgetPlan, PlannedMeal, PlanPreviewQuota
-from apps.planner.services import reserve_preview
-from apps.recipe.models import CookingHistory, RecipeBookPreviewQuota, RecipeFavorite, RecipeNote
+from apps.planner.models import BudgetPlan, PlannedMeal
+from apps.recipe.models import CookingHistory, RecipeFavorite
 from apps.recipe.services import cook, preview_cooking, recipe_query, stock_matches
 
 
@@ -100,20 +98,13 @@ class CookingTests(TestCase):
             snapshot={"name": self.recipe.name},
         )
 
-    def test_personal_halal_choice_filters_list_and_direct_cooking(self):
-        self.batch()
+    def test_personal_halal_choice_filters_list(self):
         RecipeTag.objects.filter(recipe=self.recipe, tag="halal").delete()
         self.assertFalse(recipe_query(self.user).exists())
-        self.assertEqual(self.post("recipe:cooking_preview").status_code, 404)
         preferences = preferences_for(self.user)
         preferences.halal_only = False
         preferences.save()
         self.assertTrue(recipe_query(self.user).exists())
-        self.assertEqual(self.post("recipe:cooking_preview").status_code, 200)
-        preferences.halal_only = True
-        preferences.save()
-        self.assertEqual(self.post("recipe:record_cooking").status_code, 404)
-        self.assertFalse(CookingHistory.objects.exists())
 
     def test_recipe_search_matches_reviewed_ingredient_aliases_only(self):
         IngredientAlias.objects.create(
@@ -137,34 +128,6 @@ class CookingTests(TestCase):
         response = self.client.get(reverse("recipe:show_recipes"), {"q": "kangkung"})
         self.assertEqual(response.context["recipes"].paginator.count, 0)
 
-    def test_recipe_notes_are_private_editable_and_deletable(self):
-        payload = {"recipe_code": self.recipe.pk, "content": "Kurangi cabai; masak 3 menit lebih lama."}
-        response = self.post("recipe:save_note", payload)
-        self.assertEqual(response.status_code, 200)
-        self.assertTrue(response.json()["saved"])
-        self.assertEqual(RecipeNote.objects.get(user=self.user).content, payload["content"])
-
-        own_page = self.client.get(reverse("recipe:show_recipes"), {"recipe": self.recipe.pk})
-        self.assertContains(own_page, payload["content"])
-        self.client.force_login(self.other)
-        other_page = self.client.get(reverse("recipe:show_recipes"), {"recipe": self.recipe.pk})
-        self.assertNotContains(other_page, payload["content"])
-
-        self.client.force_login(self.user)
-        response = self.post("recipe:save_note", {**payload, "content": "Tambahkan jeruk nipis."})
-        self.assertTrue(response.json()["saved"])
-        self.assertEqual(RecipeNote.objects.get(user=self.user).content, "Tambahkan jeruk nipis.")
-        response = self.post("recipe:save_note", {**payload, "content": "   "})
-        self.assertFalse(response.json()["saved"])
-        self.assertFalse(RecipeNote.objects.exists())
-
-    def test_recipe_note_rejects_invalid_content(self):
-        for content in (None, 12, "x" * 2001):
-            self.assertEqual(
-                self.post("recipe:save_note", {"recipe_code": self.recipe.pk, "content": content}).status_code,
-                400,
-            )
-
     @patch("apps.recipe.views.estimated_recipe_cost", return_value=12345)
     def test_serving_price_estimate_uses_selected_portion_count(self, estimate):
         response = self.post(
@@ -181,50 +144,6 @@ class CookingTests(TestCase):
                 400,
             )
 
-    @patch("apps.recipe.views.estimated_recipe_cost", return_value=12345)
-    def test_recipe_book_previews_do_not_consume_planner_preview_quota(self, estimate):
-        for _ in range(20):
-            reserve_preview(self.user)
-        self.batch()
-
-        cost_response = self.post(
-            "recipe:estimate_cost", {"recipe_code": self.recipe.pk, "servings": 3}
-        )
-        preview_response = self.post("recipe:cooking_preview", self.payload)
-
-        self.assertEqual(cost_response.status_code, 200, cost_response.content)
-        self.assertEqual(preview_response.status_code, 200, preview_response.content)
-        self.assertEqual(PlanPreviewQuota.objects.get(user=self.user).attempts, 20)
-        self.assertEqual(RecipeBookPreviewQuota.objects.get(user=self.user).attempts, 2)
-        estimate.assert_called_once_with(self.recipe, 3)
-
-    def test_preview_cook_and_replay_use_same_ledger(self):
-        early = self.batch(
-            quantity=40, estimated_expires_on=timezone.localdate() + timedelta(days=1)
-        )
-        late = self.batch(quantity=70)
-        preview = self.post("recipe:cooking_preview").json()
-        self.assertTrue(preview["complete"])
-        self.assertEqual([b["id"] for b in preview["batches"]], [early.pk, late.pk])
-        self.assertFalse(PantryMovement.objects.exists())
-        first = self.post("recipe:record_cooking")
-        self.assertEqual(first.status_code, 201, first.content)
-        self.assertEqual(self.post("recipe:record_cooking").json(), first.json())
-        self.assertEqual(CookingHistory.objects.count(), 1)
-        self.assertEqual(PantryOperation.objects.count(), 1)
-        self.assertEqual(PantryMovement.objects.count(), 2)
-        self.assertEqual(sum(m.consumed_grams for m in PantryMovement.objects.all()), 100)
-        late.refresh_from_db()
-        self.assertEqual(late.quantity, 10)
-
-    def test_shortage_rolls_back_history_operation_and_stock(self):
-        batch = self.batch(quantity=99)
-        self.assertEqual(self.post("recipe:record_cooking").status_code, 409)
-        batch.refresh_from_db()
-        self.assertEqual(batch.quantity, 99)
-        self.assertFalse(PantryOperation.objects.exists())
-        self.assertFalse(CookingHistory.objects.exists())
-
     def test_preview_is_not_reservation_and_execution_can_use_another_batch(self):
         first = self.batch()
         self.assertTrue(preview_cooking(self.user, self.payload)["complete"])
@@ -234,45 +153,6 @@ class CookingTests(TestCase):
         result = cook(self.user, self.payload)
         self.assertEqual(result["consumed"][0]["batch_id"], replacement.pk)
 
-    def test_manual_weight_is_explicit_and_version_required(self):
-        batch = self.batch(quantity=1, unit="pack", grams_per_unit=None)
-        preview = preview_cooking(self.user, self.payload)
-        self.assertFalse(preview["complete"])
-        self.assertEqual(preview["manual_batches"][0]["batch_id"], batch.pk)
-        self.payload["manual"] = [
-            {
-                "batch_id": batch.pk,
-                "version": batch.version,
-                "quantity": "1",
-                "grams_per_unit": "100",
-            }
-        ]
-        self.assertTrue(preview_cooking(self.user, self.payload)["complete"])
-        self.assertEqual(self.post("recipe:record_cooking").status_code, 201)
-        batch.refresh_from_db()
-        self.assertEqual(batch.quantity, 0)
-        self.assertIsNone(batch.grams_per_unit)
-        self.assertEqual(PantryMovement.objects.get().consumed_grams, 100)
-
-    def test_stale_manual_batch_conflicts(self):
-        batch = self.batch(quantity=1, unit="pack", grams_per_unit=None, version=2)
-        self.payload["manual"] = [
-            {"batch_id": batch.pk, "version": 1, "quantity": "1", "grams_per_unit": "100"}
-        ]
-        self.assertEqual(self.post("recipe:record_cooking").status_code, 409)
-
-    def test_foreign_batch_and_foreign_slot_cannot_be_used(self):
-        batch = self.batch(user=self.other)
-        self.payload["manual"] = [
-            {"batch_id": batch.pk, "version": 1, "quantity": "100", "grams_per_unit": "1"}
-        ]
-        self.assertEqual(self.post("recipe:record_cooking").status_code, 409)
-        slot = self.slot()
-        self.payload.pop("manual")
-        self.payload.update(planned_meal=slot.pk, version=1)
-        self.client.force_login(self.other)
-        self.assertEqual(self.post("recipe:record_cooking").status_code, 404)
-
     def test_unknown_expiry_requires_consent_expired_never_allowed(self):
         batch = self.batch(estimated_expires_on=None, expiry_source="unknown")
         self.assertFalse(preview_cooking(self.user, self.payload)["complete"])
@@ -281,56 +161,6 @@ class CookingTests(TestCase):
         batch.estimated_expires_on = timezone.localdate() - timedelta(days=1)
         batch.save()
         self.assertFalse(preview_cooking(self.user, self.payload)["complete"])
-
-    def test_slot_cook_updates_plan_version_and_blocks_new_key_double_cook(self):
-        self.batch(quantity=300)
-        slot = self.slot()
-        self.payload.update(planned_meal=slot.pk, version=1)
-        self.assertEqual(self.post("recipe:record_cooking").status_code, 201)
-        self.assertEqual(self.post("recipe:record_cooking").status_code, 201)
-        slot.refresh_from_db()
-        slot.plan.refresh_from_db()
-        self.assertEqual(slot.status, "cooked")
-        self.assertEqual(slot.plan.version, 2)
-        self.payload.update(operation_key=str(uuid4()), version=2)
-        self.assertEqual(self.post("recipe:record_cooking").status_code, 409)
-        self.assertEqual(CookingHistory.objects.count(), 1)
-
-    def test_slot_cook_rejects_stale_plan_version_without_consuming_stock(self):
-        batch = self.batch(quantity=300)
-        slot = self.slot()
-        self.payload.update(planned_meal=slot.pk, version=slot.plan.version + 1)
-
-        response = self.post("recipe:record_cooking")
-
-        self.assertEqual(response.status_code, 409)
-        batch.refresh_from_db()
-        self.assertEqual(batch.quantity, 300)
-        self.assertFalse(PantryMovement.objects.exists())
-        self.assertFalse(CookingHistory.objects.exists())
-
-    def test_slot_cook_rejects_portion_different_from_planner_slot(self):
-        batch = self.batch(quantity=300)
-        slot = self.slot()
-        self.payload.update(planned_meal=slot.pk, version=slot.plan.version, servings=1)
-
-        response = self.post("recipe:record_cooking")
-
-        self.assertEqual(response.status_code, 400)
-        batch.refresh_from_db()
-        self.assertEqual(batch.quantity, 300)
-        self.assertFalse(PantryMovement.objects.exists())
-        self.assertFalse(CookingHistory.objects.exists())
-
-    def test_missing_version_and_draft_cooking_rejected(self):
-        self.batch()
-        slot = self.slot()
-        self.payload["planned_meal"] = slot.pk
-        self.assertEqual(self.post("recipe:record_cooking").status_code, 400)
-        slot.plan.status = "draft"
-        slot.plan.save()
-        self.payload["version"] = 1
-        self.assertEqual(self.post("recipe:record_cooking").status_code, 409)
 
     def test_history_snapshots_survive_rename_deactivation_and_slot_deletion(self):
         self.batch()
@@ -348,40 +178,6 @@ class CookingTests(TestCase):
         self.recipe.delete()
         history.refresh_from_db()
         self.assertIsNone(history.recipe)
-
-    def test_delete_cooked_plan_preserves_history_and_stock_ledger(self):
-        batch = self.batch(quantity=150)
-        slot = self.slot()
-        plan_id = slot.plan_id
-        self.payload.update(planned_meal=slot.pk, version=1)
-        self.assertEqual(self.post("recipe:record_cooking").status_code, 201)
-        history = CookingHistory.objects.get()
-        history_before = (
-            history.recipe_name,
-            history.snapshot,
-            history.cooked_at,
-            history.operation_id,
-        )
-        movements_before = list(PantryMovement.objects.order_by("pk").values())
-        slot.plan.refresh_from_db()
-        response = self.client.post(
-            reverse("planner:delete_plan", args=[plan_id]),
-            json.dumps({"version": slot.plan.version}),
-            content_type="application/json",
-        )
-        self.assertEqual(response.status_code, 200)
-        self.assertFalse(BudgetPlan.objects.filter(pk=plan_id).exists())
-        self.assertFalse(PlannedMeal.objects.filter(pk=slot.pk).exists())
-        history.refresh_from_db()
-        self.assertIsNone(history.planned_meal_id)
-        self.assertEqual(
-            (history.recipe_name, history.snapshot, history.cooked_at, history.operation_id),
-            history_before,
-        )
-        self.assertTrue(PantryOperation.objects.filter(pk=history.operation_id).exists())
-        self.assertEqual(list(PantryMovement.objects.order_by("pk").values()), movements_before)
-        batch.refresh_from_db()
-        self.assertEqual(batch.quantity, Decimal("50"))
 
     def test_favorites_are_idempotent_personal_and_inactive_visible(self):
         data = {"recipe_code": self.recipe.pk, "favorite": True}
@@ -434,59 +230,6 @@ class CookingTests(TestCase):
         self.recipe.refresh_from_db()
         self.assertFalse(self.recipe.allergen_reviewed)
         call_command("rebuild_recipe_allergens", check=True, verbosity=0)
-    def test_stale_aggregate_does_not_bypass_execution_screening(self):
-        self.batch()
-        profile = preferences_for(self.user)
-        profile.allergens = ["telur"]
-        profile.save()
-        Ingredient.objects.filter(pk=self.ingredient.pk).update(allergens=["telur"])
-        self.assertEqual(self.post("recipe:record_cooking").status_code, 409)
-        self.assertFalse(CookingHistory.objects.exists())
-        self.assertNotEqual(
-            expected_allergens(get_recipe_for_test(self.recipe.pk))[1],
-            set(self.recipe.allergen_groups.values_list("group", flat=True)),
-        )
-
-    def test_api_guards_bad_inputs_csrf_and_guest(self):
-        self.batch()
-        for changes in (
-            {"servings": True},
-            {"servings": -1},
-            {"manual": {}},
-            {"recipe_code": {}},
-            {"allow_unknown_expiry": "true"},
-        ):
-            self.assertEqual(self.post("recipe:record_cooking", {**self.payload, **changes}).status_code, 400)
-        deep = '{"manual":' + "[" * 1500 + "0" + "]" * 1500 + "}"
-        self.assertEqual(
-            self.client.post(
-                reverse("recipe:record_cooking"), deep, content_type="application/json"
-            ).status_code,
-            400,
-        )
-        csrf_client = Client(enforce_csrf_checks=True)
-        csrf_client.force_login(self.user)
-        self.assertEqual(
-            csrf_client.post(
-                reverse("recipe:record_cooking"), json.dumps(self.payload), content_type="application/json"
-            ).status_code,
-            403,
-        )
-        self.assertEqual(
-            csrf_client.post(
-                reverse("recipe:save_note"),
-                json.dumps({"recipe_code": self.recipe.pk, "content": "Catatan"}),
-                content_type="application/json",
-            ).status_code,
-            403,
-        )
-        self.client.logout()
-        self.assertEqual(self.client.get(reverse("recipe:show_recipes")).status_code, 302)
-        self.assertEqual(self.post("recipe:record_cooking").status_code, 403)
-        self.assertEqual(
-            self.post("recipe:save_note", {"recipe_code": self.recipe.pk, "content": "Catatan"}).status_code,
-            403,
-        )
     def test_manual_overuse_and_invalid_conversion_rejected(self):
         batch = self.batch(quantity=200)
         for weight, amount in (("2", "50"), ("1", "200"), ("NaN", "1"), ("0", "1")):

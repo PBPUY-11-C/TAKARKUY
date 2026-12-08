@@ -1,6 +1,5 @@
 import json
 import logging
-from datetime import timedelta
 from functools import wraps
 from time import perf_counter
 from urllib.parse import urlencode
@@ -12,9 +11,7 @@ from django.db import transaction
 from django.db.models import Case, Count, IntegerField, Q, Value, When
 from django.http import FileResponse, JsonResponse
 from django.shortcuts import get_object_or_404, render
-from django.utils import timezone
 from django.utils.cache import patch_cache_control
-from django.views.decorators.http import require_POST
 from rest_framework.exceptions import NotAuthenticated
 
 from apps.catalog.models import Ingredient, IngredientAlias, Recipe
@@ -24,21 +21,12 @@ from apps.pantry.services import StockError, plan_consumption
 from apps.planner.models import PlannedMeal
 from config.api_auth import MobileTokenAuthentication
 
-from .models import CookingHistory, RecipeDataReport, RecipeFavorite, RecipeNote, RecipeReview
-from .reviews import (
-    ReviewLimited,
-    attach_review_photo,
-    delete_review_photo,
-    review_context,
-    write_review,
-)
+from .models import RecipeFavorite, RecipeReview
 from .services import (
     RecipeBookRateLimit,
-    cook,
     estimated_recipe_cost,
     get_recipe,
     guidance_condition,
-    preview_cooking,
     recipe_costs,
     recipe_query,
     recipe_requirements,
@@ -47,7 +35,6 @@ from .services import (
     stock_matches,
     with_guidance,
 )
-from .services import set_slot_status as change_slot_status
 from .staples import tracked_staple_codes
 
 PRICE_LIMITS = (10000, 15000, 25000, 50000)
@@ -77,9 +64,6 @@ def api(view):
                 raise ValueError("Data harus berupa objek.")
             response = view(request, data)
         except RecipeBookRateLimit as exc:
-            response = JsonResponse({"error": str(exc)}, status=429)
-            response["Retry-After"] = str(exc.retry_after)
-        except ReviewLimited as exc:
             response = JsonResponse({"error": str(exc)}, status=429)
             response["Retry-After"] = str(exc.retry_after)
         except StockError as exc:
@@ -116,30 +100,6 @@ def set_favorite(request, data):
 
 
 @api
-@transaction.atomic
-def save_recipe_note(request, data):
-    """Menyimpan catatan pribadi resep maks 2000 karakter; catatan kosong berarti menghapusnya."""
-    from django.contrib.auth import get_user_model
-
-    code = data.get("recipe_code")
-    content = data.get("content")
-    if not isinstance(code, str) or not 1 <= len(code) <= 100:
-        raise ValueError("Kode resep tidak valid.")
-    if not isinstance(content, str) or len(content) > 2000:
-        raise ValueError("Catatan maksimal 2000 karakter.")
-    get_user_model().objects.select_for_update().get(pk=request.user.pk)
-    recipe = get_recipe(request.user, code)
-    content = content.strip()
-    if content:
-        note, _ = RecipeNote.objects.update_or_create(
-            user=request.user, recipe=recipe, defaults={"content": content}
-        )
-        return JsonResponse({"saved": True, "updated_at": note.updated_at.isoformat()})
-    RecipeNote.objects.filter(user=request.user, recipe=recipe).delete()
-    return JsonResponse({"saved": False})
-
-
-@api
 def estimate_recipe_cost(request, data):
     """Endpoint estimasi biaya resep untuk 1 sampai 10 porsi; memakai kuota Buku Resep."""
     code = data.get("recipe_code")
@@ -151,104 +111,6 @@ def estimate_recipe_cost(request, data):
     reserve_recipe_book_preview(request.user)
     recipe = get_recipe(request.user, code)
     return JsonResponse({"servings": servings, "cost": estimated_recipe_cost(recipe, servings)})
-
-
-@api
-def cooking_preview(request, data):
-    """Endpoint pratinjau pemakaian stok sebelum Sudah Masak; memakai kuota Buku Resep."""
-    reserve_recipe_book_preview(request.user)
-    return JsonResponse(preview_cooking(request.user, data))
-
-
-@api
-def record_cooking(request, data):
-    """Endpoint Sudah Masak: mencatat riwayat dan mengurangi stok, membalas status 201."""
-    return JsonResponse(cook(request.user, data), status=201)
-
-
-@api
-def set_slot_status(request, data):
-    """Endpoint untuk melewati menu rencana atau membatalkan lewati."""
-    return JsonResponse(change_slot_status(request.user, data))
-
-
-@api
-@transaction.atomic
-def report_recipe_data(request, data):
-    """Membuat laporan data resep (detail 5 sampai 1000 karakter), dibatasi 5 laporan per jam."""
-    from django.contrib.auth import get_user_model
-
-    get_user_model().objects.select_for_update().get(pk=request.user.pk)
-    code = data.get("recipe_code")
-    category = data.get("category")
-    details = data.get("details", "")
-    allowed_categories = {choice[0] for choice in RecipeDataReport.CATEGORY_CHOICES}
-    if not isinstance(code, str) or not 1 <= len(code) <= 100:
-        raise ValueError("Resep yang dilaporkan tidak valid.")
-    if category not in allowed_categories:
-        raise ValueError("Pilih bagian resep yang perlu diperiksa.")
-    if not isinstance(details, str) or len(details.strip()) < 5 or len(details) > 1000:
-        raise ValueError("Jelaskan masalah dalam 5 sampai 1000 karakter.")
-    recipe = get_recipe(request.user, code)
-    recent_reports = RecipeDataReport.objects.filter(
-        reporter=request.user, created_at__gte=timezone.now() - timedelta(hours=1)
-    ).count()
-    if recent_reports >= 5:
-        raise StockError("Batas 5 laporan per jam tercapai. Coba lagi nanti.", 429)
-    report = RecipeDataReport.objects.create(
-        recipe=recipe, reporter=request.user, category=category, details=details.strip()
-    )
-    return JsonResponse({"submitted": True, "report_id": report.pk}, status=201)
-
-
-@api
-def recipe_review(request, data):
-    """Endpoint menyimpan atau menghapus ulasan resep milik pengguna."""
-    return JsonResponse(write_review(request.user, data))
-
-
-@api
-def recipe_review_photo_delete(request, data):
-    """Endpoint melepas foto dari ulasan milik pengguna dengan cek version."""
-    return JsonResponse(
-        delete_review_photo(request.user, data.get("recipe_code"), data.get("version"))
-    )
-
-
-@login_required
-@require_POST
-def recipe_review_photo(request):
-    """Endpoint multipart unggah foto ulasan; menolak request di atas 7 MB sebelum file diproses.
-    Foto baru tersimpan dalam status menunggu moderation."""
-    try:
-        request_size = int(request.META.get("CONTENT_LENGTH") or 0)
-    except ValueError:
-        return JsonResponse({"error": "Ukuran unggahan tidak valid."}, status=400)
-    if request_size > 7 * 1024 * 1024:
-        return JsonResponse({"error": "Ukuran foto maksimal 6 MB."}, status=413)
-    upload = request.FILES.get("photo")
-    if upload is None:
-        return JsonResponse({"error": "Pilih foto sebelum mengunggah."}, status=400)
-    try:
-        version = int(request.POST.get("version", ""))
-        result = attach_review_photo(
-            request.user,
-            request.POST.get("recipe_code", ""),
-            version,
-            upload,
-            permission_granted=request.POST.get("photo_permission") == "on",
-        )
-    except StockError as exc:
-        return JsonResponse({"error": str(exc)}, status=exc.status)
-    except ReviewLimited as exc:
-        response = JsonResponse({"error": str(exc)}, status=429)
-        response["Retry-After"] = str(exc.retry_after)
-        return response
-    except (ValueError, TypeError) as exc:
-        return JsonResponse({"error": str(exc)}, status=400)
-    response = JsonResponse(result)
-    patch_cache_control(response, private=True, no_store=True)
-    return response
 
 
 def _photo_request_user(request):
@@ -313,7 +175,7 @@ def recipe_review_photo_file(request, review_id):
 @login_required
 def book_page(request):
     """Halaman Buku Resep: daftar resep dengan filter cari, waktu makan, harga, stok, dan favorit,
-    plus detail resep terpilih atau slot rencana, riwayat masak, dan ulasan."""
+    plus detail resep terpilih atau slot rencana."""
     profile = preferences_for(request.user)
     groups = effective_allergens(request.user, preference=profile)
     avoided_ingredient_ids = list(
@@ -547,9 +409,6 @@ def book_page(request):
                 row["missing"] = str(stock["missing"].get(row["ingredient_code"], 0))
         except StockError as exc:
             selection_error = str(exc)
-    personal_note = (
-        RecipeNote.objects.filter(user=request.user, recipe=selected).first() if selected else None
-    )
     favorites = list(
         RecipeFavorite.objects.filter(user=request.user)
         .select_related("recipe")
@@ -562,21 +421,11 @@ def book_page(request):
     )
     for favorite in favorites:
         favorite.available = favorite.recipe_id in available_favorites
-    history = Paginator(
-        CookingHistory.objects.filter(user=request.user).prefetch_related(
-            "operation__pantrymovement_set"
-        ),
-        7,
-    ).get_page(request.GET.get("history_page"))
     params = request.GET.copy()
     params.pop("page", None)
     params.pop("slot", None)
     params.pop("recipe", None)
     params.pop("held", None)
-    history_params = request.GET.copy()
-    history_params.pop("history_page", None)
-    review_params = request.GET.copy()
-    review_params.pop("review_page", None)
     response = render(
         request,
         "recipe/recipe.html",
@@ -584,14 +433,9 @@ def book_page(request):
             "recipes": page,
             "selected": selected,
             "detail": detail,
-            "personal_note": personal_note,
             "slot": slot,
             "selection_error": selection_error,
             "favorites": favorites,
-            "history": history,
-            "week_count": CookingHistory.objects.filter(
-                user=request.user, cooked_at__gte=timezone.now() - timedelta(days=7)
-            ).count(),
             "unknown_count": unknown_count,
             "allergen_count": allergen_count,
             "held_count": held_count,
@@ -608,13 +452,6 @@ def book_page(request):
             "staple": slot_staple(slot),
             "filters": request.GET,
             "query_params": urlencode(params, doseq=True),
-            "history_params": urlencode(history_params, doseq=True),
-            "review_params": urlencode(review_params, doseq=True),
-            **(
-                review_context(request.user, selected, request.GET.get("review_page"))
-                if selected and not selection_error
-                else {}
-            ),
         },
     )
     patch_cache_control(response, private=True, no_store=True)

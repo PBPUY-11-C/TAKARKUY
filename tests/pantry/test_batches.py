@@ -13,7 +13,7 @@ from django.test import Client, TestCase
 from django.urls import reverse
 from django.utils import timezone
 
-from apps.catalog.models import Ingredient, Recipe, RecipeIngredient, RecipeTag, UnitConversion
+from apps.catalog.models import Ingredient, UnitConversion
 from apps.pantry.ai_cache import claim, finish
 from apps.pantry.models import (
     NameResolution,
@@ -356,46 +356,6 @@ class BatchTests(TestCase):
         self.assertEqual(second[0]["method"], "ai_cache_perlu_periksa")
         self.assertFalse(PantryLLMUsage.objects.filter(user=other).exists())
         llm.assert_called_once()
-
-    def test_recipe_matching_checks_servings_and_does_not_consume_stock(self):
-        self.batch()
-        recipe = Recipe.objects.create(
-            recipe_code="RCP-TEST",
-            name="Sayur",
-            base_servings=1,
-            is_plannable=True,
-            instructions="Rebus.",
-            instruction_status="source_ok",
-        )
-        RecipeTag.objects.create(
-            recipe_tag_code="TAG-TEST", recipe=recipe, tag="halal", source="test"
-        )
-        RecipeIngredient.objects.create(
-            recipe_ingredient_code="RI-TEST",
-            recipe=recipe,
-            ingredient=self.ingredient,
-            quantity=60,
-            unit="g",
-            quantity_status="test",
-            source="test",
-        )
-
-        def matches(servings):
-            response = self.client.get(reverse("pantry:recipe_matches"), {"servings": servings})
-            return response.json()["recipes"]
-
-        self.assertTrue(matches(1)[0]["complete"])
-        self.assertFalse(matches(2)[0]["complete"])
-        self.assertEqual(matches(1)[0]["recipe_code"], "RCP-TEST")
-        self.assertEqual(
-            self.client.get(reverse("pantry:recipe_matches"), {"servings": 12}).status_code, 400
-        )
-        self.assertEqual(PantryItem.objects.get().quantity, 100)
-        self.assertFalse(PantryMovement.objects.exists())
-        self.assertEqual(Client().get(reverse("pantry:recipe_matches")).status_code, 401)
-        self.assertEqual(
-            self.client.get(reverse("pantry:recipe_matches"), {"servings": "nan"}).status_code, 400
-        )
 
     def test_young_accounts_cannot_promote_shared_corrections(self):
         from apps.pantry.models import PantryNameCorrection
