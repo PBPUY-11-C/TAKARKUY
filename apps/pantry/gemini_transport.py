@@ -8,7 +8,7 @@ from urllib.request import Request, urlopen
 
 from .ai_usage import GeminiResult
 
-DEFAULT_MODEL = "gemini-2.5-flash-lite"
+DEFAULT_MODEL = "gemini-3.5-flash-lite"
 
 
 class GeminiUnavailable(Exception):

@@ -8,7 +8,7 @@ from .catalog_context import catalog_snapshot, everyday_ingredient_name
 from .gemini import GeminiUnavailable, generate_json
 
 MAX_IMAGE_BYTES = 10 * 1024 * 1024
-ALLOWED_UNITS = {"", "g", "kg", "ml", "liter", "buah", "butir", "ikat", "pack", "botol"}
+ALLOWED_UNITS = {"g", "kg", "ml", "liter", "buah", "butir", "ikat", "pack", "botol"}
 NON_ITEM = re.compile(
     r"\b(?:subtotal|total|diskon|pajak|ppn|pembayaran|tunai|kembali|kasir|npwp|telepon|nomor kartu)\b",
     re.I,
@@ -22,7 +22,7 @@ PROMPT = (
     "raw: teks barang persis tercetak, termasuk singkatan; jangan diperbaiki. "
     "name: nama bahan sehari-hari yang pendek, jangan mengarang merek atau jenis. "
     "quantity: jumlah hanya bila jelas terbaca, selain itu string kosong. "
-    "unit: g, kg, ml, liter, buah, butir, ikat, pack, botol, atau string kosong. "
+    "unit: g, kg, ml, liter, buah, butir, ikat, pack, botol, atau null jika tidak jelas. "
     "Jangan menebak berat dari ukuran kemasan. "
     "code: ingredient_code dari KATALOG bila jenis sama, atau null jika ragu/tidak ada padanan. "
     "Abaikan merek/ukuran/kualitas bila tidak membedakan jenis; jangan membuat kode baru. "
@@ -66,7 +66,7 @@ def clean_items(payload, catalog=None):
         if not isinstance(code, str) or code not in names:
             code = None
         quantity = raw.get("quantity", "")
-        unit = raw.get("unit", "")
+        unit = "" if raw.get("unit") is None else raw.get("unit")
         if not isinstance(name, str) or not isinstance(quantity, str) or not isinstance(unit, str):
             continue
         name = " ".join(name.split())[:255]
@@ -136,7 +136,7 @@ def gemini_read_receipt(image, mime_type):
                                     "code": {"type": "STRING", "nullable": True},
                                     "name": {"type": "STRING"},
                                     "quantity": {"type": "STRING"},
-                                    "unit": {"type": "STRING", "enum": sorted(ALLOWED_UNITS)},
+                                    "unit": {"type": "STRING", "enum": sorted(ALLOWED_UNITS), "nullable": True},
                                 },
                                 "required": ["raw", "name", "quantity", "unit", "code"],
                             },
