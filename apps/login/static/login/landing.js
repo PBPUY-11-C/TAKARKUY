@@ -131,10 +131,10 @@
   cook.addEventListener('click', () => {
     const cooked = cook.getAttribute('aria-pressed') !== 'true';
     cook.setAttribute('aria-pressed', String(cooked));
-    cook.querySelector('span').textContent = cooked ? 'Sudah masak' : 'Masak sekarang';
+    cook.querySelector('span').textContent = cooked ? 'Sudah masak' : 'Sudah Masak';
     $('bayam-row').classList.toggle('used', cooked);
     const badge = $('bayam-badge');
-    badge.textContent = cooked ? 'Habis' : 'Segera masak';
+    badge.textContent = cooked ? 'Kedaluwarsa' : 'Hampir Kedaluwarsa';
     badge.className = cooked ? 'badge badge-gone' : 'badge badge-soon pulse';
     $('egg-count').textContent = cooked ? '4' : '6';
     pop($('egg-count'));

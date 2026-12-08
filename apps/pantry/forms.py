@@ -47,7 +47,7 @@ class StrictDateField(forms.DateField):
     def to_python(self, value):
         """Menolak tipe selain string/date sebelum diparse sebagai tanggal."""
         if value is not None and not isinstance(value, (str, date)):
-            raise forms.ValidationError("Tanggal harus berformat YYYY-MM-DD.")
+            raise forms.ValidationError("Format tanggal belum benar.")
         return super().to_python(value)
 
 

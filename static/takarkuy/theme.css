@@ -167,7 +167,8 @@ body:has(> .theme-switch-floating) { padding-top: 64px; }
 :root[data-theme="dark"] body.page-pantry .receipt-copy p { color: #b9c7c0; }
 :root[data-theme="dark"] body.page-pantry .receipt-count { color: #d8e0de; }
 :root[data-theme="dark"] body.page-pantry .button { border: 1px solid #3c4347; background: #1e2723; color: #dee5e2; }
-:root[data-theme="dark"] body.page-pantry .button.secondary { border-color: #2c3951; background: #1d283c; }
+:root[data-theme="dark"] body.page-pantry .button.primary { border-color: var(--green-mid); background: var(--green-mid); color: #fff; }
+:root[data-theme="dark"] body.page-pantry .button.secondary { border-color: #355446; background: #1f332a; color: #d8f2e4; }
 :root[data-theme="dark"] body.page-pantry .table-wrap { border: 1px solid #363c46; }
 :root[data-theme="dark"] body.page-pantry thead { background: #26332b; }
 :root[data-theme="dark"] body.page-pantry th,:root[data-theme="dark"] body.page-pantry td { border-bottom: 1px solid #3b463f; }
@@ -236,6 +237,7 @@ body:has(> .theme-switch-floating) { padding-top: 64px; }
 :root[data-theme="dark"] body.page-recipe input,:root[data-theme="dark"] body.page-recipe select { border: 1px solid #30384a; background: #121319; color: #d8dbe0; }
 :root[data-theme="dark"] body.page-recipe .eyebrow { color: #88ddc5; }
 :root[data-theme="dark"] body.page-recipe .panel { background: #1e2723; border: 1px solid #30384a; }
+:root[data-theme="dark"] body.page-recipe img { filter: brightness(.92); }
 :root[data-theme="dark"] body.page-recipe .helper { color: #b9c2bf; }
 :root[data-theme="dark"] body.page-recipe .helper a,:root[data-theme="dark"] body.page-recipe .quiet-link,:root[data-theme="dark"] body.page-recipe .pagination a { color: #88ddc5; }
 :root[data-theme="dark"] body.page-recipe .notice { background: #191612; border: 1px solid #554837; }

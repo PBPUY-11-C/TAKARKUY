@@ -41,7 +41,7 @@ def clean_email(value, *, user=None):
     if user is not None:
         users = users.exclude(pk=user.pk)
     if users.filter(email__iexact=value).exists() or users.filter(username__iexact=value).exists():
-        raise forms.ValidationError("Email ini sudah terdaftar. Silakan masuk.")
+        raise forms.ValidationError("Email ini sudah terdaftar. Coba masuk, ya.")
     return value
 
 
@@ -63,7 +63,7 @@ class SignUpForm(forms.Form):
         widget=forms.TextInput(
             attrs={
                 "autocomplete": "name",
-                "placeholder": "Nama lengkap Anda",
+                "placeholder": "Nama lengkapmu",
             }
         ),
     )
@@ -150,7 +150,7 @@ class EmailOrUsernameAuthenticationForm(AuthenticationForm):
     """Form login yang menerima email atau username, dengan pesan error berbahasa Indonesia."""
 
     error_messages = {
-        "invalid_login": "Email/username atau kata sandi salah.",
+        "invalid_login": "Gagal masuk. Cek lagi username dan kata sandimu.",
         "inactive": "Akun ini dinonaktifkan.",
     }
     username = forms.CharField(
@@ -241,7 +241,7 @@ class PreferenceForm(forms.Form):
     targets = forms.MultipleChoiceField(
         choices=PlannerForm.TARGET_CHOICES,
         widget=forms.CheckboxSelectMultiple(attrs={"class": "preference-chips"}),
-        label="Target makan",
+        label="Target gizi",
     )
     meal_types = forms.MultipleChoiceField(
         choices=PlannerForm.MEAL_CHOICES,

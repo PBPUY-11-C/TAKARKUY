@@ -22,7 +22,7 @@ function setup() {
   let calls = 0;
   runInNewContext(script, {
     document: {querySelector: get},
-    window: {confirm: () => true},
+    window: {confirm: () => true, TakarKuy: {confirm: async () => true, toast() {}, flash() {}}},
     fetch: async (url, options) => {
       calls += 1;
       assert.equal(url, '/recipes/note/');

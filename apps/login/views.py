@@ -65,7 +65,7 @@ def signup_view(request):
                 profile_for(user)
                 preferences_for(user)
         except IntegrityError:
-            form.add_error(None, "Username atau email sudah terdaftar. Silakan periksa kembali.")
+            form.add_error(None, "Username atau email sudah terdaftar. Cek lagi, ya.")
         else:
             login(request, user)
             return redirect(next_url or settings.LOGIN_REDIRECT_URL)
@@ -112,7 +112,7 @@ def profile_view(request):
                         locked = get_user_model().objects.select_for_update().get(pk=request.user.pk)
                         current = UserProfile.objects.select_for_update().get(pk=profile.pk)
                         if current.version != account.cleaned_data["version"]:
-                            raise ValueError("Profil berubah di tab lain. Muat ulang sebelum menyimpan.")
+                            raise ValueError("Profilmu baru saja diubah dari perangkat lain. Muat ulang dulu, ya.")
                         data = account.cleaned_data
                         if data["email"] != locked.email and not locked.check_password(
                             data["current_password"]
@@ -125,7 +125,7 @@ def profile_view(request):
                         current.avatar = data["avatar"]
                         current.version += 1
                         current.save(update_fields=["version", "avatar"])
-                    messages.success(request, "Perubahan berhasil disimpan.")
+                    messages.success(request, "Perubahan tersimpan.")
                     return redirect("login:show_profile")
                 except IntegrityError:
                     account.add_error(None, "Username atau email sudah dipakai. Periksa kembali.")
@@ -168,7 +168,7 @@ def food_preferences_view(request):
                     locked = get_user_model().objects.select_for_update().get(pk=request.user.pk)
                     current = UserProfile.objects.select_for_update().get(pk=profile.pk)
                     if current.version != form.cleaned_data["version"]:
-                        raise ValueError("Profil berubah di tab lain. Muat ulang sebelum menyimpan.")
+                        raise ValueError("Profilmu baru saja diubah dari perangkat lain. Muat ulang dulu, ya.")
                     food = preferences_for(locked)
                     for field in ("targets", "meal_types", "servings", "allergens"):
                         setattr(food, field, form.cleaned_data[field])
@@ -177,10 +177,10 @@ def food_preferences_view(request):
                     food.avoided_ingredients.set(form.cleaned_data["avoided_ingredients"])
                     current.version += 1
                     current.save(update_fields=["version"])
-                messages.success(request, "Perubahan berhasil disimpan.")
+                messages.success(request, "Perubahan tersimpan.")
                 return redirect("login:food_preferences")
             except IntegrityError:
-                form.add_error(None, "Preferensi belum bisa disimpan. Muat ulang dan coba kembali.")
+                form.add_error(None, "Preferensi gagal disimpan. Muat ulang lalu coba lagi, ya.")
                 status = 400
             except ValueError as exc:
                 form.add_error(None, str(exc))

@@ -3,7 +3,7 @@
   <header class="recipe-hero detail-heading">
     <div class="recipe-hero__text">
       <div class="recipe-hero__chips">
-        <span class="chip chip--status">{% if detail.complete %}Bahan utama lengkap{% else %}Periksa stok bahan{% endif %}</span>
+        <span class="chip chip--status">{% if detail.complete %}Semua bahan tersedia{% else %}Cek stok bahan{% endif %}</span>
         {% if detail.unknown_expiry %}<span class="chip chip--status chip--info">Tanggal stok belum diketahui</span>{% endif %}
       </div>
       <h1 id="recipe-title">{{ selected.name }}</h1>
@@ -36,7 +36,7 @@
           <input class="stepper__value" id="recipe-servings" type="number" inputmode="numeric" aria-describedby="serving-scale-status" min="1" max="10" step="1" value="{{ detail.servings }}">
           <button class="stepper__btn" type="button" data-serving-step="1" aria-controls="recipe-servings" aria-label="Tambah porsi">+</button>
         </div>
-        <p class="helper">Takaran, estimasi gizi, dan biaya mengikuti porsi.</p>
+        <p class="helper">Sesuaikan takaran bahan (1–10 porsi).</p>
       </div>
       {% else %}
       <p class="serving-fixed"><strong>{{ slot.servings }} porsi</strong> sesuai Meal Planner</p>
@@ -70,7 +70,7 @@
           {% elif item.missing != '0' %}
           <small class="status ingredient-status missing"><b aria-hidden="true">▲</b> Kurang {{ item.missing|floatformat:1 }} g</small>
           {% else %}
-          <small class="status ingredient-status"><b aria-hidden="true">✓</b> Ada di Pantry</small>
+          <small class="status ingredient-status"><b aria-hidden="true">✓</b> Tersedia di Pantry</small>
           {% endif %}
         </li>
         {% endfor %}
@@ -79,8 +79,8 @@
 
     <section class="panel guide" aria-labelledby="guide-title">
       <div class="guide__header">
-        <h2 id="guide-title">Cara memasak</h2>
-        {% if detail.guidance %}<button id="start-cooking-mode" class="btn btn--primary" type="button" aria-controls="cooking-mode" aria-expanded="false"><svg class="icon icon--sm" aria-hidden="true"><use href="#m4-i-play"/></svg>Mulai mode memasak</button>{% endif %}
+        <h2 id="guide-title">Langkah</h2>
+        {% if detail.guidance %}<button id="start-cooking-mode" class="btn btn--primary" type="button" aria-controls="cooking-mode" aria-expanded="false"><svg class="icon icon--sm" aria-hidden="true"><use href="#m4-i-play"/></svg>Mode Memasak</button>{% endif %}
       </div>
       {% if detail.guidance %}
       <section id="cooking-mode" class="cooking-mode step" aria-label="Mode memasak" hidden>
@@ -101,7 +101,7 @@
           <button id="next-cooking-step" class="btn btn--primary btn--next" type="button">Berikutnya</button>
         </div>
         <details class="disclosure cooking-checklist">
-          <summary><svg class="icon" aria-hidden="true"><use href="#m4-i-check"/></svg><span class="disclosure__text"><span class="disclosure__title">Checklist bahan</span><span class="disclosure__hint">Centang bahan yang sudah disiapkan</span></span><svg class="icon icon--sm disclosure__chevron" aria-hidden="true"><use href="#m4-i-chevron"/></svg></summary>
+          <summary><svg class="icon" aria-hidden="true"><use href="#m4-i-check"/></svg><span class="disclosure__text"><span class="disclosure__title">Cek Bahan</span><span class="disclosure__hint">Centang bahan yang sudah disiapkan</span></span><svg class="icon icon--sm disclosure__chevron" aria-hidden="true"><use href="#m4-i-chevron"/></svg></summary>
           <ul id="cooking-ingredients" class="disclosure__body checklist"></ul>
         </details>
         <div class="step-timer">
@@ -129,7 +129,7 @@
 
       <div class="disclosures">
         <details class="disclosure personal-note">
-          <summary><svg class="icon" aria-hidden="true"><use href="#m4-i-note"/></svg><span class="disclosure__text"><span class="disclosure__title">Catatan pribadi</span><span class="disclosure__hint">Hanya terlihat oleh akun Anda</span></span><svg class="icon icon--sm disclosure__chevron" aria-hidden="true"><use href="#m4-i-chevron"/></svg></summary>
+          <summary><svg class="icon" aria-hidden="true"><use href="#m4-i-note"/></svg><span class="disclosure__text"><span class="disclosure__title">Catatan Masak (Opsional)</span><span class="disclosure__hint">Hanya kamu yang bisa melihat</span></span><svg class="icon icon--sm disclosure__chevron" aria-hidden="true"><use href="#m4-i-chevron"/></svg></summary>
           <div class="disclosure__body">
             <p class="helper">Simpan tingkat pedas, perubahan bahan, atau hasil percobaan.</p>
             <form id="recipe-note-form" class="form-stack" data-url="{% url 'recipe:save_note' %}" data-code="{{ selected.pk }}">
@@ -158,7 +158,7 @@
               </select>
               <label class="field-label" for="report-details">Jelaskan masalahnya</label>
               <textarea class="field" id="report-details" name="details" maxlength="1000" minlength="5" rows="3" required></textarea>
-              <div class="note-actions"><button class="btn btn--primary btn--small" type="submit">Kirim laporan</button></div>
+              <div class="note-actions"><button class="btn btn--primary btn--small" type="submit">Kirim Laporan</button></div>
               <p id="recipe-data-report-status" class="helper" role="status"></p>
             </form>
           </div>

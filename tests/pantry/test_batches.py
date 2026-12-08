@@ -443,6 +443,6 @@ class BatchTests(TestCase):
         page = self.client.get(reverse("pantry:show_pantry"))
         self.assertNotIn(item.pk, [row.pk for row in page.context["pantry_items"]])
         self.assertEqual([row.pk for row in page.context["used_up_items"]], [item.pk])
-        self.assertContains(page, "Stok habis (30 hari terakhir)")
+        self.assertContains(page, "Stok habis 30 hari terakhir")
         self.assertContains(page, "Bayam Habis")
         self.assertContains(page, "Koreksi")

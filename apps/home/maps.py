@@ -422,7 +422,7 @@ def lookup_places(user, data):
         return {**cached.payload, "cached": True}
     try:
         if point:
-            result = osm_markets(point, "Sekitar lokasi Anda")
+            result = osm_markets(point, "Sekitar lokasimu")
         else:
             center = geocode_region(region)
             result = (

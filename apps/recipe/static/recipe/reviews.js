@@ -87,11 +87,27 @@ if (form) {
   });
 
   form.addEventListener('submit', event => { event.preventDefault(); submit('save'); });
-  document.querySelector('#delete-review')?.addEventListener('click', () => {
-    if (window.confirm('Hapus ulasan dan foto yang Anda bagikan?')) submit('delete');
+  document.querySelector('#delete-review')?.addEventListener('click', async () => {
+    const ok = window.TakarKuy?.confirm
+      ? await window.TakarKuy.confirm({
+          title: 'Hapus ulasan?',
+          body: 'Ulasan dan foto yang kamu bagikan akan dihapus.',
+          confirmLabel: 'Hapus',
+          danger: true,
+        })
+      : false;
+    if (ok) submit('delete');
   });
   document.querySelector('#delete-review-photo')?.addEventListener('click', async (event) => {
-    if (!window.confirm('Hapus foto dan cabut izin penayangannya? Ulasan tertulis tetap disimpan.')) return;
+    const ok = window.TakarKuy?.confirm
+      ? await window.TakarKuy.confirm({
+          title: 'Hapus foto ulasan?',
+          body: 'Foto akan dihapus dan izin penayangannya dicabut. Ulasan tertulis tetap disimpan.',
+          confirmLabel: 'Hapus Foto',
+          danger: true,
+        })
+      : false;
+    if (!ok) return;
     const button = event.currentTarget;
     button.disabled = true;
     output.textContent = '';

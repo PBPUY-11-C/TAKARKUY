@@ -223,10 +223,10 @@ class PantryFlowTests(TestCase):
             .split('<select id="ocr-unit-options"', 1)[1]
             .split("</select>", 1)[0]
         )
-        self.assertIn('<option value="pack">pack / bungkus</option>', manual_select)
+        self.assertIn('<option value="pack">bungkus (pack)</option>', manual_select)
         self.assertNotIn('<option value="papan">', manual_select)
         self.assertEqual(ocr_select.count("<option value="), 10)
-        self.assertIn('<option value="pack">pack / bungkus</option>', ocr_select)
+        self.assertIn('<option value="pack">bungkus (pack)</option>', ocr_select)
         self.assertNotIn('<option value="papan">', ocr_select)
         self.assertNotIn('<option value="kotak">', ocr_select)
         response = self.post_items(
@@ -321,5 +321,5 @@ class PantryFlowTests(TestCase):
         self.assertContains(response, 'id="expiry-filter"')
         self.assertContains(response, 'id="expiry-filter-result"')
 
-        for option in ("Semua stok", "Sudah kedaluwarsa", "7 hari ke depan", "Tanggal belum diketahui"):
+        for option in ("Semua", "Kedaluwarsa", "Hampir Kedaluwarsa", "Tanpa Tanggal"):
             self.assertContains(response, option)

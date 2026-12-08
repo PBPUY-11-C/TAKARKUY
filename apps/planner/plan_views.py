@@ -477,13 +477,13 @@ def plan_api(view):
         if not request.user.is_authenticated:
             return JsonResponse(
                 {
-                    "error": "Masuk untuk mengelola rencana makan.",
+                    "error": "Masuk dulu untuk mengatur rencana makan, ya.",
                     "login_url": reverse("login:login") + "?next=" + reverse("planner:show_planner"),
                 },
                 status=401,
             )
         if request.method != "POST":
-            response = JsonResponse({"error": "Gunakan POST."}, status=405)
+            response = JsonResponse({"error": "Ada yang nggak beres. Muat ulang halaman lalu coba lagi, ya."}, status=405)
             response["Allow"] = "POST"
             return response
         if request.content_type != "application/json":
@@ -608,7 +608,7 @@ def recipe_alternatives(request, plan_id):
     if not request.user.is_authenticated:
         return JsonResponse({"error": "Masuk terlebih dahulu."}, status=401)
     if request.method != "GET":
-        return JsonResponse({"error": "Gunakan GET."}, status=405)
+        return JsonResponse({"error": "Ada yang nggak beres. Muat ulang halaman lalu coba lagi, ya."}, status=405)
     try:
         plan = owned_plan(request, plan_id)
         day = int(request.GET.get("day", "0"))

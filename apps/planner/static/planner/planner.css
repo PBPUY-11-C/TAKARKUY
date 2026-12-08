@@ -1,16 +1,16 @@
 .planner-page {
-  --pl-green: #007a58;
-  --pl-green-dark: #006747;
-  --pl-green-soft: #e4f7ec;
-  --pl-green-text: #0f5c43;
-  --pl-ink: #172235;
-  --pl-muted: #5d6874;
-  --pl-line: #e6ecf2;
-  --pl-field: #d5dee8;
-  --pl-soft: #f1f5fc;
-  --pl-warn: #7a3f0a;
-  --pl-warn-soft: #fff3e0;
-  background: #f6f8fc;
+  --pl-green: var(--green, #0f3d2e);
+  --pl-green-dark: var(--green-mid, #15503c);
+  --pl-green-soft: var(--green-soft, #e6f5ec);
+  --pl-green-text: var(--green-mid, #15503c);
+  --pl-ink: var(--ink, #10251c);
+  --pl-muted: var(--muted, #5a6f64);
+  --pl-line: var(--line, #dcebe2);
+  --pl-field: var(--green-line, #b8dcc7);
+  --pl-soft: var(--soft, #e6f5ec);
+  --pl-warn: var(--warn, #8a4b0f);
+  --pl-warn-soft: var(--warn-soft, #fff3e0);
+  background: var(--canvas, #f2f8f4);
   color: var(--pl-ink);
 }
 .planner-page .page { max-width: 1180px; margin: 0 auto; padding: 32px clamp(16px, 4vw, 24px) 72px; }

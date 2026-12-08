@@ -40,17 +40,17 @@ class PantryItem(models.Model):
         ("bungkus", "bungkus"),
         ("botol", "botol"),
         ("pak", "pak"),
-        ("pack", "pack / bungkus"),
+        ("pack", "bungkus (pack)"),
     ]
     MANUAL_UNIT_CHOICES = [
         ("g", "gram (g)"),
         ("kg", "kilogram (kg)"),
-        ("ml", "milliliter (ml)"),
+        ("ml", "mililiter (ml)"),
         ("liter", "liter"),
         ("buah", "buah"),
         ("butir", "butir"),
         ("ikat", "ikat"),
-        ("pack", "pack / bungkus"),
+        ("pack", "bungkus (pack)"),
         ("botol", "botol"),
     ]
     LOCATION_CHOICES = [

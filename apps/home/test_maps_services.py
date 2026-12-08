@@ -547,7 +547,7 @@ class LookupPlacesTest(TestCase):
     def test_titik_lokasi(self):
         with patch.object(maps, "osm_markets", return_value=hasil_osm()) as osm:
             hasil = maps.lookup_places(self.user, {"lat": -6.9, "lon": 107.6})
-        osm.assert_called_once_with((-6.9, 107.6), "Sekitar lokasi Anda")
+        osm.assert_called_once_with((-6.9, 107.6), "Sekitar lokasimu")
         self.assertEqual(hasil["source"], "osm")
 
     def test_wilayah_tidak_ditemukan(self):

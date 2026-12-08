@@ -76,7 +76,7 @@ class TheMealDBCurationIntegrationTests(TestCase):
         self.assertEqual(detail.status_code, 200)
         self.assertEqual(detail.context["selected"].pk, RECIPE_CODE)
         self.assertContains(detail, "Takaran estimasi")
-        self.assertContains(detail, "Cara memasak")
+        self.assertContains(detail, "Langkah")
         self.assertContains(detail, "https://www.themealdb.com/meal/52998")
         self.assertNotContains(detail, "Foto belum tersedia")
         self.assertTrue(detail.context["selected"].photo)

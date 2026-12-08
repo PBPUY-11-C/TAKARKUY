@@ -106,7 +106,7 @@ class PlannerCatalogTests(TestCase):
                 "exclude_ingredients": "",
             },
         )
-        self.assertContains(response, "Download detail (PDF)")
+        self.assertContains(response, "Unduh Daftar Belanja (PDF)")
 
     def test_local_price_overrides_newer_retail_reference_for_same_ingredient(self):
         Recipe.objects.exclude(pk="RCP-TMDB-53281").update(is_active=False)

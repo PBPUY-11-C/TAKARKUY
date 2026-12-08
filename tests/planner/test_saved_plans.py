@@ -152,7 +152,7 @@ class SavedPlanTests(TestCase):
             self.client.get(url, {"plan": "bukan-uuid"}),
         ):
             self.assertRedirects(response, url + "?hilang=1")
-        self.assertContains(self.client.get(url + "?hilang=1"), "sudah dihapus atau tidak ditemukan")
+        self.assertContains(self.client.get(url + "?hilang=1"), "sudah dihapus atau nggak ditemukan")
 
     def test_start_date_must_be_today_to_sixty_days_unless_unchanged(self):
         today = timezone.localdate(timezone=JAKARTA)

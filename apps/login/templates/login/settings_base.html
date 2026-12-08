@@ -1,22 +1,22 @@
 {% extends "login/base.html" %}
 {% load static %}
-{% block page_title %}Pengaturan profil{% endblock %}
+{% block page_title %}Pengaturan{% endblock %}
 {% block page_head %}<link rel="stylesheet" href="{% static 'login/profile.css' %}?v=20261028-unsaved">{% endblock %}
 {% block body_class %}has-app-nav profile-page{% endblock %}
 {% block header %}{% include "partials/app_header.html" %}{% endblock %}
 {% block content %}
 <main id="main" class="profile-card settings-shell">
-  <h1>Pengaturan profil</h1>
+  <h1>Pengaturan</h1>
   <div class="settings-layout">
-    <nav class="settings-nav" aria-label="Pengaturan profil">
+    <nav class="settings-nav" aria-label="Pengaturan">
       {% with current=request.resolver_match.view_name %}
-      <a href="{% url 'login:show_profile' %}"{% if current == 'login:show_profile' %} aria-current="page"{% endif %}>Akun</a>
-      <a href="{% url 'login:change_password' %}"{% if current == 'login:change_password' %} aria-current="page"{% endif %}>Keamanan akun</a>
-      <a href="{% url 'login:food_preferences' %}"{% if current == 'login:food_preferences' %} aria-current="page"{% endif %}>Preferensi makanan</a>
+      <a href="{% url 'login:show_profile' %}"{% if current == 'login:show_profile' %} aria-current="page"{% endif %}>Edit Profil</a>
+      <a href="{% url 'login:change_password' %}"{% if current == 'login:change_password' %} aria-current="page"{% endif %}>Keamanan Akun</a>
+      <a href="{% url 'login:food_preferences' %}"{% if current == 'login:food_preferences' %} aria-current="page"{% endif %}>Preferensi Makanan &amp; Alergi</a>
       {% endwith %}
+      <form action="{% url 'login:logout' %}" method="post" data-confirm="Keluar dari akun TAKARKUY?" style="margin-top:8px;">{% csrf_token %}<button class="btn btn-danger" type="submit" style="width:100%;">Keluar dari Akun</button></form>
     </nav>
     <section class="profile-section settings-panel" aria-labelledby="settings-panel-title">
-      {% for message in messages %}<p class="success-message" role="status">{{ message }}</p>{% endfor %}
       {% if error %}<p class="form-errors" role="alert">{{ error }}</p>{% endif %}
       {% block settings_content %}{% endblock %}
     </section>

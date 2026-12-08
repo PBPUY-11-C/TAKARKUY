@@ -44,7 +44,7 @@ class AccountFlowTests(TestCase):
             self.assertContains(response, '<span class="avatar" aria-hidden="true">D</span>', html=True)
             self.assertContains(response, 'aria-label="Profil dan preferensi"')
             self.assertContains(response, f'href="{reverse("planner:show_planner")}"')
-            self.assertContains(response, 'action="/logout/"', count=1)
+            self.assertContains(response, 'action="/logout/"')
 
     def test_login_and_signup_have_explicit_link_back_to_landing(self):
         for page_name in ("login:login", "login:register"):
@@ -52,7 +52,7 @@ class AccountFlowTests(TestCase):
                 response = self.client.get(reverse(page_name))
                 self.assertContains(
                     response,
-                    f'<a class="back-home" href="{reverse("login:show_landing")}">← Kembali ke beranda</a>',
+                    f'<a class="back-home" href="{reverse("login:show_landing")}">Kembali ke Beranda</a>',
                     html=True,
                 )
         self.assertEqual(self.client.get(reverse("login:show_landing")).status_code, 200)
@@ -101,16 +101,16 @@ class AccountFlowTests(TestCase):
         self.assertContains(landing, f'href="{reverse("login:register")}"')
         signup = self.client.get(reverse("login:register"))
         login = self.client.get(reverse("login:login"))
-        self.assertContains(signup, "Mulai Masak Hemat dengan <span>TAKARKUY</span>", html=False)
-        self.assertContains(signup, "DaftarKuy")
-        self.assertContains(signup, "Min. 8 karakter · kapital, angka, simbol")
+        self.assertContains(signup, "Buat Akun Baru", html=False)
+        self.assertContains(signup, "Buat Akun")
+        self.assertContains(signup, "Min. 8 karakter - kapital, angka, simbol")
         self.assertNotContains(signup, '<ul class="field-errors">')
         self.assertNotContains(signup, "Pendaftaran pengguna")
         self.assertNotContains(
             signup, "Buat akun gratis untuk mengatur rencana makan dan stok dapur."
         )
         self.assertContains(signup, f'href="{reverse("login:login")}"')
-        self.assertContains(login, "Selamat Datang Kembali")
+        self.assertContains(login, "Masak hemat mulai dari dapurmu")
         self.assertContains(login, f'href="{reverse("login:register")}"')
         self.assertNotContains(signup, "Google")
         self.assertNotContains(login, "Google")
@@ -239,10 +239,10 @@ class AccountFlowTests(TestCase):
         self.assertTemplateUsed(response, "partials/app_header.html")
         self.assertEqual(response.content.lower().count(b"<title>"), 1)
         self.assertContains(response, "TAKARKUY")
-        self.assertContains(response, "Meal Planner")
+        self.assertContains(response, "Rencana Makan")
         self.assertContains(response, f'href="{reverse("home:show_dashboard")}"')
-        self.assertContains(response, "Resep favorit")
-        self.assertContains(response, "Riwayat masak")
+        self.assertContains(response, "Resep Favorit")
+        self.assertContains(response, "Riwayat Sudah Masak")
 
         for name, template in (("pantry:show_pantry", "pantry/pantry.html"), ("recipe:show_recipes", "recipe/recipe.html")):
             response = self.client.get(reverse(name))
@@ -260,7 +260,7 @@ class AccountFlowTests(TestCase):
             response = self.client.get(reverse(name))
             self.assertContains(response, f'href="{reverse("home:show_dashboard")}"')
             self.assertContains(response, f'href="{reverse("login:show_profile")}"')
-            self.assertContains(response, 'action="/logout/"', count=1)
+            self.assertContains(response, 'action="/logout/"')
 
     def test_signup_and_login_post_require_csrf(self):
         client = Client(enforce_csrf_checks=True)

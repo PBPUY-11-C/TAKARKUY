@@ -17,7 +17,7 @@ class AuthLimited(ValueError):
     def __init__(self, retry_after):
         """Simpan retry_after (minimal 1 detik) dan pesan error berbahasa Indonesia."""
         self.retry_after = max(1, retry_after)
-        super().__init__("Terlalu banyak percobaan. Silakan coba lagi nanti.")
+        super().__init__("Terlalu banyak percobaan. Coba lagi beberapa menit lagi, ya.")
 
 
 def client_ip(request):

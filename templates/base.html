@@ -15,6 +15,7 @@
 <body class="page-{{ request.resolver_match.namespace|default:"app" }} view-{{ request.resolver_match.url_name|default:"app" }} {% block body_class %}{% endblock %}">
   {% block header %}{% include "partials/app_header.html" %}{% endblock %}
   {% block content %}{% endblock %}
+  {% for message in messages %}<p hidden data-flash="{% if message.level_tag == 'error' %}error{% elif message.level_tag == 'warning' %}warning{% elif message.level_tag == 'info' %}info{% else %}success{% endif %}">{{ message }}</p>{% endfor %}
   {% block scripts %}{% endblock %}
 </body>
 </html>
