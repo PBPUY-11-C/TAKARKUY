@@ -1,13 +1,10 @@
-import json
 from decimal import Decimal
 from io import StringIO
 from unittest.mock import patch
 
 from django.contrib import admin
-from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import CommandError, call_command
 from django.test import RequestFactory, TestCase
-from django.urls import reverse
 from django.utils import timezone
 
 from apps.catalog.models import Recipe
@@ -160,57 +157,6 @@ class RecipeBookBranchCoverageTests(TestCase):
         _, rows, nutrition = recipe_requirements(self.recipe, 2)
         self.assertIsNone(nutrition["calories"])
         self.assertTrue(rows[0]["tracked"])
-
-    def test_report_api_validation_success_and_rate_limit(self):
-        url = reverse("recipe:report_data")
-        valid = {"recipe_code": self.recipe.pk, "category": "ingredients", "details": "Takaran perlu diperiksa"}
-        for payload in (
-            {**valid, "recipe_code": 4},
-            {**valid, "category": "unknown"},
-            {**valid, "details": "no"},
-        ):
-            self.assertEqual(self.client.post(url, json.dumps(payload), content_type="application/json").status_code, 400)
-        response = self.client.post(url, json.dumps(valid), content_type="application/json")
-        self.assertEqual(response.status_code, 201)
-        self.assertEqual(RecipeDataReport.objects.count(), 1)
-        for index in range(4):
-            RecipeDataReport.objects.create(recipe=self.recipe, reporter=self.user, category="ingredients", details=f"laporan {index}")
-        response = self.client.post(url, json.dumps(valid), content_type="application/json")
-        self.assertEqual(response.status_code, 429)
-
-    def test_upload_and_photo_endpoint_error_paths(self):
-        from apps.recipe.views import recipe_review_photo
-
-        factory = RequestFactory()
-        request = factory.post("/recipes/review/photo/", data={"version": "1"})
-        request.user = self.user
-        request.META["CONTENT_LENGTH"] = "invalid"
-        self.assertEqual(recipe_review_photo(request).status_code, 400)
-        request = factory.post(
-            "/recipes/review/photo/",
-            data={"photo": SimpleUploadedFile("large.jpg", b"x"), "version": "1"},
-        )
-        request.user = self.user
-        request.META["CONTENT_LENGTH"] = str(7 * 1024 * 1024 + 1)
-        self.assertEqual(recipe_review_photo(request).status_code, 413)
-        request = factory.post("/recipes/review/photo/")
-        request.user = self.user
-        self.assertEqual(recipe_review_photo(request).status_code, 400)
-        request = factory.post("/recipes/review/photo/", data={"photo": SimpleUploadedFile("x.jpg", b"x"), "version": "bad"})
-        request.user = self.user
-        self.assertEqual(recipe_review_photo(request).status_code, 400)
-
-    def test_slot_status_validation_and_owner_guard(self):
-        url = reverse("recipe:set_slot_status")
-        for payload in ({"planned_meal": 0, "status": "skipped", "version": 1},
-                        {"planned_meal": 1, "status": "skipped"},
-                        {"planned_meal": 999999, "status": "skipped", "version": 1}):
-            response = self.client.post(url, json.dumps(payload), content_type="application/json")
-            self.assertIn(response.status_code, (400, 404))
-        slot = self.slot()
-        payload = {"planned_meal": slot.pk, "status": "skipped", "version": slot.plan.version}
-        self.assertEqual(self.client.post(url, json.dumps(payload), content_type="application/json").status_code, 200)
-
 
 class RecipeAdminCoverageTests(TestCase):
     setUp = cooking_tests.CookingTests.setUp

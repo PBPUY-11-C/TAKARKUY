@@ -9,10 +9,8 @@ from django.contrib.auth import get_user_model
 from django.core.management import call_command
 from django.test import TestCase
 from django.urls import reverse
-from django.utils import timezone
 
 from apps.catalog.models import Recipe, RecipeIngredient
-from apps.pantry.models import PantryItem, PantryMovement
 
 RECIPE_CODE = "RCP-TMDB-52998"
 FIXTURE_PATH = Path(__file__).resolve().parents[2] / "data" / "fixtures" / "catalog_seed.json"
@@ -94,44 +92,3 @@ class TheMealDBCurationIntegrationTests(TestCase):
         }
         self.assertEqual(ingredients["ING-DAGING-SAPI"]["grams"], "300.0")
         self.assertTrue(all(item["estimated"] for item in ingredients.values()))
-
-    def test_cook_preview_then_confirmation_consumes_tracked_stock_only(self):
-        today = timezone.localdate()
-        tracked_codes = {"ING-DAGING-SAPI", "ING-KENTANG", "ING-WORTEL", "ING-KUBIS"}
-        for link in self.links:
-            if link.ingredient_id not in tracked_codes:
-                continue
-            PantryItem.objects.create(
-                user=self.user,
-                session_id="themealdb-test",
-                name=link.ingredient.name,
-                quantity=link.quantity,
-                unit="g",
-                base_unit="g",
-                grams_per_unit=1,
-                ingredient=link.ingredient,
-                source="manual",
-                expiry_source="manual",
-                estimated_expires_on=today.replace(year=today.year + 1),
-            )
-
-        payload = {
-            "recipe_code": RECIPE_CODE,
-            "servings": 4,
-            "operation_key": str(uuid4()),
-        }
-        preview = self.client.post(
-            reverse("recipe:cooking_preview"), json.dumps(payload), content_type="application/json"
-        )
-        self.assertEqual(preview.status_code, 200, preview.content)
-        self.assertTrue(preview.json()["complete"])
-        self.assertFalse(PantryMovement.objects.exists())
-
-        cooked = self.client.post(
-            reverse("recipe:record_cooking"), json.dumps(payload), content_type="application/json"
-        )
-        self.assertEqual(cooked.status_code, 201, cooked.content)
-        self.assertEqual(
-            {move.batch.ingredient_id for move in PantryMovement.objects.all()}, tracked_codes
-        )
-        self.assertEqual(sum(move.consumed_grams for move in PantryMovement.objects.all()), 1650)

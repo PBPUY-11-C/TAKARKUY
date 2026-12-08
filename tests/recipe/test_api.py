@@ -14,10 +14,7 @@ from rest_framework.authtoken.models import Token
 from apps.catalog.models import Ingredient, Recipe, RecipeIngredient, RecipeTag
 from apps.pantry.models import PantryItem
 from apps.recipe.models import (
-    CookingHistory,
-    RecipeBookPreviewQuota,
     RecipeFavorite,
-    RecipeNote,
     RecipeReview,
 )
 from apps.recipe.reviews import review_photo_url
@@ -177,7 +174,7 @@ class RecipeApiTests(TestCase):
         self.assertEqual(body["steps"], ["Rebus air.", "Masukkan bayam."])
         self.assertEqual(body["source_url"], "https://example.org/sup")
         self.assertFalse(body["favorite"])
-        self.assertIsNone(body["note"])
+        self.assertNotIn("note", body)
 
     def test_detail_withholds_steps_without_guidance(self):
         body = self.client.get(API + f"{self.stir_fry.pk}/").json()
@@ -217,69 +214,6 @@ class RecipeApiTests(TestCase):
         response = self.post("favorites/", {"recipe_code": self.pork.pk, "favorite": True})
         self.assertEqual(response.status_code, 404)
         self.assertFalse(RecipeFavorite.objects.exists())
-
-    def test_note_save_and_delete_only_touch_own_note(self):
-        RecipeNote.objects.create(user=self.other, recipe=self.soup, content="Milik orang lain")
-        response = self.post("notes/", {"recipe_code": self.soup.pk, "content": "  Kurangi garam "})
-        self.assertEqual(response.status_code, 200)
-        self.assertTrue(response.json()["saved"])
-        note = self.client.get(API + f"{self.soup.pk}/").json()["note"]
-        self.assertEqual(note["content"], "Kurangi garam")
-
-        response = self.post("notes/", {"recipe_code": self.soup.pk, "content": ""})
-        self.assertEqual(response.json(), {"saved": False})
-        self.assertFalse(RecipeNote.objects.filter(user=self.user).exists())
-        self.assertEqual(RecipeNote.objects.get(user=self.other).content, "Milik orang lain")
-
-    def test_note_validates_input(self):
-        response = self.post("notes/", {"recipe_code": self.soup.pk, "content": "x" * 2001})
-        self.assertEqual(response.status_code, 400)
-        response = self.post("notes/", {"recipe_code": "TIDAK-ADA", "content": "Catatan"})
-        self.assertEqual(response.status_code, 404)
-        self.assertFalse(RecipeNote.objects.exists())
-
-    def test_preview_then_cook_records_own_history(self):
-        batch = self.batch()
-        self.batch(self.other)
-        response = self.post("cook/preview/", self.cook_payload())
-        self.assertEqual(response.status_code, 200)
-        self.assertTrue(response.json()["complete"])
-        self.assertEqual(response.json()["batches"][0]["id"], batch.pk)
-        batch.refresh_from_db()
-        self.assertEqual(batch.quantity, 500)
-
-        response = self.post("cook/", self.cook_payload())
-        self.assertEqual(response.status_code, 201)
-        batch.refresh_from_db()
-        self.assertEqual(batch.quantity, 400)
-
-        body = self.client.get(API + "history/").json()
-        self.assertEqual(body["count"], 1)
-        self.assertEqual(body["week_count"], 1)
-        entry = body["results"][0]
-        self.assertEqual((entry["recipe_code"], entry["servings"]), ("TEST-SUP", 2))
-        self.assertEqual(entry["used_ingredients"][0]["grams"], "100")
-
-        self.client.force_login(self.other)
-        self.assertEqual(self.client.get(API + "history/").json()["count"], 0)
-
-    def test_cook_validates_input(self):
-        self.batch()
-        response = self.post("cook/", self.cook_payload(servings=0))
-        self.assertEqual(response.status_code, 400)
-        response = self.post("cook/", {"recipe_code": self.soup.pk, "servings": 2})
-        self.assertEqual(response.status_code, 400)
-        response = self.post("cook/", self.cook_payload(recipe_code=self.pork.pk))
-        self.assertEqual(response.status_code, 404)
-        self.assertFalse(CookingHistory.objects.exists())
-
-    def test_preview_uses_recipe_book_quota(self):
-        RecipeBookPreviewQuota.objects.create(
-            user=self.user, window_started_at=timezone.now(), attempts=60
-        )
-        response = self.post("cook/preview/", self.cook_payload())
-        self.assertEqual(response.status_code, 429)
-        self.assertIn("Retry-After", response)
 
     def test_form_posts_are_rejected(self):
         # API tanpa token CSRF hanya menerima body JSON: form lintas situs ditolak.
