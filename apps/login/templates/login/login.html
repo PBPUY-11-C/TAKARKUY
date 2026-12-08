@@ -3,28 +3,35 @@
 {% block page_title %}Masuk{% endblock %}
 {% block content %}
 <main class="auth-card login">
-  <a class="back-home" href="{% url 'login:show_landing' %}">← Kembali ke beranda</a>
+  <a class="back-home" href="{% url 'login:show_landing' %}">Kembali ke Beranda</a>
   <a class="brand" href="{% url 'login:show_landing' %}"><img class="auth-logo" src="{% static 'takarkuy/logo.svg' %}" width="32" height="38" alt=""><span>TAKARKUY</span></a>
-  <h1>Selamat Datang Kembali</h1>
+  <h1>Masak hemat mulai dari dapurmu</h1>
+  <p class="auth-subtitle">Masuk untuk atur rencana makan dan stok Pantry-mu.</p>
 
   <form method="post" novalidate>
     {% csrf_token %}
     {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
     {% if form.non_field_errors %}<ul class="form-errors">{% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
     <div class="field">
-      <div class="field-top"><label for="{{ form.username.id_for_label }}">Email atau Username</label></div>
+      <div class="field-top"><label for="{{ form.username.id_for_label }}">Username atau email</label></div>
       {{ form.username }}
       {% if form.username.errors %}<ul class="field-errors" id="{{ form.username.id_for_label }}_error">{% for error in form.username.errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
     </div>
     <div class="field">
-      <div class="field-top"><label for="{{ form.password.id_for_label }}">Kata Sandi</label></div>
+      <div class="field-top"><label for="{{ form.password.id_for_label }}">Kata sandi</label></div>
       <div class="input-wrap">{{ form.password }}<button class="toggle-password" type="button" data-password-toggle="{{ form.password.id_for_label }}" aria-label="Tampilkan kata sandi">Tampilkan</button></div>
       {% if form.password.errors %}<ul class="field-errors" id="{{ form.password.id_for_label }}_error">{% for error in form.password.errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
     </div>
-    <label class="remember"><input type="checkbox" name="remember_me" value="1"> Ingat saya di perangkat ini</label>
-    <button class="submit" type="submit">MasukKuy</button>
+    <div class="remember-row">
+      <span class="remember-text">Ingat aku</span>
+      <label class="remember-switch" aria-label="Ingat aku">
+        <input type="checkbox" name="remember_me" value="1">
+        <span class="remember-slider" aria-hidden="true"></span>
+      </label>
+    </div>
+    <button class="submit" type="submit">Masuk</button>
   </form>
-  <p class="switch-page">Belum punya akun TAKARKUY? <a href="{% url 'login:register' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Daftar sekarang</a></p>
+  <p class="switch-page">Belum punya akun? <a href="{% url 'login:register' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Daftar</a></p>
 </main>
-{% include "login/auth_error_popup.html" with popup_title="Login gagal" %}
+{% include "login/auth_error_popup.html" with popup_title="Cek lagi data masukmu" %}
 {% endblock %}

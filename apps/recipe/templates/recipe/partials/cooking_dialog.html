@@ -2,7 +2,7 @@
   <form id="cooking-form" class="modal__form">
     <span class="sheet__handle" aria-hidden="true"></span>
     <div class="modal__header">
-      <div class="stack"><h2 id="cooking-title">Konfirmasi masak</h2>{% if selected %}<p>{{ selected.name }}</p>{% endif %}</div>
+      <div class="stack"><h2 id="cooking-title">Catat Sudah Masak</h2>{% if selected %}<p>{{ selected.name }}</p>{% endif %}</div>
       <button type="button" id="close-cooking" class="icon-btn icon-btn--plain" aria-label="Tutup dialog"><svg class="icon" aria-hidden="true"><use href="#m4-i-x"/></svg></button>
     </div>
     {% csrf_token %}
@@ -13,13 +13,13 @@
     <label class="check-field">
       <input type="checkbox" name="allow_unknown_expiry"><span>Saya sudah memeriksa kondisi/label stok yang tanggalnya belum diketahui</span>
     </label>
-    <p class="helper" id="cooking-dialog-description">Hanya bumbu yang Anda atur untuk dilacak yang perlu tersedia di Pantry dan akan dikurangi. Stok kedaluwarsa tidak digunakan. Preview tidak memesan stok.</p>
+    <p class="helper" id="cooking-dialog-description">Hanya bumbu yang kamu atur untuk dilacak yang perlu tersedia di Pantry dan akan dikurangi. Stok kedaluwarsa tidak digunakan. Pratinjau tidak memesan stok.</p>
     <div id="manual-batches"></div>
-    <button type="submit" class="btn btn--secondary btn--block">Periksa pemakaian stok</button>
+    <button type="submit" class="btn btn--secondary btn--block">Cek Stok</button>
     <div id="cooking-preview" class="cooking-preview" role="status" aria-live="polite" aria-atomic="false"></div>
     <p id="cooking-error" class="missing" role="alert"></p>
     <div class="modal__actions">
-      <button id="confirm-cooking" class="btn btn--primary btn--block" type="button" disabled>Konfirmasi Sudah Masak</button>
+      <button id="confirm-cooking" class="btn btn--primary btn--block" type="button" disabled>Konfirmasi Masak</button>
     </div>
   </form>
 </dialog>

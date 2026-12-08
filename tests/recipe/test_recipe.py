@@ -402,7 +402,7 @@ class CookingTests(TestCase):
         response = self.client.get(reverse("recipe:show_recipes"))
         self.assertContains(response, "Sup bayam")
         self.assertNotContains(response, "Rebus air.")
-        self.assertContains(response, "1 recipe does not have a cooking guide yet")
+        self.assertContains(response, "1 resep belum punya panduan memasak")
         filtered = self.client.get(reverse("recipe:show_recipes"), {"guidance": "1"})
         self.assertNotContains(filtered, "Sup bayam")
         response = self.client.get(reverse("recipe:show_recipes"), {"recipe": self.recipe.pk})
@@ -419,7 +419,7 @@ class CookingTests(TestCase):
         self.ingredient.save()
         self.assertFalse(recipe_query(self.user).exists())
         self.assertContains(
-            self.client.get(reverse("recipe:show_recipes")), "1 hidden by your allergen preferences"
+            self.client.get(reverse("recipe:show_recipes")), "1 disembunyikan sesuai alergimu"
         )
         self.ingredient.allergens = []
         self.ingredient.save()
@@ -595,7 +595,7 @@ class CookingTests(TestCase):
 
     def test_best_stock_filter_explains_when_pantry_has_no_matching_stock(self):
         response = self.client.get(reverse("recipe:show_recipes"), {"stock": "best"})
-        self.assertContains(response, "No Pantry matches yet")
+        self.assertContains(response, "Belum ada resep yang cocok dengan Pantry")
         self.assertEqual(response.context["recipes"].paginator.count, 0)
     def test_stock_matches_counts_unknown_expiry_and_flags_it(self):
         self.batch(estimated_expires_on=None, expiry_source="unknown")

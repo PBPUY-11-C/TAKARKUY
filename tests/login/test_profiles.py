@@ -124,13 +124,13 @@ class ProfileTests(TestCase):
 
     def test_settings_pages_share_navigation_with_the_current_page_marked(self):
         for route, label in (
-            ("login:show_profile", "Akun"), ("login:change_password", "Keamanan akun"),
-            ("login:food_preferences", "Preferensi makanan"),
+            ("login:show_profile", "Edit Profil"), ("login:change_password", "Keamanan Akun"),
+            ("login:food_preferences", "Preferensi Makanan &amp; Alergi"),
         ):
             with self.subTest(route=route):
                 response = self.client.get(reverse(route))
-                self.assertContains(response, "<h1>Pengaturan profil</h1>", html=True)
-                self.assertContains(response, 'aria-label="Pengaturan profil"')
+                self.assertContains(response, "<h1>Pengaturan</h1>", html=True)
+                self.assertContains(response, 'aria-label="Pengaturan"')
                 self.assertContains(
                     response, f'<a href="{reverse(route)}" aria-current="page">{label}</a>', html=True
                 )

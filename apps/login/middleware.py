@@ -45,7 +45,7 @@ class MaintenanceMiddleware:
             patch_vary_headers(response, ("Cookie",))
             return response
 
-        message = "TAKARKUY sedang dalam pengembangan. Silakan coba lagi nanti."
+        message = "TAKARKUY sedang diperbarui. Coba lagi nanti, ya."
         if self.wants_json(request):
             response = JsonResponse(
                 {"error": message, "code": "maintenance", "retry_after": 3600}, status=503

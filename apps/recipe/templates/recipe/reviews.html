@@ -21,9 +21,9 @@
       {% if reviews.has_next %}<a class="icon-btn" href="?{{ review_params }}&amp;review_page={{ reviews.next_page_number }}#recipe-reviews" aria-label="Ulasan berikutnya"><svg class="icon icon--sm" aria-hidden="true"><use href="#m4-i-right"/></svg></a>{% endif %}
     </nav>
   {% endif %}
-  {% if own_review.is_hidden %}<p class="notice notice--warning"><span>Ulasan Anda sedang disembunyikan moderator; ulasan dan fotonya tidak ditampilkan kepada pengguna lain.</span></p>{% endif %}
-  {% if own_review.photo %}<p class="helper photo-moderation-status">{% if own_review.is_hidden %}Foto tidak ditampilkan karena ulasan disembunyikan moderator.{% elif own_review.photo_is_hidden and own_review.photo_moderated_at %}Foto disembunyikan moderator; hanya Anda yang dapat melihatnya.{% elif own_review.photo_is_hidden %}Foto tersimpan dan menunggu peninjauan moderator.{% else %}Foto disetujui dan tampil untuk pengguna yang masuk.{% endif %}</p>{% endif %}
-  {% if own_review.photo_url %}<figure class="review-photo own-review-photo"><img src="{{ own_review.photo_url }}" alt="Foto masakan yang Anda unggah" loading="lazy"><figcaption>Foto unggahan Anda · izin penayangan dapat dicabut</figcaption><button id="delete-review-photo" type="button" class="btn btn--secondary btn--small">Hapus foto dan cabut izin</button></figure>{% endif %}
+  {% if own_review.is_hidden %}<p class="notice notice--warning"><span>Ulasanmu sedang disembunyikan moderator; ulasan dan fotonya tidak ditampilkan kepada pengguna lain.</span></p>{% endif %}
+  {% if own_review.photo %}<p class="helper photo-moderation-status">{% if own_review.is_hidden %}Foto tidak ditampilkan karena ulasan disembunyikan moderator.{% elif own_review.photo_is_hidden and own_review.photo_moderated_at %}Foto disembunyikan moderator; hanya kamu yang bisa melihatnya.{% elif own_review.photo_is_hidden %}Foto tersimpan dan menunggu peninjauan moderator.{% else %}Foto disetujui dan tampil untuk pengguna yang masuk.{% endif %}</p>{% endif %}
+  {% if own_review.photo_url %}<figure class="review-photo own-review-photo"><img src="{{ own_review.photo_url }}" alt="Foto masakan yang kamu unggah" loading="lazy"><figcaption>Foto unggahanmu · izin penayangan dapat dicabut</figcaption><button id="delete-review-photo" type="button" class="btn btn--secondary btn--small">Hapus foto dan cabut izin</button></figure>{% endif %}
   {% if can_review %}
     <form id="review-form" class="form-stack" data-url="{% url 'recipe:save_review' %}" data-photo-url="{% url 'recipe:upload_review_photo' %}" data-photo-delete-url="{% url 'recipe:delete_review_photo' %}" data-code="{{ selected.pk }}" data-version="{{ own_review.version|default:'' }}">
       {% csrf_token %}
@@ -48,7 +48,7 @@
       </label>
       <p id="review-error" class="missing" role="status"></p>
       <div class="note-actions">
-        <button class="btn btn--primary" type="submit">{% if own_review %}Perbarui ulasan{% else %}Kirim ulasan{% endif %}</button>
+        <button class="btn btn--primary" type="submit">{% if own_review %}Perbarui Ulasan{% else %}Kirim Ulasan{% endif %}</button>
         {% if own_review %}<button id="delete-review" type="button" class="btn btn--secondary">Hapus ulasan</button>{% endif %}
       </div>
     </form>

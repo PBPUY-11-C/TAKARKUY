@@ -9,15 +9,15 @@
   {{ preference_form.version.errors }}
   {{ preference_form.non_field_errors }}
   <nav class="pref-shortcuts" aria-label="Bagian preferensi makanan">
-    <a href="#pref-target">Target makan</a><a href="#pref-schedule">Jadwal &amp; porsi</a><a href="#pref-allergies">Alergi</a><a href="#pref-ingredients">Bahan yang dihindari</a>
+    <a href="#pref-target">Target gizi</a><a href="#pref-schedule">Jadwal &amp; porsi</a><a href="#pref-allergies">Alergi</a><a href="#pref-ingredients">Bahan yang dihindari</a>
   </nav>
   <section class="pref-block" id="pref-target" aria-labelledby="pref-target-title">
-    <h3 id="pref-target-title">Target makan</h3>
+    <h3 id="pref-target-title">Target gizi</h3>
     <p class="pref-validation" data-pref-notice="target" role="alert" hidden></p>
     <p class="pref-hint">Pilih Seimbang, atau gabungkan target lainnya sesuai kebutuhanmu.</p>
     {{ preference_form.targets.errors }}
     <fieldset>
-      <legend class="pref-sr-only">Target makan</legend>
+      <legend class="pref-sr-only">Target gizi</legend>
       <div class="pref-target-grid">
       {% for choice in preference_form.targets %}
         <label class="pref-target-card">{{ choice.tag }}<span><strong>{{ choice.choice_label }}</strong><small>{% if choice.data.value == 'seimbang' %}Menu beragam untuk sehari-hari.{% elif choice.data.value == 'tinggi_protein' %}Utamakan asupan protein dalam menu.{% else %}Pilihan menu dengan kalori lebih ringan.{% endif %}</small></span></label>
@@ -71,7 +71,7 @@
   </section>
   <div class="settings-actions pref-savebar">
     <p data-pref-save-status aria-live="polite">Simpan setelah selesai mengubah pilihan.</p>
-    <button class="submit" type="submit">Simpan preferensi</button>
+    <button class="submit" type="submit">Simpan Preferensi</button>
   </div>
 </form>
 {% endblock %}

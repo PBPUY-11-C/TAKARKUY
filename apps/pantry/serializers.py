@@ -92,7 +92,7 @@ class ItemListQuerySerializer(serializers.Serializer):
         choices=EXPIRY_FILTERS,
         default="all",
         error_messages={
-            "invalid_choice": "filter harus salah satu dari: all, expired, soon, unknown."
+            "invalid_choice": "Filter tidak dikenal."
         },
     )
 

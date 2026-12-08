@@ -40,7 +40,7 @@
     {% endblock %}
     <h1>{% block heading %}{% endblock %}</h1>
     <p>{% block message %}{% endblock %}</p>
-    <div class="actions">{% if user.is_authenticated %}<a class="primary" href="{% url 'home:show_dashboard' %}">Kembali ke Dashboard</a>{% else %}<a class="primary" href="{% url 'login:show_landing' %}">Kembali ke beranda</a>{% endif %}</div>
+    <div class="actions">{% if user.is_authenticated %}<a class="primary" href="{% url 'home:show_dashboard' %}">Kembali ke Beranda</a>{% else %}<a class="primary" href="{% url 'login:show_landing' %}">Kembali ke Beranda</a>{% endif %}</div>
   </main>
 </body>
 </html>

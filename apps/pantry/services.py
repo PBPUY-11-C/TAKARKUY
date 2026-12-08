@@ -42,7 +42,7 @@ def reserve_llm(user, kind):
             attempts=F("attempts") + 1
         )
         if not updated:
-            raise StockError("Batas AI hari ini tercapai. Coba lagi besok.", 429)
+            raise StockError("Jatah pindai AI hari ini sudah habis. Coba lagi besok, ya.", 429)
 
 
 def conversion(unit, ingredient_id, pack_weight_g=None):
@@ -129,7 +129,7 @@ def operation(user, key, kind, payload):
     try:
         key = UUID(str(key))
     except (ValueError, TypeError, AttributeError) as exc:
-        raise StockError("operation_key UUID wajib diisi.", 400) from exc
+        raise StockError("Ada yang nggak beres. Muat ulang halaman lalu coba lagi, ya.", 400) from exc
     get_user_model().objects.select_for_update().get(pk=user.pk)
     digest = hashlib.sha256(json.dumps(payload, sort_keys=True, default=str).encode()).hexdigest()
     event, created = PantryOperation.objects.get_or_create(
@@ -143,9 +143,9 @@ def operation(user, key, kind, payload):
 def check_version(item, version):
     """Menolak edit bila version bukan int positif (400) atau sudah berbeda dari item (409)."""
     if type(version) is not int or version < 1:
-        raise StockError("version wajib diisi sebagai bilangan bulat.", 400)
+        raise StockError("Ada yang nggak beres. Muat ulang halaman lalu coba lagi, ya.", 400)
     if item.version != version:
-        raise StockError("Stok sudah berubah di tab lain. Muat ulang sebelum mengedit.")
+        raise StockError("Data ini baru saja berubah di perangkat lain. Muat ulang dulu, ya.")
 
 
 def eligible_stock(user, *, allow_unknown_expiry=False):

@@ -38,11 +38,11 @@ function draftElements() {
 function refreshDraftCount() {
   const count = draftElements().length;
   draftCount.textContent = `${count} bahan`;
-  receiptCount.textContent = `${count} Item Terdeteksi`;
+  receiptCount.textContent = `${count} bahan terdeteksi`;
   draftTableWrap.hidden = !count;
   draftEmpty.hidden = !!count;
   draftEmpty.querySelector("p").textContent = hasUploaded
-    ? "Belum ada bahan yang terbaca. Coba unggah struk lain atau tambah baris manual."
+    ? "Belum ada bahan yang terdeteksi. Kamu bisa tambah baris secara manual."
     : "Belum ada struk yang diunggah. Unggah struk untuk mendeteksi bahan makanan secara otomatis.";
 }
 
@@ -373,12 +373,12 @@ async function saveItems(items, source) {
     body: JSON.stringify({ source, items, operation_key: actionKey(`create-${source}`, {source, items}) }),
   });
   const data = await response.json().catch(() => {
-    throw new Error("Sesi tidak valid atau server sedang bermasalah. Muat ulang halaman lalu coba lagi.");
+    throw new Error("Ada kendala di sistem kami. Muat ulang halaman lalu coba lagi, ya.");
   });
   if (!response.ok) {
     const firstRow = Object.values(data.rows || {})[0] || {};
     const firstFieldErrors = Object.values(firstRow)[0] || [];
-    throw new Error(firstFieldErrors[0]?.message || data.error || "Gagal menyimpan bahan.");
+    throw new Error(firstFieldErrors[0]?.message || data.error || "Bahan gagal disimpan. Coba lagi, ya.");
   }
   return data;
 }
@@ -453,11 +453,11 @@ function parseIsoDate(value) {
 // Menentukan warna dan label badge kedaluwarsa: lewat (bad), 0 s.d. 3 hari (warn), sisanya ok.
 function expiryBadge(value) {
   const target = parseIsoDate(value);
-  if (!target) return { tone: "unknown", label: "Tanggal belum diketahui" };
+  if (!target) return { tone: "unknown", label: "Tanpa tanggal" };
   const now = new Date();
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const days = Math.round((target - today) / MS_PER_DAY);
-  if (days < 0) return { tone: "bad", label: "Sudah kedaluwarsa" };
+  if (days < 0) return { tone: "bad", label: "Kedaluwarsa" };
   if (days === 0) return { tone: "warn", label: "Hari ini" };
   if (days <= 3) return { tone: "warn", label: `${days} hari lagi` };
   return { tone: "ok", label: `${days} hari lagi` };
@@ -599,7 +599,7 @@ document.querySelectorAll("[data-pantry-item]").forEach((row) => {
         body: JSON.stringify({ ...changes, operation_key: actionKey(`edit-${row.dataset.pantryItem}`, changes) }),
       });
       const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "Gagal menyimpan perubahan.");
+      if (!response.ok) throw new Error(data.error || "Perubahan gagal disimpan. Coba lagi, ya.");
       row.dataset.version = data.version;
       sourceInput.value = data.expiry_source;
       locationInput.value = data.location;
@@ -613,7 +613,7 @@ document.querySelectorAll("[data-pantry-item]").forEach((row) => {
       feedback(summaryFeedback, "Tersimpan");
       setTimeout(() => feedback(summaryFeedback, ""), 4000);
     } catch (error) {
-      feedback(rowFeedback, error.message || "Gagal menyimpan perubahan.", true);
+      feedback(rowFeedback, error.message || "Perubahan gagal disimpan. Coba lagi, ya.", true);
     } finally {
       button.disabled = false;
       locationInput.disabled = false;
@@ -646,11 +646,11 @@ document.querySelectorAll("[data-pantry-item]").forEach((row) => {
         body: JSON.stringify({ version: Number(row.dataset.version), operation_key: actionKey(`delete-${row.dataset.pantryItem}`, {version: Number(row.dataset.version)}) }),
       });
       const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "Gagal menghapus bahan.");
+      if (!response.ok) throw new Error(data.error || "Bahan gagal dihapus. Coba lagi, ya.");
       row.remove();
       if (!document.querySelector("[data-pantry-item]")) window.location.reload();
     } catch (error) {
-      feedback(rowFeedback, error.message || "Gagal menghapus bahan.", true);
+      feedback(rowFeedback, error.message || "Bahan gagal dihapus. Coba lagi, ya.", true);
       deleteButton.disabled = false;
     }
   });

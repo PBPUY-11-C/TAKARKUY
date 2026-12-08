@@ -83,7 +83,7 @@ def login_view(request):
         "status": True,
         "username": user.username,
         "token": token.key,
-        "message": "Login berhasil.",
+        "message": "Berhasil masuk.",
     })
 
 
@@ -112,10 +112,10 @@ def register_view(request):
                 profile_for(user)
                 preferences_for(user)
         except IntegrityError:
-            form.add_error(None, "Username atau email sudah terdaftar. Silakan periksa kembali.")
+            form.add_error(None, "Username atau email sudah terdaftar. Cek lagi, ya.")
         else:
             return Response(
-                {"status": True, "username": user.username, "message": "Akun berhasil dibuat."},
+                {"status": True, "username": user.username, "message": "Akun berhasil dibuat! Yuk, masuk sekarang."},
                 status=status.HTTP_201_CREATED,
             )
     return Response(
@@ -194,7 +194,7 @@ def preferences_update(request):
             current.save(update_fields=["version"])
     except IntegrityError:
         return Response(
-            {"error": "Preferensi belum bisa disimpan. Muat ulang dan coba kembali."},
+            {"error": "Preferensi gagal disimpan. Muat ulang lalu coba lagi, ya."},
             status=status.HTTP_400_BAD_REQUEST,
         )
     return profile_response(request.user.pk)

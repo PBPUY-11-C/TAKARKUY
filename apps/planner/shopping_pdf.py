@@ -108,7 +108,7 @@ def shopping_list_pdf(plan, result, groups, schedule):
             ]
         )
     )
-    story += [total, Paragraph("Total belanja sudah melewati pembulatan.", NOTE), Spacer(0, 8 * mm)]
+    story += [total, Paragraph("Total sudah dibulatkan ke ukuran kemasan beli.", NOTE), Spacer(0, 8 * mm)]
 
     story += [Paragraph("Jadwal menu", HEADING), Spacer(0, 2 * mm)]
     menu = [

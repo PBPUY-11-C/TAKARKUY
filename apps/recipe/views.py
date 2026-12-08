@@ -62,16 +62,16 @@ def api(view):
     def wrapped(request):
         """Memvalidasi request, memanggil view dengan data JSON, lalu memetakan error ke status HTTP."""
         if not request.user.is_authenticated:
-            return JsonResponse({"error": "Silakan masuk kembali."}, status=403)
+            return JsonResponse({"error": "Sesimu sudah habis. Masuk lagi, ya."}, status=403)
         if request.method != "POST":
-            response = JsonResponse({"error": "Gunakan POST."}, status=405)
+            response = JsonResponse({"error": "Ada yang nggak beres. Muat ulang halaman lalu coba lagi, ya."}, status=405)
             response["Allow"] = "POST"
             return response
         if len(request.body) > 40000:
             return JsonResponse({"error": "Data terlalu besar."}, status=413)
         try:
             if request.content_type != "application/json":
-                raise ValueError("Kirim data dalam format JSON.")
+                raise ValueError("Ada yang nggak beres. Muat ulang halaman lalu coba lagi, ya.")
             data = json.loads(request.body)
             if not isinstance(data, dict):
                 raise ValueError("Data harus berupa objek.")
@@ -436,9 +436,9 @@ def book_page(request):
     if meal in meal_labels:
         active_filters.append(f"Waktu makan: {meal_labels[meal]}")
     stock_labels = {
-        "best": "Paling cocok dengan stok",
-        "complete": "Bahan utama lengkap",
-        "soon": "Gunakan segera",
+        "best": "Paling cocok stok",
+        "complete": "Stok lengkap",
+        "soon": "Hampir kedaluwarsa",
     }
     if stock_filter in stock_labels:
         active_filters.append(f"Stok: {stock_labels[stock_filter]}")

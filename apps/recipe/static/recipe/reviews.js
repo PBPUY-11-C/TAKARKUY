@@ -88,7 +88,7 @@ if (form) {
 
   form.addEventListener('submit', event => { event.preventDefault(); submit('save'); });
   document.querySelector('#delete-review')?.addEventListener('click', () => {
-    if (window.confirm('Hapus ulasan dan foto yang Anda bagikan?')) submit('delete');
+    if (window.confirm('Hapus ulasan dan foto yang kamu bagikan?')) submit('delete');
   });
   document.querySelector('#delete-review-photo')?.addEventListener('click', async (event) => {
     if (!window.confirm('Hapus foto dan cabut izin penayangannya? Ulasan tertulis tetap disimpan.')) return;

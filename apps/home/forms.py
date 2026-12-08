@@ -16,7 +16,7 @@ class MyRecipeForm(forms.ModelForm):
             "waktu_makan": "Waktu makan",
             "porsi": "Porsi",
             "bahan": "Bahan (satu per baris)",
-            "langkah": "Cara memasak (satu langkah per baris)",
+            "langkah": "Cara Memasak (satu langkah per baris)",
             "estimasi_harga": "Estimasi harga (Rp, opsional)",
         }
         widgets = {

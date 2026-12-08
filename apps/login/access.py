@@ -15,7 +15,7 @@ def api_login_required(view):
         if not request.user.is_authenticated:
             return JsonResponse(
                 {
-                    "error": "Masuk terlebih dahulu untuk menggunakan Smart Pantry.",
+                    "error": "Masuk dulu untuk memakai Pantry, ya.",
                     "login_url": reverse("login:login") + "?" + urlencode({"next": reverse("pantry:show_pantry")}),
                 },
                 status=401,

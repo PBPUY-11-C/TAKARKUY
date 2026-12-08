@@ -99,7 +99,7 @@ if (detail && input) {
     if (!Number.isInteger(servings) || servings < 1 || servings > 10) return;
     const sequence = ++quoteSequence;
     status.hidden = false;
-    status.textContent = 'Menghitung ulang estimasi harga dari katalog...';
+    status.textContent = 'Menghitung ulang estimasi harga…';
     try {
       const csrf = document.querySelector('[name=csrfmiddlewaretoken]').value;
       const response = await fetch(detail.dataset.estimateUrl, {

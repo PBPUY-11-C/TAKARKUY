@@ -209,7 +209,7 @@ class PantryApiTests(TestCase):
         self.assertEqual(response.status_code, 400)
         self.assertEqual(
             response.json()["error"],
-            "filter harus salah satu dari: all, expired, soon, unknown.",
+            "Filter tidak dikenal.",
         )
 
     def test_list_reports_expiry_status_and_days(self):

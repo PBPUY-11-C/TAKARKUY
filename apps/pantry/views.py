@@ -115,9 +115,9 @@ def pantry_page(request):
             else None
         )
         item.expiry_status = (
-            "Tanggal sudah lewat"
+            "Kedaluwarsa"
             if remaining is not None and remaining < 0
-            else "Mendekati tanggal kedaluwarsa"
+            else "Hampir kedaluwarsa"
             if remaining is not None and remaining <= 2
             else ""
         )
@@ -188,7 +188,7 @@ def save_staple_preferences(request):
     except (TypeError, ValueError):
         messages.error(request, "Pilihan bumbu dapur tidak dapat disimpan.")
         return redirect("pantry:show_pantry")
-    messages.success(request, "Preferensi stok bumbu dapur berhasil disimpan.")
+    messages.success(request, "Pilihan bumbu tersimpan.")
     return redirect("pantry:show_pantry")
 
 
@@ -200,7 +200,7 @@ def fallback_receipt_ocr(request):
     Mengembalikan item beserta ai_usage; foto hanya dibaca di memori dan tidak disimpan.
     """
     if not gemini_ready():
-        return JsonResponse({"error": "Pemindaian cadangan belum tersedia."}, status=503)
+        return JsonResponse({"error": "Pindai struk belum tersedia. Isi manual dulu, ya."}, status=503)
     upload = request.FILES.get("image")
     if getattr(request, "receipt_too_large", False):
         if upload is not None:
@@ -225,7 +225,7 @@ def fallback_receipt_ocr(request):
     except ReceiptOCRUnavailable:
         return JsonResponse(
             {
-                "error": "Pemindaian cadangan belum berhasil. Periksa hasil OCR atau tambah baris manual.",
+                "error": "Struk belum terbaca. Coba foto lain atau isi manual.",
                 "ai_usage": calls,
             },
             status=502,
@@ -240,13 +240,13 @@ def fallback_receipt_ocr(request):
 def suggest_receipt_items(request):
     """Endpoint JSON yang menyarankan bahan katalog untuk 1 s.d. 30 nama struk; LLM opsional."""
     if request.content_type != "application/json":
-        return JsonResponse({"error": "Kirim data sebagai JSON."}, status=415)
+        return JsonResponse({"error": "Ada yang nggak beres. Muat ulang halaman lalu coba lagi, ya."}, status=415)
     if len(request.body) > 8000:
         return JsonResponse({"error": "Data terlalu besar."}, status=413)
     try:
         payload = load_payload(request.body)
     except (ValueError, UnicodeDecodeError):
-        return JsonResponse({"error": "Format JSON tidak valid."}, status=400)
+        return JsonResponse({"error": "Ada yang nggak beres. Muat ulang halaman lalu coba lagi, ya."}, status=400)
     names = payload.get("names") if isinstance(payload, dict) else None
     if (
         not isinstance(names, list)
@@ -257,7 +257,7 @@ def suggest_receipt_items(request):
 
     allow_llm = payload.get("allow_llm", True)
     if type(allow_llm) is not bool:
-        return JsonResponse({"error": "allow_llm harus berupa boolean."}, status=400)
+        return JsonResponse({"error": "Ada yang nggak beres. Muat ulang halaman lalu coba lagi, ya."}, status=400)
     with collect_usage() as calls:
         suggestions, _ = resolve_names(
             names, _session_id(request), user=request.user, allow_llm=allow_llm
@@ -273,13 +273,13 @@ def save_pantry_items(request):
     Tanggal kedaluwarsa diisi dari label, input manual, atau estimasi; koreksi nama OCR diingat.
     """
     if request.content_type != "application/json":
-        return JsonResponse({"error": "Kirim data sebagai JSON."}, status=415)
+        return JsonResponse({"error": "Ada yang nggak beres. Muat ulang halaman lalu coba lagi, ya."}, status=415)
     if len(request.body) > 50000:
         return JsonResponse({"error": "Data terlalu besar."}, status=413)
     try:
         payload = load_payload(request.body)
     except (ValueError, UnicodeDecodeError):
-        return JsonResponse({"error": "Format JSON tidak valid."}, status=400)
+        return JsonResponse({"error": "Ada yang nggak beres. Muat ulang halaman lalu coba lagi, ya."}, status=400)
     rows = payload.get("items") if isinstance(payload, dict) else None
     source = payload.get("source") if isinstance(payload, dict) else None
     if (
@@ -426,13 +426,13 @@ def update_pantry_details(request, item_id):
     Dicatat sebagai movement "move" bila hanya lokasi berubah, selain itu "correction".
     """
     if request.content_type != "application/json":
-        return JsonResponse({"error": "Kirim data sebagai JSON."}, status=415)
+        return JsonResponse({"error": "Ada yang nggak beres. Muat ulang halaman lalu coba lagi, ya."}, status=415)
     if len(request.body) > 2000:
         return JsonResponse({"error": "Data terlalu besar."}, status=413)
     try:
         payload = load_payload(request.body)
     except (ValueError, UnicodeDecodeError):
-        return JsonResponse({"error": "Format JSON tidak valid."}, status=400)
+        return JsonResponse({"error": "Ada yang nggak beres. Muat ulang halaman lalu coba lagi, ya."}, status=400)
     if not isinstance(payload, dict):
         return JsonResponse({"error": "Data bahan tidak valid."}, status=400)
 
@@ -559,7 +559,7 @@ def delete_pantry_item(request, item_id):
         if not isinstance(payload, dict):
             raise ValueError
     except (ValueError, UnicodeDecodeError):
-        return JsonResponse({"error": "Kirim data sebagai JSON."}, status=400)
+        return JsonResponse({"error": "Ada yang nggak beres. Muat ulang halaman lalu coba lagi, ya."}, status=400)
     try:
         with transaction.atomic():
             event, replay = operation(

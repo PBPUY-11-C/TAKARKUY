@@ -15,13 +15,13 @@
 {% block content %}
   <main id="main" class="page">
     <div class="page-heading">
-      <h1>Meal Planner</h1>
+      <h1>Rencana Makan</h1>
       <nav class="plan-nav" aria-label="Navigasi rencana">
-        <button type="button" class="pill-link" data-open-dialog="rencana-saya">Rencana Saya · <span data-saved-count>{{ saved_plans|length }}</span></button>
-        <a class="pill-link pill-dark" href="{% url 'planner:show_planner' %}?new=1" data-swap>+ Rencana baru</a>
+        <button type="button" class="pill-link" data-open-dialog="rencana-saya">Rencana Tersimpan · <span data-saved-count>{{ saved_plans|length }}</span></button>
+        <a class="pill-link pill-dark" href="{% url 'planner:show_planner' %}?new=1" data-swap>Buat Rencana</a>
       </nav>
     </div>
-    <p id="plan-feedback" class="plan-feedback" role="status" aria-live="polite">{% if plan_missing %}Rencana itu sudah dihapus atau tidak ditemukan.{% endif %}</p>
+    <p id="plan-feedback" class="plan-feedback" role="status" aria-live="polite">{% if plan_missing %}Rencana ini sudah dihapus atau nggak ditemukan.{% endif %}</p>
 
     <form class="planner-form card" method="post" action="{% url 'planner:show_planner' %}#hasil" novalidate>
       {% csrf_token %}
@@ -94,13 +94,13 @@
         {% else %}
         <div class="summary">
           <div class="card summary-card">
-            <div class="summary-top"><span class="label">Belanja</span><span class="badge">Dalam budget</span></div>
+            <div class="summary-top"><span class="label">Belanja</span><span class="badge">Dalam Budget</span></div>
             <p class="big">{{ result.net_total|rupiah }} <span>/ {{ form.cleaned_data.budget|rupiah }}</span></p>
             <div class="bar"><span style="width:{% widthratio result.net_total form.cleaned_data.budget 100 %}%"></span></div>
             <p class="muted">Sisa {{ result.difference|rupiah }}{% if result.stock_used %} · Nilai menu {{ result.total|rupiah }}, sebagian dari Pantry{% elif pantry_saving %} · Stok Pantry bisa menghemat ±{{ pantry_saving|rupiah }}{% endif %}</p>
           </div>
           <div class="card summary-card">
-            <span class="label">Gizi per hari</span>
+            <span class="label">Rata-rata Gizi Harian / Orang</span>
             <div class="nutrition">
               {% for ring in nutrition_rings %}
               <div class="nutrient nutrient-{{ ring.key }}">
@@ -180,9 +180,9 @@
               {% endfor %}
             </ul>
             <p class="shop-total"><span>Total</span><span>{{ result.total|rupiah }}</span></p>
-            <p class="muted">Total belanja sudah melewati pembulatan.</p>
+            <p class="muted">Total sudah dibulatkan ke ukuran kemasan beli.</p>
             <div class="shop-actions">
-              {% if plan %}<a class="secondary-button download-button" href="{% url 'planner:download_shopping_list' plan.pk %}" download><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download detail (PDF)</a>{% endif %}
+              {% if plan %}<a class="secondary-button download-button" href="{% url 'planner:download_shopping_list' plan.pk %}" download><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Unduh Daftar Belanja (PDF)</a>{% endif %}
               {% if plan.status == 'saved' and pantry_items %}<button type="button" class="link-button" data-open-dialog="pantry-dialog">Sudah belanja? Masukkan ke Pantry</button>{% endif %}
             </div>
           </section>
@@ -199,7 +199,7 @@
 
     <dialog id="rencana-saya" class="plan-dialog" aria-labelledby="saved-plans-title">
       <div class="dialog-head">
-        <div><h2 id="saved-plans-title">Rencana Saya</h2><p class="muted"><span data-saved-count>{{ saved_plans|length }}</span> rencana tersimpan</p></div>
+        <div><h2 id="saved-plans-title">Rencana Tersimpan</h2><p class="muted"><span data-saved-count>{{ saved_plans|length }}</span> rencana tersimpan</p></div>
         <button type="button" class="icon-button" data-close-dialog aria-label="Tutup">×</button>
       </div>
       <div class="dialog-body">
