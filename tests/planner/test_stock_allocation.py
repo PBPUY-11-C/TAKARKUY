@@ -14,6 +14,7 @@ from apps.planner.planner import (
     _order_days_by_expiry,
     _prefer_stock,
     build_plan,
+    money,
     quote_schedule,
     replacement_options,
 )
@@ -77,7 +78,9 @@ class StockAllocationTests(TestCase):
         per_day = Decimal(main["quantity"])
         batch = per_day * Decimal("1.5")
         result = self.quote(self.plain, days=3, stock=[(main["ingredient_code"], batch, None)])
-        self.assertEqual(self.item(result, main["ingredient_code"])["from_stock"], int(batch))
+        # from_stock dibulatkan seperti rupiah (setengah ke atas); int() akan gagal saat pecahan ≥ 0,5,
+        # yang bergantung pada resep pertama hasil query (urutannya beda antara SQLite dan PostgreSQL).
+        self.assertEqual(self.item(result, main["ingredient_code"])["from_stock"], money(batch))
 
     def test_stock_not_used_after_its_expiry_day(self):
         main = self.main_ingredient(self.quote(self.plain))
