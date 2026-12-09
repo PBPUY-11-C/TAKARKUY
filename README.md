@@ -76,7 +76,7 @@ TAKARKUY bertujuan mendukung pola konsumsi pangan yang terencana, efisien secara
 
 **PIC:** Rajendra Akbar Mahdiansyah
 
-- **Input bahan:** foto struk dibaca dengan Tesseract.js (Gemini sebagai cadangan bila diaktifkan dan hasilnya kurang yakin), dilengkapi panduan foto struk yang bisa dipindai. Bahan juga bisa diinput manual atau dimasukkan dari daftar belanja Modul 1. Hasil pindai selalu bisa diperiksa dan diedit sebelum disimpan.
+- **Input bahan:** foto struk dibaca dengan Tesseract.js (AI lewat GATER sebagai cadangan bila diaktifkan dan hasilnya kurang yakin), dilengkapi panduan foto struk yang bisa dipindai. Bahan juga bisa diinput manual atau dimasukkan dari daftar belanja Modul 1. Hasil pindai selalu bisa diperiksa dan diedit sebelum disimpan.
 - **Virtual Pantry:** tabel stok (berupa kartu di HP) dengan filter sudah kedaluwarsa, 7 hari ke depan, dan tanggal belum diketahui. Perkiraan kedaluwarsa dihitung dari lokasi simpan dan acuan masa simpan, dan setiap bahan punya riwayat perubahan.
 - **Bumbu dapur yang dilacak:** pengguna memilih bumbu yang ikut dicatat dan dikurangi saat memasak.
 - **Integrasi:** stok Pantry dipakai Modul 1 saat menyusun rencana dan Modul 4 untuk menandai ketersediaan bahan pada resep.
@@ -184,7 +184,7 @@ Total aplikasi **11 halaman**, ditambah halaman error (403, 404, 500) dan mainte
 | API | Modul | Kegunaan dan penanganan data |
 | --- | --- | --- |
 | [OpenStreetMap](https://www.openstreetmap.org/) — Nominatim dan Overpass | 5 (Dashboard) | Mencari pasar tradisional terdekat dari lokasi pengguna. Hasil disimpan di cache server 7 hari, dibatasi kuota per akun, dan memakai timeout. Jika server OSM gagal, daftar pasar kurasi tetap tampil. |
-| [Gemini API](https://ai.google.dev/) | 2 (Pantry) | Cadangan OCR struk dan pencocokan nama bahan, hanya dipanggil saat Tesseract.js kurang yakin. Hasil di-cache 30 hari dan dibatasi kuota harian per akun. Tanpa API key, Pantry tetap berjalan dengan Tesseract.js dan input manual. |
+| GATER (gateway AI format OpenAI; model `gemini-3.8-flash` untuk foto dan `deepseek-v4-flash` untuk teks) | 2 (Pantry) | Cadangan OCR struk dan pencocokan nama bahan, hanya dipanggil saat Tesseract.js kurang yakin (web) atau saat Pindai Struk (mobile). Hasil di-cache 30 hari dan dibatasi kuota harian per akun. Gemini API langsung tetap didukung sebagai alternatif (`PANTRY_LLM_PROVIDER=gemini`). Tanpa API key, Pantry tetap berjalan dengan Tesseract.js dan input manual. |
 | [TheMealDB API](https://www.themealdb.com/docs_api_guide.php) | 4 (Recipe Book) | Sumber kandidat resep internasional saat membangun katalog. Data dikurasi dan disimpan ke database, sehingga aplikasi tidak memanggil API ini saat berjalan. |
 
 Rincian cara kerja, pengaturan, sumber dataset, dan lisensinya ada di [DATA_API.md](DATA_API.md).
@@ -241,7 +241,10 @@ Buka `http://127.0.0.1:8000/`. Secara lokal aplikasi memakai SQLite dan tidak me
 | `PRODUCTION` | `true` di PWS: memakai PostgreSQL, mematikan `DEBUG`, dan mengaktifkan cookie aman. |
 | `DJANGO_SECRET_KEY` | Wajib saat `PRODUCTION=true`. |
 | `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT`, `SCHEMA` | Koneksi PostgreSQL saat produksi. |
-| `PANTRY_LLM_PROVIDER=gemini`, `GEMINI_API_KEY`, `PANTRY_LLM_MODEL` | Mengaktifkan cadangan OCR Gemini di Pantry; `PANTRY_LLM_MODEL` memilih modelnya (kami memakai `gemini-3.5-flash-lite`). |
+| `PANTRY_LLM_PROVIDER` | Provider AI Pantry: `gater` (dipakai di PWS) atau `gemini`. Kosong = AI mati, Pantry memakai Tesseract.js dan input manual. |
+| `GATER_API_KEY`, `GATER_BASE_URL` | Kunci dan alamat GATER (bawaan `https://api.gater.ai.id/v1`). Dipakai bila provider `gater`. |
+| `PANTRY_LLM_MODEL`, `PANTRY_LLM_TEXT_MODEL` | Model untuk foto struk (kami memakai `gemini-3.8-flash`) dan, khusus GATER, model terpisah untuk tugas teks (kami memakai `deepseek-v4-flash`; kosong = sama dengan model foto). |
+| `GEMINI_API_KEY` | Dipakai bila provider `gemini` (model bawaan `gemini-3.5-flash-lite`). |
 | `MAP_LOOKUP_ENABLED=true`, `MAP_USER_AGENT` | Mengaktifkan pencarian pasar lewat OpenStreetMap. |
 | `MAINTENANCE_MODE` | `true` untuk menampilkan halaman maintenance. |
 
@@ -279,7 +282,7 @@ tests/       tes lintas modul dan tes JavaScript
 
 ### AI di dalam aplikasi
 
-TAKARKUY memakai **Gemini** (`gemini-3.5-flash-lite`, diatur lewat environment variable `PANTRY_LLM_MODEL`) hanya sebagai cadangan di Smart Pantry, saat Tesseract.js kurang yakin membaca struk. AI tidak pernah menjadi sumber kebenaran:
+TAKARKUY memakai AI lewat **GATER** (gateway berformat OpenAI) dengan model **`gemini-3.8-flash`** untuk membaca foto struk dan **`deepseek-v4-flash`** untuk tugas teks (pencocokan nama bahan dan perkiraan masa simpan), diatur lewat environment variable `PANTRY_LLM_PROVIDER`, `PANTRY_LLM_MODEL`, dan `PANTRY_LLM_TEXT_MODEL`. Di web, AI hanya cadangan saat Tesseract.js kurang yakin membaca struk. Gemini API langsung tetap bisa dipakai dengan `PANTRY_LLM_PROVIDER=gemini`. AI tidak pernah menjadi sumber kebenaran:
 
 - Hasil pindai tidak langsung disimpan. Pengguna selalu memeriksa dan mengedit daftar bahan sebelum menyimpannya.
 - Kode bahan dari AI dicocokkan ulang dengan katalog; kode yang tidak dikenal dibuang dan dicocokkan secara lokal.
