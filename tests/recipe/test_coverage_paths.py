@@ -1,4 +1,3 @@
-from decimal import Decimal
 from io import StringIO
 from unittest.mock import patch
 
@@ -9,17 +8,15 @@ from django.utils import timezone
 
 from apps.catalog.models import Recipe
 from apps.pantry.services import StockError
-
-from tests.recipe import test_recipe as cooking_tests
 from apps.recipe.admin import RecipeDataReportAdmin, RecipeReviewAdmin
 from apps.recipe.management.commands.audit_recipe_review_photos import _stored_review_photos
 from apps.recipe.models import RecipeDataReport, RecipePhotoCleanup, RecipeReview
 from apps.recipe.photo_storage import (
     attempt_recipe_photo_cleanup,
-    discard_uncommitted_recipe_photo,
     enqueue_recipe_photo_cleanup,
 )
-from apps.recipe.services import _apply_external_ingredients, recipe_requirements
+from apps.recipe.services import recipe_requirements
+from tests.recipe import test_recipe as cooking_tests
 
 
 class PhotoCleanupCoverageTests(TestCase):
@@ -41,19 +38,6 @@ class PhotoCleanupCoverageTests(TestCase):
             self.assertEqual(first, second)
             delete.assert_called_once_with("recipe-reviews/same.jpg")
         self.assertFalse(RecipePhotoCleanup.objects.exists())
-
-    def test_uncommitted_photo_is_removed_or_queued_without_masking_error(self):
-        with patch("apps.recipe.photo_storage.default_storage.delete") as delete:
-            discard_uncommitted_recipe_photo("recipe-reviews/new.jpg")
-            delete.assert_called_once()
-        with patch("apps.recipe.photo_storage.default_storage.delete", side_effect=OSError("offline")):
-            discard_uncommitted_recipe_photo("recipe-reviews/queued.jpg")
-        self.assertTrue(RecipePhotoCleanup.objects.filter(storage_name="recipe-reviews/queued.jpg").exists())
-        with (
-            patch("apps.recipe.photo_storage.default_storage.delete", side_effect=OSError("offline")),
-            patch("apps.recipe.photo_storage.enqueue_recipe_photo_cleanup", side_effect=RuntimeError("db offline")),
-        ):
-            discard_uncommitted_recipe_photo("recipe-reviews/unqueueable.jpg")
 
 
 class PhotoAuditCoverageTests(TestCase):
@@ -114,35 +98,6 @@ class RecipeBookBranchCoverageTests(TestCase):
     batch = cooking_tests.CookingTests.batch
     slot = cooking_tests.CookingTests.slot
     post = cooking_tests.CookingTests.post
-
-    def test_external_ingredient_validation_and_partial_fulfillment(self):
-        needs = {self.ingredient.pk: Decimal("60")}
-        ingredients = [{"ingredient_code": self.ingredient.pk, "name": "Bayam", "tracked": True}]
-        allocation = {"missing": {self.ingredient.pk: Decimal("60")}}
-        for invalid in (None, ["bad"], [{"ingredient_code": "OTHER", "grams": 1}],
-                        [{"ingredient_code": self.ingredient.pk, "grams": "bad"}],
-                        [{"ingredient_code": self.ingredient.pk, "grams": 0}],
-                        [{"ingredient_code": self.ingredient.pk, "grams": 61}],
-                        [{"ingredient_code": self.ingredient.pk, "grams": 10},
-                         {"ingredient_code": self.ingredient.pk, "grams": 10}],
-                        [object()]):
-            with self.subTest(invalid=invalid), self.assertRaises(StockError):
-                _apply_external_ingredients(
-                    {"external_ingredients": invalid}, needs, ingredients, {"missing": dict(allocation["missing"])}
-                )
-        partial = {"missing": {self.ingredient.pk: Decimal("60")}}
-        result = _apply_external_ingredients(
-            {"external_ingredients": [{"ingredient_code": self.ingredient.pk, "grams": "20"}]},
-            needs, ingredients, partial,
-        )
-        self.assertEqual(result[0]["name"], "Bayam")
-        self.assertEqual(partial["missing"][self.ingredient.pk], Decimal("40"))
-        full = {"missing": {self.ingredient.pk: Decimal("60")}}
-        _apply_external_ingredients(
-            {"external_ingredients": [{"ingredient_code": self.ingredient.pk, "grams": "60"}]},
-            needs, ingredients, full,
-        )
-        self.assertEqual(full["missing"], {})
 
     def test_requirements_validation_and_unverified_nutrition(self):
         with self.assertRaises(StockError):

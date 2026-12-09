@@ -32,11 +32,6 @@ def recipe_image_index():
     return _read_recipe_image_index(stat.st_mtime_ns, stat.st_size)
 
 
-def recipe_image_for(recipe_code):
-    """Data foto untuk satu resep, atau None jika belum ada foto kurasi maupun komunitas."""
-    return recipe_images_for([recipe_code]).get(recipe_code)
-
-
 def recipe_images_for(recipe_codes):
     """Foto kurasi lebih dulu; resep tanpa foto kurasi memakai foto ulasan komunitas terbaru
     yang berizin, sudah dimoderasi, dan tidak disembunyikan."""

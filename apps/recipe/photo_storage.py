@@ -47,15 +47,3 @@ def enqueue_recipe_photo_cleanup(storage_name, *, using="default"):
         robust=True,
     )
     return job.pk
-
-
-def discard_uncommitted_recipe_photo(storage_name):
-    """Menghapus unggahan yang transaksi database-nya gagal; bila gagal, mengantrekan pembersihannya."""
-    try:
-        default_storage.delete(storage_name)
-    except Exception:
-        logger.exception("Could not remove uncommitted recipe review photo %s", storage_name)
-        try:
-            enqueue_recipe_photo_cleanup(storage_name)
-        except Exception:
-            logger.exception("Could not queue uncommitted recipe review photo cleanup")
