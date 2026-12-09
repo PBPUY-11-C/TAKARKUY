@@ -53,11 +53,17 @@ class RecipeFavoriteSerializer(serializers.ModelSerializer):
     recipe_code = serializers.CharField(source="recipe_id")
     name = serializers.CharField(source="recipe.name")
     available = serializers.SerializerMethodField()
+    photo = serializers.SerializerMethodField()
 
     class Meta:
         model = RecipeFavorite
-        fields = ["recipe_code", "name", "available", "created_at"]
+        fields = ["recipe_code", "name", "available", "created_at", "photo"]
 
     def get_available(self, favorite):
         """Resep masih lolos aturan halal, alergi, dan pantangan user."""
         return favorite.recipe_id in self.context["available"]
+
+    def get_photo(self, favorite):
+        """Foto resep favorit (kurasi atau komunitas) dengan URL absolut, atau None."""
+        photos = self.context.get("photos") or {}
+        return photo_data(self.context.get("request"), photos.get(favorite.recipe_id))
