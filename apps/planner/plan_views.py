@@ -40,6 +40,7 @@ from .services import (
     check_version,
     clean_inputs,
     cooked_slots,
+    draft_is_clean,
     expiring_stock_codes,
     make_preview,
     purchases_to_pantry,
@@ -307,8 +308,11 @@ def account_page(request, builder):
                         ) from None
                     draft_version = required_version(request.POST, "replace_draft_version")
                 existing = BudgetPlan.objects.filter(user=request.user, status="draft").first()
-                check_draft_state(existing, draft_id, draft_version)
                 replace_draft = request.POST.get("replace_draft") == "1"
+                if existing and draft_is_clean(existing):
+                    # Draft tersembunyi (sudah tersimpan tanpa perubahan) boleh diganti langsung.
+                    draft_id, draft_version, replace_draft = existing.pk, existing.version, True
+                check_draft_state(existing, draft_id, draft_version)
                 if existing and not replace_draft:
                     raise PlanConflict(
                         "Setujui penggantian draft atau simpan draft terlebih dahulu."
@@ -443,7 +447,10 @@ def account_page(request, builder):
                 setattr(saved, "net_total", net_total(thaw(saved.snapshot))) or saved
                 for saved in BudgetPlan.objects.filter(user=request.user, status="saved")
             ],
-            "active_draft": BudgetPlan.objects.filter(user=request.user, status="draft").first(),
+            "active_draft": active_draft
+            if (active_draft := BudgetPlan.objects.filter(user=request.user, status="draft").first())
+            and not draft_is_clean(active_draft)
+            else None,
             "allergy_warning": bool(
                 result
                 and unsafe_schedule(

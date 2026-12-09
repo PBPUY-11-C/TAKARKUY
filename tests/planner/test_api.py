@@ -123,6 +123,14 @@ class PlannerApiTests(TestCase):
         self.assertEqual(response.status_code, 201)
         self.assertEqual(BudgetPlan.objects.filter(user=self.user).count(), 1)
 
+    def test_saved_draft_is_hidden_and_replaced_without_approval(self):
+        saved = self.saved()
+        rows = self.client.get("/api/planner/plans/").json()
+        self.assertEqual([(row["id"], row["status"]) for row in rows], [(str(saved.pk), "saved")])
+        self.assertEqual(self.post("/api/planner/plans/", INPUTS).status_code, 201)
+        self.assertEqual(BudgetPlan.objects.filter(user=self.user, status="draft").count(), 1)
+        self.assertEqual(len(self.client.get("/api/planner/plans/").json()), 2)
+
     def test_save_turns_draft_into_saved_plan_and_updates_title(self):
         plan = self.saved()
         self.assertEqual((plan.status, plan.title), ("saved", "Minggu ini"))
