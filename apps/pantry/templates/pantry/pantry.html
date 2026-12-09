@@ -38,7 +38,8 @@
         <span class="pt-status-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M8 9h8M8 12h8M8 15h5"/></svg></span>
         <div class="pt-status-copy">
           <strong id="receipt-name">Belum ada struk dipilih</strong>
-          <p id="scan-progress">Pilih foto struk yang jelas untuk mulai memindai.</p>
+          <p id="scan-progress" aria-live="polite">Pilih foto struk yang jelas untuk mulai memindai.</p>
+          <div id="scan-meter" class="pt-meter" role="progressbar" aria-label="Progres pemindaian struk" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden><span id="scan-meter-fill"></span></div>
         </div>
         <span id="receipt-count" class="pt-badge">0 bahan terdeteksi</span>
       </div>

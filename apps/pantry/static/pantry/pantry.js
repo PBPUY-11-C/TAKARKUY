@@ -7,6 +7,8 @@ const preview = document.getElementById("receipt-preview");
 const receiptName = document.getElementById("receipt-name");
 const receiptCount = document.getElementById("receipt-count");
 const scanProgress = document.getElementById("scan-progress");
+const scanMeter = document.getElementById("scan-meter");
+const scanMeterFill = document.getElementById("scan-meter-fill");
 const scanFeedback = document.getElementById("scan-feedback");
 const receiptDate = document.getElementById("receipt-date");
 const draftEmpty = document.getElementById("draft-empty");
@@ -22,6 +24,37 @@ let previewUrl = null;
 let workerPromise = null;
 let hasUploaded = false;
 let scanVersion = 0;
+let meterTimer = null;
+let ocrRange = [10, 95];
+
+// Menampilkan progres pemindaian 0–100 di progress bar dan teks status (dibacakan pembaca layar).
+function setScanProgress(percent, label) {
+  const value = Math.max(0, Math.min(100, Math.round(percent)));
+  scanMeter.hidden = false;
+  scanMeter.setAttribute("aria-valuenow", String(value));
+  scanMeterFill.style.width = `${value}%`;
+  scanProgress.textContent = `${label} ${value}%`;
+}
+
+// Progres perkiraan untuk langkah tanpa laporan progres (panggilan AI): naik melambat menuju `to`.
+function estimateScanProgress(from, to, seconds, stages) {
+  stopScanEstimate();
+  const started = performance.now();
+  const tick = () => {
+    const elapsed = (performance.now() - started) / 1000;
+    const value = from + (to - from) * (1 - Math.exp(-elapsed / (seconds / 3)));
+    const label = stages.filter(([at]) => value >= at).at(-1)?.[1] || stages[0][1];
+    setScanProgress(value, label);
+  };
+  tick();
+  meterTimer = setInterval(tick, 250);
+}
+
+// Menghentikan progres perkiraan yang sedang berjalan.
+function stopScanEstimate() {
+  clearInterval(meterTimer);
+  meterTimer = null;
+}
 
 // Menampilkan pesan status di elemen; class "error" dipasang bila isError true.
 function feedback(element, message, isError = false) {
@@ -237,7 +270,8 @@ async function getWorker() {
     workerPromise = window.Tesseract.createWorker(["ind", "eng"], 1, {
       logger: (event) => {
         if (event.status === "recognizing text") {
-          scanProgress.textContent = `Memindai struk… ${Math.round((event.progress || 0) * 100)}%`;
+          const [from, to] = ocrRange;
+          setScanProgress(from + (to - from) * (event.progress || 0), "Memindai struk dengan OCR…");
         }
       },
     }).catch((error) => {
@@ -265,51 +299,26 @@ fileInput.addEventListener("change", async () => {
   draftRows.replaceChildren();
   refreshDraftCount();
   feedback(scanFeedback, "Menyiapkan pemindaian…");
-  scanProgress.textContent = "Memuat mesin OCR…";
+  setScanProgress(2, "Menyiapkan foto struk…");
   fileInput.disabled = true;
   try {
-    const prepared = await prepareReceiptImage(file);
+    let rows = [];
     let rawText = "";
     let confidence = null;
-    let ocrError = null;
-    try {
-      const worker = await getWorker();
-      const result = await worker.recognize(prepared.image);
-      rawText = result.data.text || "";
-      confidence = result.data.confidence;
-      let parsedCount = parseReceiptText(rawText).length;
-      if (parsedCount < 2 || needsGeminiFallback(confidence, parsedCount)) {
-        const retryImage = prepared.image === file
-          ? (await prepareReceiptImage(file, true)).image
-          : file;
-        if (retryImage !== prepared.image) {
-          try {
-            scanProgress.textContent = "Mencoba pembacaan kedua…";
-            const retry = await worker.recognize(retryImage);
-            const retryText = retry.data.text || "";
-            const retryCount = parseReceiptText(retryText).length;
-            const retryConfidence = retry.data.confidence;
-            if (retryCount > parsedCount || (retryCount === parsedCount && Number.isFinite(retryConfidence)
-              && (!Number.isFinite(confidence) || retryConfidence > confidence))) {
-              rawText = retryText;
-              parsedCount = retryCount;
-              confidence = retryConfidence;
-            }
-          } catch (_) {
-          }
-        }
-      }
-    } catch (error) {
-      ocrError = error;
-    }
-    let rows = parseReceiptText(rawText);
+    let prepared = { width: null };
     let usedGemini = false;
     let photoAttempted = false;
     let fallbackEmpty = false;
     let fallbackError = null;
-    if (geminiFallbackEnabled && (ocrError || needsGeminiFallback(confidence, rows.length))) {
+    // AI (GATER/Gemini) dipakai lebih dulu karena merapikan nama dan membuang baris non-barang;
+    // Tesseract.js menjadi cadangan saat AI mati, gagal, kosong, atau kuotanya habis.
+    if (geminiFallbackEnabled) {
       photoAttempted = true;
-      scanProgress.textContent = "Mencoba pembacaan cadangan dengan AI…";
+      estimateScanProgress(5, 92, 18, [
+        [0, "Mengunggah foto struk…"],
+        [15, "AI membaca struk…"],
+        [60, "Merapikan nama bahan…"],
+      ]);
       try {
         const aiRows = await readWithGemini(file);
         if (aiRows.length) {
@@ -321,17 +330,57 @@ fileInput.addEventListener("change", async () => {
       } catch (error) {
         fallbackError = error;
       }
+      stopScanEstimate();
     }
-    if (ocrError && !usedGemini) throw ocrError;
+    if (!usedGemini) {
+      setScanProgress(5, photoAttempted ? "AI belum berhasil, memakai OCR cadangan…" : "Memuat mesin OCR…");
+      prepared = await prepareReceiptImage(file);
+      let ocrError = null;
+      try {
+        const worker = await getWorker();
+        ocrRange = [10, 70];
+        const result = await worker.recognize(prepared.image);
+        rawText = result.data.text || "";
+        confidence = result.data.confidence;
+        let parsedCount = parseReceiptText(rawText).length;
+        if (parsedCount < 2 || needsGeminiFallback(confidence, parsedCount)) {
+          const retryImage = prepared.image === file
+            ? (await prepareReceiptImage(file, true)).image
+            : file;
+          if (retryImage !== prepared.image) {
+            try {
+              ocrRange = [70, 95];
+              setScanProgress(70, "Mencoba pembacaan kedua…");
+              const retry = await worker.recognize(retryImage);
+              const retryText = retry.data.text || "";
+              const retryCount = parseReceiptText(retryText).length;
+              const retryConfidence = retry.data.confidence;
+              if (retryCount > parsedCount || (retryCount === parsedCount && Number.isFinite(retryConfidence)
+                && (!Number.isFinite(confidence) || retryConfidence > confidence))) {
+                rawText = retryText;
+                parsedCount = retryCount;
+                confidence = retryConfidence;
+              }
+            } catch (_) {
+            }
+          }
+        }
+      } catch (error) {
+        ocrError = error;
+      }
+      rows = parseReceiptText(rawText);
+      if (ocrError && !rows.length) throw ocrError;
+    }
+    setScanProgress(100, "Selesai");
     const found = showDraftItems(rows, {photoAttempted, photoSucceeded: usedGemini});
     if (usedGemini) {
-      feedback(scanFeedback, `${found} calon bahan dibaca ulang dengan AI. Periksa nama, jumlah, dan satuannya sebelum menyimpan.`);
+      feedback(scanFeedback, `${found} bahan dibaca AI dan namanya sudah dirapikan. Periksa nama, jumlah, dan satuannya sebelum menyimpan.`);
     } else if (fallbackError) {
-      feedback(scanFeedback, `${fallbackError.message} ${found ? `${found} hasil OCR awal masih tersedia untuk diperiksa.` : "Tambahkan baris manual atau coba foto lain."}`, !found);
+      feedback(scanFeedback, `${fallbackError.message} ${found ? `${found} bahan dibaca OCR cadangan; periksa dengan teliti.` : "Tambahkan baris manual atau coba foto lain."}`, !found);
     } else if (fallbackEmpty) {
       feedback(scanFeedback, found
-        ? `AI belum menemukan bahan tambahan; ${found} hasil OCR awal masih tersedia untuk diperiksa.`
-        : "OCR dan AI belum menemukan bahan. Coba foto lain atau tambah baris manual.", !found);
+        ? `AI belum menemukan bahan; ${found} bahan dibaca OCR cadangan, periksa dengan teliti.`
+        : "AI dan OCR belum menemukan bahan. Coba foto lain atau tambah baris manual.", !found);
     } else if (Number.isFinite(confidence) && confidence < 80 && found) {
       feedback(scanFeedback, `Pembacaan struk kurang yakin (${Math.round(confidence)}%). Periksa ${found} calon bahan dengan teliti.`);
     } else if (prepared.width && prepared.width < 600) {
@@ -348,9 +397,11 @@ fileInput.addEventListener("change", async () => {
     } else {
       feedback(scanFeedback, `${found} calon bahan ditemukan. Periksa dan koreksi baris yang keliru.`);
     }
-    scanProgress.textContent = "Pemindaian selesai. Tidak ada item yang disimpan otomatis.";
+    scanProgress.textContent = "Pemindaian selesai 100%. Tidak ada item yang disimpan otomatis.";
   } catch (error) {
+    stopScanEstimate();
     feedback(scanFeedback, `Pemindaian gagal: ${error.message}. Kamu masih bisa menambah baris secara manual.`, true);
+    scanMeter.hidden = true;
     scanProgress.textContent = "Pemindaian belum berhasil.";
   } finally {
     fileInput.disabled = false;

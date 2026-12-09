@@ -108,6 +108,27 @@ class ReceiptOCRFallbackTests(TestCase):
         self.assertEqual(image_mime(b"\xff\xd8\xfftest"), "image/jpeg")
         self.assertIsNone(image_mime(b"not an image"))
 
+    def test_tidy_ai_names_survive_catalog_match_and_footer_rows_are_dropped(self):
+        catalog = {"names": {"ING-AIR": "Air Mineral"}}
+        items = clean_items(
+            {
+                "items": [
+                    {"raw": "LE MINERALE 600ML", "name": "Le Minerale", "quantity": "2",
+                     "unit": "botol", "code": "ING-AIR"},
+                    {"raw": "AQUA 600", "name": "AQUA", "quantity": "1", "unit": "botol",
+                     "code": "ING-AIR"},
+                    {"raw": "LAYANAN KONSUMEN SMS 0811", "name": "Layanan Pelanggan",
+                     "quantity": "1", "unit": "buah", "code": None},
+                    {"raw": "TUNAI", "name": "Uang", "quantity": "1", "unit": "buah", "code": None},
+                ]
+            },
+            catalog,
+        )
+        self.assertEqual(
+            [(item["name"], item["ingredient_code"]) for item in items],
+            [("Le Minerale", "ING-AIR"), ("Air Mineral", "ING-AIR")],
+        )
+
     @patch.dict(os.environ, {"PANTRY_LLM_PROVIDER": "gemini", "GEMINI_API_KEY": "test-key"})
     @patch(
         "apps.pantry.views.gemini_read_receipt",

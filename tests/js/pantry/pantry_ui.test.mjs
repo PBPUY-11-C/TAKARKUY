@@ -7,7 +7,7 @@ import {storagePreview} from "../../../apps/pantry/static/pantry/storage_preview
 
 const script = readFileSync(new URL("../../../apps/pantry/static/pantry/pantry.js", import.meta.url), "utf8").replace(/^import .*;\n/gm, "");
 class Element {
-  constructor() { this.listeners = {}; this.dataset = {}; this.value = ""; this.textContent = ""; this.hidden = false; this.disabled = false; this.children = []; this.classList = {toggle() {}}; this.controls = new Map(); }
+  constructor() { this.listeners = {}; this.dataset = {}; this.value = ""; this.textContent = ""; this.hidden = false; this.disabled = false; this.children = []; this.classList = {toggle() {}}; this.controls = new Map(); this.style = {}; }
   addEventListener(name, fn) { this.listeners[name] = fn; }
   append(...children) { for (const child of children) { child.parentElement = this; this.children.push(child); } }
   setAttribute() {}
@@ -42,6 +42,7 @@ function setup({scan = false} = {}) {
     document: {getElementById: get, createElement: () => new Element(), createTextNode: text => ({textContent: text}), querySelector: () => ({value: "csrf"}), querySelectorAll: () => row.removed ? [] : [row]},
     window: {Tesseract: {createWorker: async () => ({recognize: async () => ({data: {text: "BYM", confidence: 50}})})}, addEventListener() {}, confirm: () => true, TakarKuy: {confirm: async () => true, toast() {}, flash() {}}, location: {reload() {}}},
     fetch: async (url, options) => { requests.push({url, options}); return {ok: next.ok, json: async () => next.data}; },
+    setInterval: () => 0, clearInterval() {}, performance: {now: () => 0},
   };
   runInNewContext(script, context);
   return {row, requests, get, context, response: (ok, data) => {next = {ok, data};}};

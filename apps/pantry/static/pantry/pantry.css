@@ -222,6 +222,10 @@
 :root[data-theme="dark"] body.page-pantry .pt-scan-icon { color: var(--c-on-primary); }
 .pt-status { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 16px; background: var(--c-fill); border: 1px solid var(--c-line); }
 .pt-status-copy { flex: 1; min-width: 0; }
+.pt-meter { position: relative; height: 8px; margin-top: 8px; overflow: hidden; border-radius: 999px; background: var(--c-line); }
+.pt-meter[hidden] { display: none; }
+.pt-meter > span { display: block; width: 0; height: 100%; border-radius: inherit; background: var(--c-primary); transition: width .25s ease-out; }
+@media (prefers-reduced-motion: reduce) { .pt-meter > span { transition: none; } }
 .pt-status-icon { display: flex; align-items: center; justify-content: center; flex: none; width: 44px; height: 44px; border-radius: 999px; background: var(--c-tint); color: var(--c-tint-ink); }
 .pt-status strong { display: block; color: var(--c-ink); font-size: 14px; line-height: 20px; font-weight: 700; overflow-wrap: anywhere; }
 .pt-status p { color: var(--c-muted); font-size: 12px; line-height: 16px; }
