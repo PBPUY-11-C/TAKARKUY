@@ -9,7 +9,12 @@ from django.urls import reverse
 
 from apps.pantry.gemini_transport import generate_json
 from apps.pantry.models import PantryItem
-from apps.pantry.receipt_ocr import clean_items, gemini_read_receipt, image_mime
+from apps.pantry.receipt_ocr import (
+    clean_items,
+    complete_photo_items,
+    gemini_read_receipt,
+    image_mime,
+)
 from tests.pantry.test_helpers import authenticate
 
 
@@ -107,6 +112,23 @@ class ReceiptOCRFallbackTests(TestCase):
         )
         self.assertEqual(image_mime(b"\xff\xd8\xfftest"), "image/jpeg")
         self.assertIsNone(image_mime(b"not an image"))
+
+    @patch("apps.pantry.recommendations.resolve_names", return_value=([], None))
+    @patch("apps.pantry.ai_cache.remember_photo")
+    @patch(
+        "apps.pantry.receipt_ocr.catalog_snapshot",
+        return_value={"names": {"ING-AIR": "Air Mineral"}, "version": "v1"},
+    )
+    def test_completion_keeps_tidy_ai_name_but_fills_raw_caps_name(self, *_):
+        items = complete_photo_items(
+            [
+                {"raw": "LE MINERALE 600ML", "name": "Le Minerale", "ingredient_code": "ING-AIR"},
+                {"raw": "AQUA 600", "name": "AQUA", "ingredient_code": "ING-AIR"},
+            ],
+            user=None,
+            session_id="s",
+        )
+        self.assertEqual([item["name"] for item in items], ["Le Minerale", "Air Mineral"])
 
     def test_tidy_ai_names_survive_catalog_match_and_footer_rows_are_dropped(self):
         catalog = {"names": {"ING-AIR": "Air Mineral"}}

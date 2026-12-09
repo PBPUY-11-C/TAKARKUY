@@ -187,7 +187,7 @@ class GaterTransportTests(SimpleTestCase):
         urlopen.assert_not_called()
 
     def test_timeouts_are_raised_only_for_gater(self):
-        self.assertEqual(provider_timeout(25, self.PHOTO), 55)
+        self.assertEqual(provider_timeout(25, self.PHOTO), 90)
         self.assertEqual(provider_timeout(5, [{"text": "x"}]), 20)
         with patch.dict(os.environ, {"PANTRY_LLM_PROVIDER": "gemini"}):
             self.assertEqual(provider_timeout(5, [{"text": "x"}]), 5)

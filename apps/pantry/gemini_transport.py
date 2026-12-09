@@ -12,8 +12,9 @@ from .ai_usage import GeminiResult
 DEFAULT_MODEL = "gemini-3.5-flash-lite"
 GATER_DEFAULT_MODEL = "gemini-3.8-flash"
 GATER_DEFAULT_BASE_URL = "https://api.gater.ai.id/v1"
-# GATER lebih lambat dari Gemini langsung (model vision berpikir dulu): batas bawah per jenis tugas.
-GATER_MIN_TIMEOUT = {"photo": 55, "text": 20}
+# Waktu respons GATER naik-turun karena antrean (2 koneksi/key, antre di atas 40 RPM): foto bisa
+# 5–60 dtk. Batas bawah ini tetap di bawah timeout gunicorn (120 dtk, lihat Procfile).
+GATER_MIN_TIMEOUT = {"photo": 90, "text": 20}
 MODEL_PATTERN = re.compile(r"[a-zA-Z0-9._-]+")
 
 
@@ -175,7 +176,8 @@ def _gater_json(parts, model, timeout, config):
             ],
             "temperature": config.get("temperature", 0),
             "response_format": {"type": "json_object"},
-            "reasoning_effort": "low",
+            # Tanpa tahap "berpikir": saat antrean sepi struk terbaca ±5 dtk (vs 10–45 dtk), hasil sama.
+            "reasoning_effort": "none",
             "stream": False,
         }
         if isinstance(config.get("maxOutputTokens"), int):

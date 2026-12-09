@@ -199,6 +199,8 @@ def complete_photo_items(items, user, session_id):
                 item["ingredient_code"] = match["ingredient_code"]
     for item in items:
         code = item["ingredient_code"]
-        if code:
+        # Nama rapi dari AI (mis. "Le Minerale") dipertahankan; nama katalog hanya mengganti
+        # nama yang masih mentah (huruf kapital semua) atau kosong.
+        if code and not re.search(r"[a-z]", item.get("name") or ""):
             item["name"] = everyday_ingredient_name(snapshot["names"][code])
     return items
