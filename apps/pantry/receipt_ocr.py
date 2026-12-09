@@ -3,11 +3,18 @@
 import base64
 import re
 from decimal import Decimal, InvalidOperation
+from io import BytesIO
+
+from PIL import Image, ImageOps, UnidentifiedImageError
 
 from .catalog_context import catalog_snapshot, everyday_ingredient_name
 from .gemini import GeminiUnavailable, generate_json
 
 MAX_IMAGE_BYTES = 10 * 1024 * 1024
+# Foto HP (3–8 MB) disalin berkali-kali (base64, JSON, subprocess) dan memicu OOM di PWS;
+# 1800 px sudah cukup untuk membaca teks struk.
+AI_MAX_SIDE = 1800
+AI_SHRINK_ABOVE_BYTES = 1_000_000
 ALLOWED_UNITS = {"g", "kg", "ml", "liter", "buah", "butir", "ikat", "pack", "botol"}
 NON_ITEM = re.compile(
     r"\b(?:sub\s*total|total|diskon|potongan|voucher|pajak|ppn|dpp|pembayaran|tunai|kembali|"
@@ -118,11 +125,33 @@ def clean_items(payload, catalog=None):
     return items
 
 
-def gemini_read_receipt(image, mime_type):
-    """Mengirim foto struk dan daftar katalog ke Gemini (timeout 25 detik), lalu membersihkan hasil.
+def shrink_for_ai(image, mime_type):
+    """Memperkecil foto besar (> 1 MB atau sisi > 1800 px) menjadi JPEG 1800 px sebelum dikirim ke AI.
 
-    Kegagalan Gemini diteruskan sebagai ReceiptOCRUnavailable.
+    Foto kecil atau yang gagal dibaca dikembalikan apa adanya.
     """
+    try:
+        with Image.open(BytesIO(image)) as source:
+            if len(image) <= AI_SHRINK_ABOVE_BYTES and max(source.size) <= AI_MAX_SIDE:
+                return image, mime_type
+            # draft() membuat JPEG didekode langsung di skala kecil sehingga hemat memori.
+            source.draft("RGB", (AI_MAX_SIDE, AI_MAX_SIDE))
+            photo = ImageOps.exif_transpose(source).convert("RGB")
+            photo.thumbnail((AI_MAX_SIDE, AI_MAX_SIDE))
+            output = BytesIO()
+            photo.save(output, "JPEG", quality=85, optimize=True)
+    except (UnidentifiedImageError, OSError, ValueError, Image.DecompressionBombError):
+        return image, mime_type
+    smaller = output.getvalue()
+    return (smaller, "image/jpeg") if len(smaller) < len(image) else (image, mime_type)
+
+
+def gemini_read_receipt(image, mime_type):
+    """Mengirim foto struk (diperkecil bila besar) dan daftar katalog ke AI, lalu membersihkan hasil.
+
+    Kegagalan provider diteruskan sebagai ReceiptOCRUnavailable.
+    """
+    image, mime_type = shrink_for_ai(image, mime_type)
     snapshot = catalog_snapshot()
     try:
         payload = generate_json(

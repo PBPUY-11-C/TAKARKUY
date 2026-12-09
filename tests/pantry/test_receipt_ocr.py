@@ -6,6 +6,7 @@ from unittest.mock import patch
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import Client, TestCase
 from django.urls import reverse
+from PIL import Image
 
 from apps.pantry.gemini_transport import generate_json
 from apps.pantry.models import PantryItem
@@ -14,6 +15,7 @@ from apps.pantry.receipt_ocr import (
     complete_photo_items,
     gemini_read_receipt,
     image_mime,
+    shrink_for_ai,
 )
 from tests.pantry.test_helpers import authenticate
 
@@ -129,6 +131,18 @@ class ReceiptOCRFallbackTests(TestCase):
             session_id="s",
         )
         self.assertEqual([item["name"] for item in items], ["Le Minerale", "Air Mineral"])
+
+    def test_large_photo_is_shrunk_to_jpeg_but_small_photo_untouched(self):
+        big = io.BytesIO()
+        Image.effect_noise((3000, 2000), 80).convert("RGB").save(big, "PNG")
+        shrunk, mime = shrink_for_ai(big.getvalue(), "image/png")
+        self.assertEqual(mime, "image/jpeg")
+        self.assertLess(len(shrunk), len(big.getvalue()))
+        self.assertEqual(max(Image.open(io.BytesIO(shrunk)).size), 1800)
+        small = io.BytesIO()
+        Image.new("RGB", (400, 300), "white").save(small, "PNG")
+        self.assertEqual(shrink_for_ai(small.getvalue(), "image/png"), (small.getvalue(), "image/png"))
+        self.assertEqual(shrink_for_ai(b"bukan gambar", "image/jpeg"), (b"bukan gambar", "image/jpeg"))
 
     def test_tidy_ai_names_survive_catalog_match_and_footer_rows_are_dropped(self):
         catalog = {"names": {"ING-AIR": "Air Mineral"}}
