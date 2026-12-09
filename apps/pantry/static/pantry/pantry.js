@@ -139,9 +139,6 @@ function addDraftRow(item = {}) {
   if (item.method === "ai_foto_perlu_periksa") {
     if (item.ingredient_code) row.dataset.ingredientCode = item.ingredient_code;
     row.dataset.suggestionMethod = item.method;
-    suggestion.textContent = `Dibaca dengan AI dari “${row.dataset.originalName}”. Periksa dan ubah jika keliru.`;
-    suggestion.hidden = false;
-    confirmation.hidden = false;
   }
   nameInput.addEventListener("input", () => {
     row.dataset.userEdited = "true";

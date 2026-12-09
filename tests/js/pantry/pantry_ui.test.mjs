@@ -128,7 +128,8 @@ test("combined photo rows do not request name suggestions and keep raw for conse
   const draft = app.get("draft-rows").children[0];
   assert.equal(draft.dataset.originalName, "BYM");
   assert.equal(draft.dataset.ingredientCode, "ING-BAYAM");
-  assert.match(draft.querySelector(".name-suggestion").textContent, /dengan AI/);
+  // Hasil AI ditampilkan apa adanya tanpa label "dibaca AI".
+  assert.equal(draft.querySelector(".name-suggestion").hidden, true);
 });
 
 test("photo failure or empty result only permits local name matching", async () => {
