@@ -24,3 +24,9 @@ def post_fork(server, worker):
     from django.db import connections
 
     connections.close_all()
+
+
+def on_starting(server):
+    """PWS menjalankan gunicorn dengan --workers 2 dari perintahnya sendiri, yang mengalahkan
+    `workers` di file ini; jumlah worker dikunci di sini agar hanya satu proses yang memakan memori."""
+    server.num_workers = workers

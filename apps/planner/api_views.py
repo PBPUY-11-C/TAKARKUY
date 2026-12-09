@@ -28,6 +28,7 @@ from .services import (
     check_draft_state,
     check_version,
     clean_inputs,
+    draft_is_clean,
     reserve_preview,
     save_plan,
     stock_context,
@@ -78,7 +79,9 @@ def plan_list(request):
     """GET: daftar rencana milik user. POST: menyusun menu dari input planner lalu menyimpannya
     sebagai draft; draft lama hanya diganti bila `replace_draft` disetujui."""
     if request.method == "GET":
-        plans = BudgetPlan.objects.filter(user=request.user)
+        plans = BudgetPlan.objects.filter(user=request.user).select_related("source_plan")
+        # Draft yang isinya sama dengan rencana tersimpan asalnya tidak ditampilkan agar tidak ganda.
+        plans = [plan for plan in plans if plan.status != "draft" or not draft_is_clean(plan)]
         return Response(BudgetPlanSerializer(plans, many=True).data)
 
     data = json_object(request)
@@ -91,6 +94,9 @@ def plan_list(request):
         raise PlanConflict("Draft sudah berubah. Muat ulang sebelum melanjutkan.") from None
     draft_version = data.get("replace_draft_version")
     existing = BudgetPlan.objects.filter(user=request.user, status="draft").first()
+    if existing and draft_is_clean(existing):
+        # Draft tersembunyi (sudah tersimpan tanpa perubahan) boleh diganti tanpa konfirmasi.
+        replace, draft_id, draft_version = True, existing.pk, existing.version
     if existing and not replace:
         raise PlanConflict("Setujui penggantian draft atau simpan draft terlebih dahulu.")
     check_draft_state(existing, draft_id, draft_version)
