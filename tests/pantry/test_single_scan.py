@@ -127,6 +127,35 @@ class SingleScanTests(TestCase):
         photo_ai.assert_called_once()
         text_ai.assert_not_called()
 
+    def test_tidy_ai_name_with_catalog_code_can_be_saved(self):
+        payload = {
+            "source": "ocr",
+            "operation_key": str(uuid4()),
+            "items": [
+                {
+                    "name": "Bayam Hijau Segar",
+                    "original_name": "BYM HJ SGR",
+                    "ingredient_code": self.ingredient.pk,
+                    "quantity": "1",
+                    "unit": "ikat",
+                }
+            ],
+        }
+        response = self.client.post(
+            reverse("pantry:save_items"), data=json.dumps(payload), content_type="application/json"
+        )
+        self.assertEqual(response.status_code, 201, response.content)
+        item = PantryItem.objects.get()
+        self.assertEqual((item.name, item.ingredient_id), ("Bayam Hijau Segar", "ING-BAYAM"))
+        payload["operation_key"] = str(uuid4())
+        payload["items"][0].update({"name": "Kanzler Singles Keju", "ingredient_code": "ING-TIDAK-ADA"})
+        response = self.client.post(
+            reverse("pantry:save_items"), data=json.dumps(payload), content_type="application/json"
+        )
+        self.assertEqual(response.status_code, 201, response.content)
+        unknown = PantryItem.objects.get(name="Kanzler Singles Keju")
+        self.assertIsNone(unknown.ingredient_id)
+
     def test_bad_raw_is_rejected_and_empty_raw_uses_name(self):
         rows = clean_items(
             {
