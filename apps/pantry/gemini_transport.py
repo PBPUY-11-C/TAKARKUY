@@ -1,5 +1,6 @@
-"""Transport JSON Gemini bersama; kredensial tetap di server."""
+"""Transport JSON AI bersama (Gemini langsung atau GATER); kredensial tetap di server."""
 
+import base64
 import json
 import os
 import re
@@ -9,29 +10,61 @@ from urllib.request import Request, urlopen
 from .ai_usage import GeminiResult
 
 DEFAULT_MODEL = "gemini-3.5-flash-lite"
+GATER_DEFAULT_MODEL = "gemini-3.8-flash"
+GATER_DEFAULT_BASE_URL = "https://api.gater.ai.id/v1"
+# GATER lebih lambat dari Gemini langsung (model vision berpikir dulu): batas bawah per jenis tugas.
+GATER_MIN_TIMEOUT = {"photo": 55, "text": 20}
+MODEL_PATTERN = re.compile(r"[a-zA-Z0-9._-]+")
 
 
 class GeminiUnavailable(Exception):
-    """Request Gemini opsional gagal menghasilkan objek JSON yang bisa dipakai."""
+    """Request AI opsional gagal menghasilkan objek JSON yang bisa dipakai."""
+
+
+def provider():
+    """Nama provider AI aktif dari PANTRY_LLM_PROVIDER ("gemini", "gater", atau kosong)."""
+    return os.getenv("PANTRY_LLM_PROVIDER", "").strip().lower()
 
 
 def gemini_ready():
-    """True bila PANTRY_LLM_PROVIDER bernilai "gemini" dan GEMINI_API_KEY terisi."""
-    return os.getenv("PANTRY_LLM_PROVIDER", "").strip().lower() == "gemini" and bool(
-        os.getenv("GEMINI_API_KEY", "").strip()
-    )
+    """True bila provider "gemini" punya GEMINI_API_KEY, atau provider "gater" punya GATER_API_KEY."""
+    key = {"gemini": "GEMINI_API_KEY", "gater": "GATER_API_KEY"}.get(provider())
+    return bool(key and os.getenv(key, "").strip())
+
+
+def has_image(parts):
+    """True bila parts berisi foto (inlineData), dipakai untuk memilih model dan batas waktu."""
+    return any(isinstance(part, dict) and "inlineData" in part for part in parts)
+
+
+def provider_timeout(timeout, parts):
+    """Batas waktu efektif: GATER diberi waktu minimum lebih panjang, Gemini langsung apa adanya."""
+    if provider() != "gater":
+        return timeout
+    return max(timeout, GATER_MIN_TIMEOUT["photo" if has_image(parts) else "text"])
+
+
+def active_model(parts=()):
+    """Model untuk parts ini: tugas teks di GATER boleh memakai PANTRY_LLM_TEXT_MODEL terpisah."""
+    default = GATER_DEFAULT_MODEL if provider() == "gater" else DEFAULT_MODEL
+    model = os.getenv("PANTRY_LLM_MODEL", "").strip() or default
+    if provider() == "gater" and not has_image(parts):
+        model = os.getenv("PANTRY_LLM_TEXT_MODEL", "").strip() or model
+    return model
 
 
 def generate_json(parts, *, timeout, generation_config=None):
-    """Mengirim parts ke endpoint generateContent Gemini dan mem-parse jawabannya sebagai JSON.
+    """Mengirim parts ke provider aktif dan mem-parse jawabannya sebagai objek JSON.
 
     Respons dibatasi 256 KB; bagian "thought" diabaikan; error apa pun jadi GeminiUnavailable.
     """
     if not gemini_ready():
         raise GeminiUnavailable("Gemini is not configured")
-    model = os.getenv("PANTRY_LLM_MODEL", DEFAULT_MODEL).strip() or DEFAULT_MODEL
-    if not re.fullmatch(r"[a-zA-Z0-9._-]+", model):
+    model = active_model(parts)
+    if not MODEL_PATTERN.fullmatch(model):
         raise GeminiUnavailable("Invalid Gemini model")
+    if provider() == "gater":
+        return _gater_json(parts, model, timeout, generation_config or {})
     config = {"responseMimeType": "application/json", "temperature": 0}
     if model in {"gemini-2.5-flash", "gemini-2.5-flash-lite"}:
         config["thinkingConfig"] = {"thinkingBudget": 0}
@@ -81,6 +114,108 @@ def generate_json(parts, *, timeout, generation_config=None):
         OSError,
     ) as exc:
         raise GeminiUnavailable("Gemini JSON request failed") from exc
+
+
+USAGE_MAP = {
+    "prompt_tokens": "promptTokenCount",
+    "completion_tokens": "candidatesTokenCount",
+    "total_tokens": "totalTokenCount",
+}
+
+
+def _gater_usage(usage):
+    """Memetakan usage gaya OpenAI dari GATER ke nama field token Gemini yang dicatat telemetri."""
+    if not isinstance(usage, dict):
+        return {}
+    mapped = {USAGE_MAP[key]: value for key, value in usage.items() if key in USAGE_MAP}
+    details = usage.get("completion_tokens_details")
+    if isinstance(details, dict) and "reasoning_tokens" in details:
+        mapped["thoughtsTokenCount"] = details["reasoning_tokens"]
+    cached = usage.get("prompt_tokens_details")
+    if isinstance(cached, dict) and "cached_tokens" in cached:
+        mapped["cachedContentTokenCount"] = cached["cached_tokens"]
+    return mapped
+
+
+def _gater_content(parts, schema):
+    """Mengubah parts Gemini (text/inlineData) menjadi content chat OpenAI; schema ditempel ke prompt."""
+    content = []
+    for part in parts:
+        if not isinstance(part, dict):
+            raise ValueError("Invalid part")
+        if isinstance(part.get("text"), str):
+            content.append({"type": "text", "text": part["text"]})
+        elif isinstance(part.get("inlineData"), dict):
+            data = part["inlineData"]
+            mime, encoded = data.get("mimeType"), data.get("data")
+            if not isinstance(mime, str) or not isinstance(encoded, str):
+                raise ValueError("Invalid inline data")
+            base64.b64decode(encoded, validate=True)
+            content.append(
+                {"type": "image_url", "image_url": {"url": f"data:{mime};base64,{encoded}"}}
+            )
+    # GATER belum konsisten mendukung json_schema; schema dikirim sebagai instruksi + json_object.
+    instruction = "Balas HANYA dengan satu objek JSON valid, tanpa teks lain."
+    if schema:
+        instruction += " Ikuti schema ini: " + json.dumps(schema, ensure_ascii=False)
+    content.append({"type": "text", "text": instruction})
+    return content
+
+
+def _gater_json(parts, model, timeout, config):
+    """Memanggil chat/completions GATER (format OpenAI) dan mengembalikan GeminiResult."""
+    base_url = os.getenv("GATER_BASE_URL", "").strip() or GATER_DEFAULT_BASE_URL
+    if not base_url.startswith("https://"):
+        raise GeminiUnavailable("Invalid GATER base URL")
+    try:
+        body = {
+            "model": model,
+            "messages": [
+                {"role": "user", "content": _gater_content(parts, config.get("responseSchema"))}
+            ],
+            "temperature": config.get("temperature", 0),
+            "response_format": {"type": "json_object"},
+            "reasoning_effort": "low",
+            "stream": False,
+        }
+        if isinstance(config.get("maxOutputTokens"), int):
+            body["max_tokens"] = config["maxOutputTokens"]
+        request = Request(
+            base_url.rstrip("/") + "/chat/completions",
+            data=json.dumps(body).encode("utf-8"),
+            headers={
+                "Authorization": "Bearer " + os.environ["GATER_API_KEY"].strip(),
+                "Content-Type": "application/json",
+                # Cloudflare GATER menolak User-Agent bawaan Python-urllib (403 error 1010).
+                "User-Agent": os.getenv("MAP_USER_AGENT", "").strip() or "TAKARKUY/1.0",
+            },
+            method="POST",
+        )
+        with urlopen(request, timeout=timeout) as response:
+            raw = response.read(262145)
+            if len(raw) > 262144:
+                raise ValueError("Response too large")
+        result, _ = json.JSONDecoder().raw_decode(raw.decode("utf-8").strip())
+        answer = result["choices"][0]["message"]["content"]
+        if not isinstance(answer, str):
+            raise ValueError("Empty answer")
+        answer = re.sub(r"^```(?:json)?\s*|\s*```$", "", answer.strip())
+        payload = json.loads(answer)
+        if not isinstance(payload, dict):
+            raise ValueError("Expected a JSON object")
+        return GeminiResult(payload, _gater_usage(result.get("usage")))
+    except (
+        HTTPError,
+        URLError,
+        TimeoutError,
+        ValueError,
+        RecursionError,
+        KeyError,
+        IndexError,
+        TypeError,
+        OSError,
+    ) as exc:
+        raise GeminiUnavailable("GATER JSON request failed") from exc
 
 
 if __name__ == "__main__":
