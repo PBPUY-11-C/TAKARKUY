@@ -8,9 +8,12 @@ perintah gunicorn yang dipakai PWS; batas OCR foto di kode (90 detik) harus teta
 timeout = 120
 graceful_timeout = 30
 
-# Wadah PWS kecil: 2 worker + subprocess OCR sempat memicu SIGKILL (out of memory).
-# preload_app memuat Django sekali di master lalu dibagi ke worker (copy-on-write);
+# Wadah PWS kecil: 2 worker sync berulang kali dibunuh SIGKILL (out of memory), juga saat tidak
+# ada OCR. Satu proses dengan 4 thread memakai kira-kira separuh memori dan tetap melayani
+# beberapa request bersamaan (termasuk OCR GATER yang lama). preload_app memuat Django sekali;
 # max_requests mengganti worker secara berkala agar memori tidak terus menumpuk.
+workers = 1
+threads = 4
 preload_app = True
 max_requests = 300
 max_requests_jitter = 50
