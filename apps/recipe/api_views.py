@@ -200,6 +200,15 @@ def recipe_detail(request, code):
     )
 
 
+@api_view(["PUT", "DELETE"])
+@recipe_errors
+def favorite_detail(request, code):
+    """PUT menandai resep `code` sebagai favorit, DELETE melepasnya; idempoten, aturan sama dengan POST."""
+    return web.set_favorite.__wrapped__(
+        request, {"recipe_code": code, "favorite": request.method == "PUT"}
+    )
+
+
 @api_view(["GET", "POST"])
 @recipe_errors
 def favorites(request):

@@ -215,6 +215,23 @@ class AuthApiTests(TestCase):
         self.assertEqual((self.user.first_name, self.user.last_name), ("Dina", "Ayu Sari"))
         self.assertEqual(UserProfile.objects.get(user=self.user).avatar, "chef")
 
+    def test_patch_profile_and_preferences_routes(self):
+        self.client.force_login(self.user)
+        response = self.client.patch(
+            "/api/auth/profile/",
+            data=json.dumps(self.details(full_name="Dina Patch")),
+            content_type="application/json",
+        )
+        self.assertEqual(response.status_code, 200, response.content)
+        self.assertEqual(response.json()["full_name"], "Dina Patch")
+        response = self.client.patch(
+            "/api/auth/preferences/",
+            data=json.dumps(self.preferences()),
+            content_type="application/json",
+        )
+        self.assertEqual(response.status_code, 200, response.content)
+        self.assertEqual(self.client.get("/api/auth/preferences/").status_code, 405)
+
     def test_changing_email_needs_current_password(self):
         self.client.force_login(self.user)
         response = self.post("/api/auth/profile/update/", self.details(email="baru@example.com"))

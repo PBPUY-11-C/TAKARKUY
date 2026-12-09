@@ -74,6 +74,21 @@ class PlannerApiTests(TestCase):
         self.assertEqual(response.status_code, 404)
         self.assertTrue(BudgetPlan.objects.filter(pk=plan.pk).exists())
 
+    def test_delete_method_on_detail_route_with_body_or_query_version(self):
+        plan = self.draft()
+        stale = self.client.delete(f"/api/planner/plans/{plan.pk}/?version={plan.version + 9}")
+        self.assertEqual(stale.status_code, 409)
+        response = self.client.delete(
+            f"/api/planner/plans/{plan.pk}/",
+            data=json.dumps({"version": plan.version}),
+            content_type="application/json",
+        )
+        self.assertEqual(response.status_code, 200, response.content)
+        self.assertFalse(BudgetPlan.objects.filter(pk=plan.pk).exists())
+        theirs = self.draft(self.other)
+        query = f"/api/planner/plans/{theirs.pk}/?version={theirs.version}"
+        self.assertEqual(self.client.delete(query).status_code, 404)
+
     def test_create_makes_a_draft(self):
         response = self.post("/api/planner/plans/", INPUTS)
         self.assertEqual(response.status_code, 201)

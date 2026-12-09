@@ -121,10 +121,13 @@ def plan_list(request):
     return Response(BudgetPlanDetailSerializer(plan).data, status=status.HTTP_201_CREATED)
 
 
-@api_view(["GET"])
+@api_view(["GET", "DELETE"])
 @planner_errors
 def plan_detail(request, plan_id):
-    """Detail satu rencana milik user: input, jadwal menu, daftar belanja, dan gizi."""
+    """GET detail satu rencana milik user (input, jadwal, belanja, gizi); DELETE menghapusnya
+    setelah `version` dicek (body JSON atau `?version=`)."""
+    if request.method == "DELETE":
+        return delete_plan(request, plan_id)
     return Response(BudgetPlanDetailSerializer(owned_plan(request, plan_id)).data)
 
 
@@ -155,13 +158,20 @@ def plan_save(request, plan_id):
 @api_view(["POST"])
 @planner_errors
 def plan_delete(request, plan_id):
+    """Rute lama (deprecated) untuk APK versi awal: setara `DELETE /api/planner/plans/<id>/`."""
+    return delete_plan(request, plan_id)
+
+
+def delete_plan(request, plan_id):
     """Menghapus rencana beserta jadwal dan daftar belanjanya setelah versi dicek; stok pantry tetap."""
-    data = json_object(request)
+    # DELETE boleh tanpa body (sebagian proxy membuangnya): version juga dibaca dari ?version=.
+    data = json_object(request) if request.method == "POST" or request.data else {}
+    version = data.get("version", request.query_params.get("version"))
     with transaction.atomic():
         get_user_model().objects.select_for_update().get(pk=request.user.pk)
         plan = get_object_or_404(
             BudgetPlan.objects.select_for_update(), pk=plan_id, user=request.user
         )
-        check_version(plan, data.get("version"))
+        check_version(plan, version)
         plan.delete()
     return Response({"deleted": True})

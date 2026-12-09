@@ -145,6 +145,19 @@ class MyRecipeApiTests(HomeApiTestCase):
         self.assertEqual(response.status_code, 403)
         self.assertTrue(MyRecipe.objects.filter(pk=resep.pk).exists())
 
+    def test_put_and_delete_on_detail_route(self):
+        resep = buat_resep(self.user)
+        url = f"/api/dashboard/recipes/{resep.pk}/"
+        response = self.client.put(
+            url, data=json.dumps({**DATA_VALID, "nama": "Sop baru"}), content_type="application/json"
+        )
+        self.assertEqual(response.status_code, 200, response.content)
+        self.assertEqual(response.json()["nama"], "Sop baru")
+        theirs = buat_resep(self.lain)
+        self.assertEqual(self.client.delete(f"/api/dashboard/recipes/{theirs.pk}/").status_code, 404)
+        self.assertEqual(self.client.delete(url).status_code, 200)
+        self.assertFalse(MyRecipe.objects.filter(pk=resep.pk).exists())
+
     def test_list_only_returns_own_recipes(self):
         mine = buat_resep(self.user, nama="Soto ayam")
         buat_resep(self.lain, nama="Rahasia budi")

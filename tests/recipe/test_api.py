@@ -206,6 +206,18 @@ class RecipeApiTests(TestCase):
         self.assertFalse(RecipeFavorite.objects.filter(user=self.user).exists())
         self.assertTrue(RecipeFavorite.objects.filter(user=self.other).exists())
 
+    def test_favorite_put_and_delete_are_idempotent(self):
+        url = API + f"favorites/{self.soup.pk}/"
+        for _ in range(2):
+            response = self.client.put(url)
+            self.assertEqual(response.status_code, 200, response.content)
+            self.assertEqual(response.json(), {"favorite": True})
+        self.assertEqual(RecipeFavorite.objects.filter(user=self.user).count(), 1)
+        for _ in range(2):
+            self.assertEqual(self.client.delete(url).json(), {"favorite": False})
+        self.assertFalse(RecipeFavorite.objects.filter(user=self.user).exists())
+        self.assertEqual(self.client.put(API + f"favorites/{self.pork.pk}/").status_code, 404)
+
     def test_favorite_validates_input(self):
         self.assertEqual(self.post("favorites/", {"recipe_code": self.soup.pk}).status_code, 400)
         self.assertEqual(self.post("favorites/", [self.soup.pk]).status_code, 400)
