@@ -98,24 +98,30 @@ def recipe_list(request):
     return save_recipe(request, created=True)
 
 
-@api_view(["GET"])
+@api_view(["GET", "PUT", "DELETE"])
 @home_errors
 def recipe_detail(request, pk):
-    """Detail satu resep pribadi milik user."""
+    """GET detail satu resep pribadi milik user; PUT mengganti seluruh isiannya; DELETE menghapusnya."""
+    if request.method == "PUT":
+        return save_recipe(request, owned_recipe(request, pk))
+    if request.method == "DELETE":
+        owned_recipe(request, pk).delete()
+        return Response({"deleted": True})
     return Response(MyRecipeSerializer(owned_recipe(request, pk)).data)
 
 
 @api_view(["POST"])
 @home_errors
 def recipe_update(request, pk):
-    """Mengganti seluruh isian resep pribadi milik user, dengan validasi yang sama dengan form web."""
+    """Rute lama (deprecated) untuk APK versi awal: setara `PUT /api/dashboard/recipes/<id>/`."""
     return save_recipe(request, owned_recipe(request, pk))
 
 
 @api_view(["POST"])
 @home_errors
 def recipe_delete(request, pk):
-    """Menghapus resep pribadi milik user; body tetap wajib JSON (boleh {}) agar form lintas situs ditolak."""
+    """Rute lama (deprecated): setara `DELETE /api/dashboard/recipes/<id>/`; body wajib JSON (boleh {})
+    agar form lintas situs ditolak. Method DELETE sendiri tidak bisa dikirim form HTML."""
     json_object(request)
     owned_recipe(request, pk).delete()
     return Response({"deleted": True})

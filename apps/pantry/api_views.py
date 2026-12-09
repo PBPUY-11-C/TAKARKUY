@@ -72,10 +72,15 @@ def item_list(request):
         items = items.filter(estimated_expires_on__isnull=True)
     return Response(PantryItemSerializer(items, many=True).data)
 
-@api_view(["GET"])
+@api_view(["GET", "PATCH", "DELETE"])
 @no_store
 def item_detail(request, item_id):
-    """Detail satu stok milik user; milik user lain diperlakukan sebagai tidak ditemukan."""
+    """GET detail satu stok milik user (milik user lain dianggap tidak ada); PATCH mengubah jumlah,
+    satuan, lokasi, atau tanggal; DELETE membuang stok. PATCH/DELETE wajib `version` dan `operation_key`."""
+    if request.method == "PATCH":
+        return delegate(web.update_pantry_details, request, item_id, method="PATCH")
+    if request.method == "DELETE":
+        return delegate(web.delete_pantry_item, request, item_id, method="DELETE")
     item = active_items(request).filter(pk=item_id).first()
     if item is None:
         return Response({"error": "Stok tidak ditemukan."}, status=404)
@@ -84,14 +89,13 @@ def item_detail(request, item_id):
 @api_view(["POST"])
 @no_store
 def item_update(request, item_id):
-    """Mengubah jumlah, satuan, lokasi, atau tanggal kedaluwarsa (setara PATCH di web).
-    Body wajib memuat `version` dan `operation_key`."""
+    """Rute lama (deprecated) untuk APK versi awal: setara `PATCH /api/pantry/items/<id>/`."""
     return delegate(web.update_pantry_details, request, item_id, method="PATCH")
 
 @api_view(["POST"])
 @no_store
 def item_delete(request, item_id):
-    """Membuang stok (setara DELETE di web: diarsipkan dan dicatat). Body: `version`, `operation_key`."""
+    """Rute lama (deprecated) untuk APK versi awal: setara `DELETE /api/pantry/items/<id>/`."""
     return delegate(web.delete_pantry_item, request, item_id, method="DELETE")
 
 @api_view(["GET"])

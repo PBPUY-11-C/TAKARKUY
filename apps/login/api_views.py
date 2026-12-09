@@ -124,16 +124,30 @@ def register_view(request):
     )
 
 
-@api_view(["GET"])
+@api_view(["GET", "PATCH"])
 @private
 def profile_view(request):
-    """Detail akun dan preferensi makan milik user yang login; `version` dipakai saat menyimpan."""
+    """GET detail akun dan preferensi makan (`version` dipakai saat menyimpan); PATCH mengubah profil."""
+    if request.method == "PATCH":
+        return update_profile(request)
     return profile_response(request.user.pk)
 
 
 @api_view(["POST"])
 @private
 def profile_update(request):
+    """Rute lama (deprecated) untuk APK versi awal: setara `PATCH /api/auth/profile/`."""
+    return update_profile(request)
+
+
+@api_view(["PATCH"])
+@private
+def preferences_view(request):
+    """Mengubah preferensi makan (setara rute lama `POST /api/auth/preferences/update/`)."""
+    return update_preferences(request)
+
+
+def update_profile(request):
     """Simpan nama, username, email, dan avatar; baris user dan profil dikunci, version dicek (409 bila
     berubah di perangkat lain), dan ganti email wajib `current_password`."""
     if not isinstance(request.data, dict):
@@ -170,6 +184,11 @@ def profile_update(request):
 @api_view(["POST"])
 @private
 def preferences_update(request):
+    """Rute lama (deprecated) untuk APK versi awal: setara `PATCH /api/auth/preferences/`."""
+    return update_preferences(request)
+
+
+def update_preferences(request):
     """Simpan preferensi makan dengan cek version (409 bila bentrok); halal_only selalu True seperti web.
     `avoided_ingredients` berisi kode bahan (maksimal 10)."""
     if not isinstance(request.data, dict):

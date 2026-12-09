@@ -45,7 +45,6 @@ STAPLE_GROUPS = (
 
 STAPLE_GROUP_CODES = {key: codes for key, _label, codes in STAPLE_GROUPS}
 ALL_STAPLE_CODES = frozenset().union(*STAPLE_GROUP_CODES.values())
-DEFAULT_TRACKED_STAPLE_GROUPS = ["cooking_oil"]
 
 
 def tracked_staple_codes(user):

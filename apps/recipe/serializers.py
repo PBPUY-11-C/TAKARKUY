@@ -2,7 +2,7 @@ from rest_framework import serializers
 
 from apps.catalog.models import Recipe
 
-from .models import CookingHistory, RecipeFavorite
+from .models import RecipeFavorite
 
 
 def photo_data(request, photo):
@@ -61,41 +61,3 @@ class RecipeFavoriteSerializer(serializers.ModelSerializer):
     def get_available(self, favorite):
         """Resep masih lolos aturan halal, alergi, dan pantangan user."""
         return favorite.recipe_id in self.context["available"]
-
-
-class CookingHistorySerializer(serializers.ModelSerializer):
-    """Satu catatan Sudah Masak: resep, porsi, waktu, stok pantry terpakai, dan bahan dari luar Pantry."""
-
-    recipe_code = serializers.CharField(source="recipe_id", allow_null=True)
-    used_ingredients = serializers.SerializerMethodField()
-    external_ingredients = serializers.SerializerMethodField()
-
-    class Meta:
-        model = CookingHistory
-        fields = [
-            "id",
-            "recipe_code",
-            "recipe_name",
-            "servings",
-            "planned_meal",
-            "cooked_at",
-            "used_ingredients",
-            "external_ingredients",
-        ]
-
-    def get_used_ingredients(self, entry):
-        """Batch pantry yang dikurangi saat masak, sama dengan rincian riwayat di web."""
-        return [
-            {
-                "name": move.snapshot.get("before", {}).get("name", ""),
-                "unit": move.snapshot.get("before", {}).get("unit", ""),
-                "grams": format(move.consumed_grams.normalize(), "f") if move.consumed_grams else "0",
-                "quantity_before": format(move.quantity_before.normalize(), "f"),
-                "quantity_after": format(move.quantity_after.normalize(), "f"),
-            }
-            for move in entry.operation.pantrymovement_set.all()
-        ]
-
-    def get_external_ingredients(self, entry):
-        """Bahan yang dipakai dari luar Pantry, tersimpan di snapshot riwayat."""
-        return entry.snapshot.get("external_ingredients", [])

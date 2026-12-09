@@ -6,18 +6,17 @@ from uuid import uuid4
 
 from django.contrib.auth import get_user_model
 from django.core.management import call_command
-from django.db import IntegrityError, transaction
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
 from apps.catalog.models import Ingredient, IngredientAlias, Recipe, RecipeIngredient, RecipeTag
 from apps.login.preferences import preferences_for
-from apps.pantry.models import PantryItem, PantryMovement, PantryOperation
+from apps.pantry.models import PantryItem, PantryMovement
 from apps.pantry.services import StockError, plan_consumption
 from apps.planner.models import BudgetPlan, PlannedMeal
-from apps.recipe.models import CookingHistory, RecipeFavorite
-from apps.recipe.services import cook, preview_cooking, recipe_query, stock_matches
+from apps.recipe.models import RecipeFavorite
+from apps.recipe.services import recipe_query, stock_matches
 
 
 class CookingTests(TestCase):
@@ -144,41 +143,6 @@ class CookingTests(TestCase):
                 400,
             )
 
-    def test_preview_is_not_reservation_and_execution_can_use_another_batch(self):
-        first = self.batch()
-        self.assertTrue(preview_cooking(self.user, self.payload)["complete"])
-        first.quantity = 0
-        first.save()
-        replacement = self.batch()
-        result = cook(self.user, self.payload)
-        self.assertEqual(result["consumed"][0]["batch_id"], replacement.pk)
-
-    def test_unknown_expiry_requires_consent_expired_never_allowed(self):
-        batch = self.batch(estimated_expires_on=None, expiry_source="unknown")
-        self.assertFalse(preview_cooking(self.user, self.payload)["complete"])
-        self.payload["allow_unknown_expiry"] = True
-        self.assertTrue(preview_cooking(self.user, self.payload)["complete"])
-        batch.estimated_expires_on = timezone.localdate() - timedelta(days=1)
-        batch.save()
-        self.assertFalse(preview_cooking(self.user, self.payload)["complete"])
-
-    def test_history_snapshots_survive_rename_deactivation_and_slot_deletion(self):
-        self.batch()
-        slot = self.slot()
-        self.payload.update(planned_meal=slot.pk, version=1)
-        cook(self.user, self.payload)
-        self.recipe.name = "Nama baru"
-        self.recipe.is_active = False
-        self.recipe.save()
-        slot.delete()
-        history = CookingHistory.objects.get()
-        self.assertEqual(history.recipe_name, "Sup bayam")
-        self.assertIsNone(history.planned_meal)
-        self.assertEqual(history.snapshot["ingredients"][0]["name"], "Bayam")
-        self.recipe.delete()
-        history.refresh_from_db()
-        self.assertIsNone(history.recipe)
-
     def test_favorites_are_idempotent_personal_and_inactive_visible(self):
         data = {"recipe_code": self.recipe.pk, "favorite": True}
         self.assertEqual(self.post("recipe:set_favorite", data).status_code, 200)
@@ -246,48 +210,6 @@ class CookingTests(TestCase):
                         }
                     ],
                 )
-
-    def test_history_unique_constraint(self):
-        self.batch(quantity=300)
-        slot = self.slot()
-        self.payload.update(planned_meal=slot.pk, version=1)
-        cook(self.user, self.payload)
-        old = CookingHistory.objects.get()
-        with self.assertRaises(IntegrityError), transaction.atomic():
-            CookingHistory.objects.create(
-                user=self.user,
-                planned_meal=slot,
-                recipe=self.recipe,
-                operation=old.operation,
-                recipe_name="Duplikat",
-                servings=2,
-                snapshot={},
-            )
-
-    def test_account_deletion_cascades_own_history_without_touching_other_account(self):
-        self.batch()
-        cook(self.user, self.payload)
-        self.user.delete()
-        self.assertFalse(CookingHistory.objects.exists())
-        self.assertFalse(PantryOperation.objects.exists())
-        self.assertTrue(get_user_model().objects.filter(pk=self.other.pk).exists())
-
-    def test_renaming_plan_does_not_move_dates_or_actual_cooking_time(self):
-        from apps.planner.services import save_plan
-
-        self.batch()
-        slot = self.slot()
-        slot.plan.snapshot = {"within_budget": True}
-        slot.plan.save()
-        self.payload.update(planned_meal=slot.pk, version=1)
-        cook(self.user, self.payload)
-        history = CookingHistory.objects.get()
-        actual = history.cooked_at
-        save_plan(self.user, slot.plan_id, 2, "Tanggal berubah")
-        history.refresh_from_db()
-        slot.refresh_from_db()
-        self.assertEqual(history.cooked_at, actual)
-        self.assertEqual(slot.scheduled_on, timezone.localdate())
 
     def test_stock_filters_are_read_only_and_portion_aware(self):
         batch = self.batch(

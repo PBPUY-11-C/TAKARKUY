@@ -155,6 +155,26 @@ class PantryApiTests(TestCase):
         body = {"version": 1, "operation_key": str(uuid4())}
         self.assertEqual(self.post(f"{BASE}{theirs.pk}/delete/", body).status_code, 404)
 
+    def test_canonical_patch_and_delete_match_legacy_post_routes(self):
+        item = self.item(days=3)
+        url = f"{BASE}{item.pk}/"
+        patch = self.client.patch(
+            url,
+            data=json.dumps({"version": 1, "operation_key": str(uuid4()), "quantity": "4"}),
+            content_type="application/json",
+        )
+        self.assertEqual(patch.status_code, 200, patch.content)
+        self.assertEqual(patch.json()["version"], 2)
+        delete = self.client.delete(
+            url,
+            data=json.dumps({"version": 2, "operation_key": str(uuid4())}),
+            content_type="application/json",
+        )
+        self.assertEqual(delete.status_code, 200, delete.content)
+        item.refresh_from_db()
+        self.assertIsNotNone(item.archived_at)
+        self.assertEqual(self.client.put(url).status_code, 405)
+
     def test_web_endpoints_keep_their_methods(self):
         item = self.item()
         web_client = Client()
