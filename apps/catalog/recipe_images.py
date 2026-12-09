@@ -1,11 +1,40 @@
 """Foto resep kurasi beserta metadata atribusinya."""
 
 import csv
+import hashlib
+import re
 from functools import lru_cache
 from pathlib import Path
-from urllib.parse import urlencode
+from urllib.parse import unquote, urlencode, urlparse
 
 MAPPING_PATH = Path(__file__).resolve().parents[2] / "data" / "mapping" / "recipe_image_mapping.csv"
+# Wikimedia menolak hotlink file asli yang beruntun (HTTP 429), jadi thumbnail 500px disimpan
+# di repo. CSV tetap memuat URL asli sebagai sumber dan atribusi.
+LOCAL_PHOTO_DIR = Path(__file__).resolve().parent / "static" / "catalog" / "recipe_photos"
+LOCAL_PHOTO_URL = "/static/catalog/recipe_photos/"
+
+
+def local_photo_name(url):
+    """Nama berkas thumbnail lokal untuk URL Wikimedia: 10 karakter sha1 URL + nama berkas asli.
+
+    Nama asli dipertahankan (hanya karakter aman) agar penyaring foto di aplikasi tetap bekerja.
+    """
+    path = Path(unquote(urlparse(url).path))
+    stem = re.sub(r"[^A-Za-z0-9_-]", "", path.stem)[:80]
+    suffix = path.suffix.lower()
+    suffix = ".jpg" if suffix == ".jpeg" else suffix
+    return f"{hashlib.sha1(url.encode()).hexdigest()[:10]}-{stem}{suffix}"
+
+
+def _with_local_photo(row):
+    """Mengganti image_url Wikimedia dengan thumbnail lokal bila berkasnya ada; atribusi tetap."""
+    url = row["image_url"]
+    if urlparse(url).hostname != "upload.wikimedia.org":
+        return row
+    name = local_photo_name(url)
+    if not (LOCAL_PHOTO_DIR / name).is_file():
+        return row
+    return {**row, "image_url": LOCAL_PHOTO_URL + name}
 
 
 @lru_cache(maxsize=4)
@@ -15,7 +44,7 @@ def _read_recipe_image_index(modified_ns, file_size):
     try:
         with MAPPING_PATH.open(encoding="utf-8-sig", newline="") as source:
             return {
-                row["recipe_code"]: row
+                row["recipe_code"]: _with_local_photo(row)
                 for row in csv.DictReader(source)
                 if row.get("recipe_code") and row.get("image_url")
             }

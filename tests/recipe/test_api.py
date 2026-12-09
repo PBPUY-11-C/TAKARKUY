@@ -199,6 +199,7 @@ class RecipeApiTests(TestCase):
         self.assertEqual(response.json(), {"favorite": True})
         rows = self.client.get(API + "favorites/").json()
         self.assertEqual([(row["recipe_code"], row["available"]) for row in rows], [("TEST-SUP", True)])
+        self.assertIn("photo", rows[0])
         self.assertTrue(self.client.get(API + f"{self.soup.pk}/").json()["favorite"])
 
         response = self.post("favorites/", {"recipe_code": self.soup.pk, "favorite": False})

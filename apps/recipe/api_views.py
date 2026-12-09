@@ -224,4 +224,9 @@ def favorites(request):
         .filter(pk__in=[row.recipe_id for row in rows])
         .values_list("pk", flat=True)
     )
-    return Response(RecipeFavoriteSerializer(rows, many=True, context={"available": available}).data)
+    context = {
+        "available": available,
+        "photos": recipe_images_for([row.recipe_id for row in rows]),
+        "request": request,
+    }
+    return Response(RecipeFavoriteSerializer(rows, many=True, context=context).data)

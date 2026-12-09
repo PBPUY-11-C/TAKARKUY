@@ -30,7 +30,6 @@ from .receipt_ocr import (
     image_mime,
 )
 from .recommendations import (
-    everyday_ingredient_name,
     exact_ingredient_code,
     normalize_name,
     resolve_names,
@@ -316,16 +315,11 @@ def save_pantry_items(request):
                 row.get("user_edited") is True
                 and normalize_name(raw) != normalize_name(form.cleaned_data["name"])
             )
-            if code:
-                ingredient = Ingredient.objects.filter(pk=code).first()
-                if not ingredient or normalize_name(form.cleaned_data["name"]) not in {
-                    normalize_name(ingredient.name),
-                    normalize_name(everyday_ingredient_name(ingredient.name)),
-                }:
-                    return JsonResponse(
-                        {"error": "Nama bahan berubah. Periksa kembali sebelum menyimpan."},
-                        status=400,
-                    )
+            # Nama hasil AI sudah dirapikan (mis. "Le Minerale" berkode air mineral), jadi nama tidak
+            # harus sama dengan nama katalog; klien membuang kode bila nama diedit manual. Kode yang
+            # tidak ada di katalog dibuang sehingga bahan tetap tersimpan sebagai item baru.
+            ingredient = Ingredient.objects.filter(pk=code).first() if code else None
+            if ingredient:
                 accepted.append((raw, ingredient.ingredient_code, confirmed))
             elif raw and normalize_name(raw) != normalize_name(form.cleaned_data["name"]):
                 accepted.append((raw, exact_ingredient_code(form.cleaned_data["name"]), confirmed))
