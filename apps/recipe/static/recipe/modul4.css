@@ -6,50 +6,52 @@
  * awalan html:root[...] body.page-recipe agar menang dari override lama di static/takarkuy/theme.css.
  */
 
-/* ---------- Token (light) ---------- */
+/* ---------- Token (light — Kue Lapis Modern) ---------- */
 .book-shell, #cooking-dialog {
-  --rb-primary: var(--green, #0f3d2e);        /* tombol utama */
+  --rb-primary: #007043;
   --rb-on-primary: #ffffff;
-  --rb-text-accent: var(--green, #0f3d2e);    /* "text-primary" Stitch: harga, link, meta */
-  --rb-accent: var(--lime, #d4f45a);
-  --rb-on-accent: #0f3d2e;
-  --rb-ink: #10251c;
-  --rb-muted: #5a6f64;
-  --rb-tint: #e6f5ec;
-  --rb-outline: #dcebe2;
-  --rb-input: #f9fcfa;
-  --rb-box: rgba(249, 252, 250, 0.75);
-  --rb-glass: var(--glass-light, rgba(255, 255, 255, 0.80));
-  --rb-shadow: 0 8px 28px rgba(15, 61, 46, 0.06);
-  --rb-ok-bg: #e6f5ec;  --rb-ok-fg: #0f3d2e;
-  --rb-warn-bg: #fdf0e6; --rb-warn-fg: #af5613;
-  --rb-err-bg: #fdecea;  --rb-err-fg: #b42318;
-  --rb-neutral-bg: #e9eeeb; --rb-neutral-fg: #4a5a52;
-  --rb-ph: linear-gradient(135deg, #e6f5ec, #f4fbd6);
-  --rb-modal-bg: #fbfdfc;
+  --rb-text-accent: #007043;
+  --rb-accent: #0E291D;
+  --rb-on-accent: #ffffff;
+  --rb-ink: #0E291D;
+  --rb-muted: #557063;
+  --rb-tint: #EBF8F1;
+  --rb-outline: #DCE7E0;
+  --rb-input: #FFFFFF;
+  --rb-box: #FAFBF9;
+  --rb-glass: #FFFFFF;
+  --rb-shadow: 0 2px 8px rgba(14, 41, 29, 0.04), 0 8px 24px rgba(14, 41, 29, 0.05);
+  --rb-ok-bg: #EBF8F1;  --rb-ok-fg: #005E38;
+  --rb-warn-bg: #FFF1F7; --rb-warn-fg: #B9266B;
+  --rb-err-bg: #FDECEB;  --rb-err-fg: #CF3023;
+  --rb-neutral-bg: #EEF3F0; --rb-neutral-fg: #557063;
+  --rb-ph: linear-gradient(135deg, #FFF1F7, #EBF8F1);
+  --rb-modal-bg: #FFFFFF;
   color: var(--rb-ink);
   font-family: var(--font);
 }
 
-/* ---------- Token (dark) ---------- */
+/* ---------- Token (dark — Calibrated Kue Lapis) ---------- */
 :root[data-theme="dark"] :is(.book-shell, #cooking-dialog) {
-  --rb-primary: #d4f45a;
-  --rb-on-primary: #0f3d2e;
-  --rb-text-accent: #d4f45a;
-  --rb-ink: #edf5f0;
-  --rb-muted: #9bb3a6;
-  --rb-tint: #1b3529;
-  --rb-outline: #243d31;
-  --rb-input: #0b1511;
-  --rb-box: rgba(11, 21, 17, 0.75);
-  --rb-glass: rgba(16, 35, 28, 0.78);
-  --rb-shadow: 0 12px 32px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(212, 244, 90, 0.08);
-  --rb-ok-bg: #173828;  --rb-ok-fg: #86e2ad;
-  --rb-warn-bg: #382414; --rb-warn-fg: #f7b277;
-  --rb-err-bg: #3b181a;  --rb-err-fg: #fca5a5;
-  --rb-neutral-bg: #212e28; --rb-neutral-fg: #b8c9c0;
-  --rb-ph: linear-gradient(135deg, #173828, #0b1511);
-  --rb-modal-bg: #10231c;
+  --rb-primary: #2EC47F;
+  --rb-on-primary: #071D13;
+  --rb-text-accent: #62E3A6;
+  --rb-accent: #FF9BC8;
+  --rb-on-accent: #190D14;
+  --rb-ink: #F2F7F4;
+  --rb-muted: #95ACA0;
+  --rb-tint: #173828;
+  --rb-outline: #263B31;
+  --rb-input: #1B2822;
+  --rb-box: #1B2822;
+  --rb-glass: #15201B;
+  --rb-shadow: 0 10px 28px rgba(0, 0, 0, 0.34);
+  --rb-ok-bg: #173828;  --rb-ok-fg: #62E3A6;
+  --rb-warn-bg: #271E26; --rb-warn-fg: #FFC2DF;
+  --rb-err-bg: #2B1A20;  --rb-err-fg: #FF8A9E;
+  --rb-neutral-bg: #1D2B24; --rb-neutral-fg: #B9CEC3;
+  --rb-ph: linear-gradient(135deg, #271E26, #173828);
+  --rb-modal-bg: #15201B;
   color-scheme: dark;
 }
 
