@@ -15,6 +15,7 @@ from django.utils import timezone
 
 from apps.catalog.models import Ingredient, UnitConversion
 from apps.pantry.ai_cache import claim, finish
+from apps.pantry.gemini_transport import GeminiUnavailable
 from apps.pantry.models import (
     NameResolution,
     PantryItem,
@@ -154,6 +155,74 @@ class BatchTests(TestCase):
         self.assertEqual(item.grams_per_unit, 250)
         self.assertEqual(item.movements.count(), 2)
         self.assertEqual(item.movements.last().snapshot["before"]["quantity"], "100.000000")
+
+    def test_quantity_change_never_waits_for_the_ai_estimate(self):
+        response, _ = self.create(name="Sosis Kanzler")
+        item = PantryItem.objects.get(pk=response.json()["ids"][0])
+        with patch("apps.pantry.views.estimate_shelf_life", return_value=None) as estimate:
+            self.assertEqual(self.edit(item, quantity="90").status_code, 200)
+            estimate.assert_not_called()
+            item.refresh_from_db()
+            self.edit(item, location="freezer", expiry_mode="auto")
+            estimate.assert_called_once()
+
+    @patch("apps.pantry.shelf_life_ai.gemini_ready", return_value=True)
+    @patch("apps.pantry.shelf_life_ai.generate_json", side_effect=GeminiUnavailable)
+    def test_save_waits_briefly_for_ai_and_still_stores_the_item(self, ask, ready):
+        response, _ = self.create(name="Sosis Kanzler")
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual((ask.call_args.kwargs["timeout"], ask.call_args.kwargs["backup"]), (4, False))
+        item = PantryItem.objects.get(pk=response.json()["ids"][0])
+        self.assertEqual((item.estimated_expires_on, item.expiry_source), (None, "unknown"))
+
+    def test_fresh_meat_and_milk_start_in_the_fridge_without_an_invented_date(self):
+        for name, location in (
+            ("Ayam Fillet", "chiller"),
+            ("Ikan Nila", "chiller"),
+            ("Susu Segar", "chiller"),
+            ("Pop Mie Ayam", "suhu_ruang"),
+            ("Kaldu Sapi Bubuk", "suhu_ruang"),
+            ("Susu Kental Manis", "suhu_ruang"),
+            ("Telur Ayam", "suhu_ruang"),
+            ("Le Minerale", "suhu_ruang"),
+        ):
+            with self.subTest(name=name):
+                response, _ = self.create(name=name, category="lainnya")
+                item = PantryItem.objects.get(pk=response.json()["ids"][0])
+                self.assertEqual((item.location, item.estimated_expires_on), (location, None))
+        response, _ = self.create(name="Ayam Fillet", location="freezer")
+        self.assertEqual(PantryItem.objects.get(pk=response.json()["ids"][0]).location, "freezer")
+
+    def test_rejected_rows_name_the_row_and_column(self):
+        good = {"name": "Bayam", "category": "sayur_buah", "quantity": "1", "unit": "ikat"}
+        rows = [good, {**good, "quantity": "0"}, {**good, "unit": "karung"}]
+        payload = {"operation_key": str(uuid4()), "source": "manual", "items": rows}
+        response = self.client.post(
+            reverse("pantry:save_items"), data=json.dumps(payload), content_type="application/json"
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertRegex(
+            response.json()["error"],
+            r"^Periksa kembali data bahan\. Baris 2, Jumlah: .+ Baris 3, Satuan: .+",
+        )
+        self.assertEqual(set(response.json()["rows"]), {"2", "3"})
+        self.assertFalse(PantryItem.objects.exists())
+
+    def test_rejected_edit_names_the_problem(self):
+        response, _ = self.create()
+        item = PantryItem.objects.get(pk=response.json()["ids"][0])
+        error = self.edit(item, quantity="-5")
+        self.assertEqual(error.status_code, 400)
+        self.assertRegex(error.json()["error"], r"^Periksa kembali data bahan\. Jumlah: .+")
+
+    def test_page_sends_shared_option_lists_once_not_per_row(self):
+        options = []
+        for _ in range(2):
+            self.create()
+            html = self.client.get(reverse("pantry:show_pantry")).content.decode()
+            options.append(html.count("<option"))
+        # Satu opsi terpilih untuk satuan, kategori, lokasi, sumber tanggal, dan bahan katalog.
+        self.assertEqual(options[1] - options[0], 5)
 
     def test_stock_for_planning_orders_fefo_and_keeps_unknown_last(self):
         later = self.batch()
@@ -344,13 +413,13 @@ class BatchTests(TestCase):
         finish(old, None)
         self.assertEqual(NameResolution.objects.get().ingredient_id, self.ingredient.pk)
 
-    @patch.dict("os.environ", {"PANTRY_LLM_PROVIDER": "gemini", "GEMINI_API_KEY": "test-key"})
+    @patch.dict("os.environ", {"GEMINI_API_KEY": "test-key"})
     @patch("apps.pantry.recommendations._gemini_choices", return_value={"0": "ING-TEST"})
     def test_ai_cache_reuses_guess_across_accounts_without_quota(self, llm):
-        first, attempted = resolve_names(["bayam hj"], "one", user=self.user)
+        first, attempted = resolve_names(["bayam hj"], user=self.user)
         self.assertTrue(attempted)
         other = get_user_model().objects.create_user("other")
-        second, attempted = resolve_names(["bayam hj"], "two", user=other)
+        second, attempted = resolve_names(["bayam hj"], user=other)
         self.assertFalse(attempted)
         self.assertEqual(first[0]["ingredient_code"], second[0]["ingredient_code"])
         self.assertEqual(second[0]["method"], "ai_cache_perlu_periksa")
@@ -370,29 +439,29 @@ class BatchTests(TestCase):
                 ingredient=self.ingredient,
                 confirmed_by_user=True,
             )
-        results, _ = resolve_names(["BXYM"], "test", user=self.user, allow_llm=False)
+        results, _ = resolve_names(["BXYM"], user=self.user, allow_llm=False)
         self.assertNotEqual(results[0]["method"], "koreksi_bersama")
 
-    @patch.dict("os.environ", {"PANTRY_LLM_PROVIDER": "gemini", "GEMINI_API_KEY": "test-key"})
+    @patch.dict("os.environ", {"GEMINI_API_KEY": "test-key"})
     @patch("apps.pantry.recommendations._gemini_choices", return_value={"0": "ING-TEST"})
     def test_duplicate_names_share_one_prompt_and_apply_to_both_rows(self, llm):
-        results, attempted = resolve_names(["bayam hj", "bayam hj"], "test", user=self.user)
+        results, attempted = resolve_names(["bayam hj", "bayam hj"], user=self.user)
         self.assertTrue(attempted)
         self.assertEqual(
             [row["ingredient_code"] for row in results], [self.ingredient.pk, self.ingredient.pk]
         )
         self.assertEqual(len(llm.call_args.args[0]), 1)
 
-    @patch.dict("os.environ", {"PANTRY_LLM_PROVIDER": "gemini", "GEMINI_API_KEY": "test-key"})
+    @patch.dict("os.environ", {"GEMINI_API_KEY": "test-key"})
     @patch("apps.pantry.recommendations._gemini_choices", return_value={"0": "ING-TEST"})
     def test_account_quota_cannot_poison_shared_cache(self, llm):
         for _ in range(10):
             reserve_llm(self.user, "names")
-        _, attempted = resolve_names(["bayam hj"], "test", user=self.user)
+        _, attempted = resolve_names(["bayam hj"], user=self.user)
         self.assertFalse(attempted)
         llm.assert_not_called()
         other = get_user_model().objects.create_user("other")
-        results, attempted = resolve_names(["bayam hj"], "other", user=other)
+        results, attempted = resolve_names(["bayam hj"], user=other)
         self.assertTrue(attempted)
         self.assertEqual(results[0]["ingredient_code"], self.ingredient.pk)
 

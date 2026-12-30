@@ -15,18 +15,26 @@ from pathlib import Path
 if __package__:
     from .allergens import build_allergens
     from .mendeley_recipes import build_mendeley
+    from .recipe_corrections import apply_corrections
     from .recipe_estimation import estimate_candidates, replace_recipe, unique_rows
     from .recipe_names import DEACTIVATE, EXCLUDE, load_overrides, standard_name
 else:
     from allergens import build_allergens
     from mendeley_recipes import build_mendeley
+    from recipe_corrections import apply_corrections
     from recipe_estimation import estimate_candidates, replace_recipe, unique_rows
     from recipe_names import DEACTIVATE, EXCLUDE, load_overrides, standard_name
 
 ROOT = Path(__file__).resolve().parent
 RAW, MAP, OUT, FIX = (ROOT / x for x in ("raw", "mapping", "processed", "fixtures"))
 BPN_URL = "https://badanpangan.go.id/tabel-komposisi-pangan-segar-indonesia"
-BI_URL = "https://www.bi.go.id/hargapangan/Website/Home/Index/widget"
+PRICE_FILE = ROOT / "harga" / "harga_terbaru.csv"  # satu-satunya sumber harga
+PRICE_REGION = {"garut": "Kabupaten Garut", "pihps": "Nasional PIHPS"}
+PRICE_LICENSE = {
+    "garut": "Tidak disebutkan pada laman",
+    "pihps": "Tidak disebutkan pada respons; lihat ketentuan situs",
+}
+ALIAS_SOURCE = {"garut": "Bapokting Garut", "pihps": "PIHPS BI"}
 KAGGLE_URL = "https://www.kaggle.com/datasets/canggih/indonesian-food-recipes"
 FK_URL = (
     "https://raw.githubusercontent.com/jelera/food-shelflife-db/master/lib/seeds/ingredients.csv"
@@ -140,24 +148,6 @@ def category(s):
     return "sayur"
 
 
-OVERRIDE = {
-    "Beras Medium": "ING-BERAS-MEDIUM",
-    "Daging Ayam Broiler": "ING-DAGING-AYAM-BROILER",
-    "Telur Ayam Broiler": "ING-TELUR-AYAM-BROILER",
-    "Minyak Goreng Curah": "ING-MINYAK-GORENG-CURAH",
-    "Tahu Mentah / Kg": "ING-TAHU-PUTIH",
-    "Tempe / Kg": "ING-TEMPE",
-    "Tomat Merah": "ING-TOMAT",
-    "Ikan kembung": "ING-IKAN-KEMBUNG",
-    "Pak Choi": "ING-PAKCOY",
-    "Kol/Kubis": "ING-KUBIS",
-    "Jagung Manis": "ING-JAGUNG-MANIS",
-    "Ketela Pohon": "ING-SINGKONG",
-    "Ubi Jalar Putih": "ING-UBI-JALAR-PUTIH",
-    "Cabe Merah Keriting": "ING-CABAI-MERAH-KERITING",
-    "Cabe Rawit Merah": "ING-CABAI-RAWIT-MERAH",
-    "Cabe Rawit Hijau": "ING-CABAI-RAWIT-HIJAU",
-}
 PROXY = {
     "Beras Medium": "beras",
     "Beras Premium": "beras",
@@ -284,8 +274,38 @@ def add_product(items, name, code, bpn, usda):
     items[code] = dict(ingredient_code=code, name=name, category=category(name), base_unit="g", **n)
 
 
+def price_record(row):
+    """Mengubah satu baris harga_terbaru.csv menjadi baris ingredient_prices.csv."""
+    published = row["kind"] in PRICE_REGION
+    # Kunci lama dipertahankan supaya impor ulang tanggal yang sama tidak menggandakan harga.
+    prefix = {"garut": "Garut", "pihps": "PIHPS"}.get(row["kind"])
+    key = (
+        (prefix, row["recorded_at"], row["raw_name"])
+        if prefix
+        else (row["source_url"], row["recorded_at"])
+    )
+    name = row["raw_name"] + (f" ({row['pack']})" if row["pack"] else "")
+    return dict(
+        price_code=stable("PRC", row["ingredient_code"], *key),
+        ingredient_code=row["ingredient_code"],
+        price_rupiah=fmt(float(row["price_rupiah"])),
+        quantity=row["quantity"],
+        unit=row["unit"],
+        region=PRICE_REGION.get(row["kind"], "Referensi toko daring (non-Garut)"),
+        recorded_at=row["recorded_at"],
+        source=row["source"],
+        source_url=row["source_url"],
+        source_recorded_at=row["recorded_at"] if published else "",
+        source_license=PRICE_LICENSE.get(
+            row["kind"], "Tidak dinyatakan; fakta harga referensi untuk estimasi"
+        ),
+        source_commodity_name=" — ".join(filter(None, (name, row["note"]))),
+        price_status="published" if published else "retail_reference",
+    )
+
+
 def build_ingredients_prices():
-    """Membangun bahan dan harga dari BPN, USDA, harga Garut, PIHPS, dan suplemen OFF/TKPI.
+    """Membangun bahan dan harga dari BPN, USDA, harga_terbaru.csv, dan suplemen OFF/TKPI.
     Mengembalikan (items, prices, aliases, bpn, usda).
     """
     bpn = {
@@ -312,58 +332,18 @@ def build_ingredients_prices():
             base_unit="g",
             **usda_nutrition(usda[fid]),
         )
-    prices = []
-    aliases = []
-    for r in read_csv(MAP / "garut_price_snapshot.csv"):
-        name = r["raw_name"]
-        if "Gas " in name or "Elpiji" in name:
-            continue
-        code = OVERRIDE.get(name, "ING-" + slug(name))
-        add_product(items, name, code, bpn, usda)
-        aliases.append(dict(source="Bapokting Garut", raw_name=name, ingredient_code=code))
-        prices.append(
-            dict(
-                price_code=stable("PRC", code, "Garut", r["recorded_at"], name),
-                ingredient_code=code,
-                price_rupiah=r["price_rupiah"],
-                quantity="1",
-                unit=r["unit"].lower(),
-                region="Kabupaten Garut",
-                recorded_at=r["recorded_at"],
-                source="Bapokting Disperindag Garut",
-                source_url=r["source_url"],
-                source_recorded_at=r["recorded_at"],
-                source_license="Tidak disebutkan pada laman",
-                source_commodity_name=name,
-                price_status="published",
-            )
-        )
-    for item in json.loads((RAW / "pihps_prices_2026-09-28.json").read_text(encoding="utf-8")):
-        name = item["commodity"]
-        d = item["response"][0]
-        if d["nominal"] <= 0:
-            continue
-        code = "ING-" + slug(name)
-        add_product(items, name, code, bpn, usda)
-        aliases.append(dict(source="PIHPS BI", raw_name=name, ingredient_code=code))
-        day = d["date"][:10]
-        prices.append(
-            dict(
-                price_code=stable("PRC", code, "PIHPS", day, name),
-                ingredient_code=code,
-                price_rupiah=fmt(d["nominal"]),
-                quantity="1",
-                unit=d["denomination"].lower(),
-                region="Nasional PIHPS",
-                recorded_at=day,
-                source="PIHPS Bank Indonesia",
-                source_url=BI_URL,
-                source_recorded_at=day,
-                source_license="Tidak disebutkan pada respons; lihat ketentuan situs",
-                source_commodity_name=name,
-                price_status="published",
-            )
-        )
+    price_rows = read_csv(PRICE_FILE)
+    aliases = {}
+    for r in price_rows:
+        source = ALIAS_SOURCE.get(r["kind"])
+        # Satu komoditas bisa dipakai dua bahan (Timun, Mentimun); bahan utamanya baris pertama.
+        if source and (source, r["raw_name"]) not in aliases:
+            add_product(items, r["raw_name"], r["ingredient_code"], bpn, usda)
+            aliases[source, r["raw_name"]] = r["ingredient_code"]
+    aliases = [
+        dict(source=source, raw_name=name, ingredient_code=code)
+        for (source, name), code in aliases.items()
+    ]
     off = {
         p["code"]: p
         for p in json.loads(
@@ -431,29 +411,10 @@ def build_ingredients_prices():
                 base_unit="g",
                 **nutrition,
             )
-        for row in supplements["retail_prices"]:
-            if row["code"] not in items:
-                raise ValueError("Harga referensi tanpa bahan: " + row["code"])
-            mass = row["grams"] * row.get("edible_yield", 1)
-            recorded_at = row.get("recorded_at", supplements["observed_at"])
-            prices.append(
-                dict(
-                    price_code=stable("PRC", row["code"], row["url"], recorded_at),
-                    ingredient_code=row["code"],
-                    price_rupiah=fmt(row["price"]),
-                    quantity=f"{mass / 1000:.6f}".rstrip("0").rstrip("."),
-                    unit="kg",
-                    region="Referensi toko daring (non-Garut)",
-                    recorded_at=recorded_at,
-                    source=row["source"],
-                    source_url=row["url"],
-                    source_recorded_at=row.get("source_recorded_at", ""),
-                    source_license="Tidak dinyatakan; fakta harga referensi untuk estimasi",
-                    source_commodity_name=row["product"]
-                    + (" — " + row["note"] if row.get("note") else ""),
-                    price_status="retail_reference",
-                )
-            )
+    prices = [price_record(row) for row in price_rows]
+    for price in prices:
+        if price["ingredient_code"] not in items:
+            raise ValueError("Harga tanpa bahan: " + price["ingredient_code"])
     return items, prices, aliases, bpn, usda
 
 
@@ -480,127 +441,106 @@ CURATED = [
     (
         "Nasi telur tomat",
         "sarapan",
-        "Masak nasi; tumis bawang dan tomat, lalu orak-arik telur.",
         "BERAS-MEDIUM:160,TELUR-AYAM-BROILER:120,TOMAT:100,BAWANG-MERAH:40,MINYAK-GORENG-CURAH:12",
     ),
     (
         "Nasi ayam bawang",
         "makan_siang",
-        "Masak nasi; tumis bawang dan ayam hingga matang.",
         "BERAS-MEDIUM:160,DAGING-AYAM-BROILER:240,BAWANG-MERAH:50,BAWANG-PUTIH:18,MINYAK-GORENG-CURAH:12",
     ),
     (
         "Nasi tempe cabai",
         "makan_siang",
-        "Masak nasi; tumis tempe, bawang, dan cabai hingga matang.",
         "BERAS-MEDIUM:150,TEMPE:200,CABAI-MERAH-KERITING:35,BAWANG-MERAH:40,MINYAK-GORENG-CURAH:14",
     ),
     (
         "Nasi tahu buncis",
         "makan_siang",
-        "Masak nasi; tumis tahu dan buncis bersama bawang putih.",
         "BERAS-MEDIUM:150,TAHU-PUTIH:260,BUNCIS:180,BAWANG-PUTIH:16,MINYAK-GORENG-CURAH:14",
     ),
     (
         "Nasi udang tomat",
         "makan_malam",
-        "Masak nasi; tumis udang dan tomat hingga udang matang.",
         "BERAS-MEDIUM:150,UDANG:240,TOMAT:150,BAWANG-PUTIH:16,MINYAK-GORENG-CURAH:14",
     ),
     (
         "Nasi kembung cabai",
         "makan_siang",
-        "Masak nasi; masak ikan kembung dan cabai sampai matang.",
         "BERAS-MEDIUM:150,IKAN-KEMBUNG:260,CABAI-MERAH-KERITING:30,BAWANG-MERAH:45,MINYAK-GORENG-CURAH:15",
     ),
     (
         "Nasi bandeng tomat",
         "makan_siang",
-        "Masak nasi; masak bandeng bersama tomat dan bawang sampai matang.",
         "BERAS-MEDIUM:150,IKAN-BANDENG:260,TOMAT:130,BAWANG-MERAH:45,MINYAK-GORENG-CURAH:15",
     ),
     (
         "Nasi sapi cabai",
         "makan_malam",
-        "Masak nasi; tumis daging sapi, cabai, dan bawang sampai matang.",
         "BERAS-MEDIUM:150,DAGING-SAPI:220,CABAI-RAWIT-MERAH:18,BAWANG-MERAH:45,MINYAK-GORENG-CURAH:15",
     ),
     (
         "Tumis kangkung tempe",
         "makan_malam",
-        "Tumis bawang, tempe, dan kangkung sampai matang.",
         "KANGKUNG:300,TEMPE:220,BAWANG-MERAH:45,BAWANG-PUTIH:15,MINYAK-GORENG-CURAH:15",
     ),
     (
         "Tumis bayam tahu",
         "makan_malam",
-        "Tumis bawang putih, tahu, dan bayam sampai matang.",
         "BAYAM:280,TAHU-PUTIH:260,BAWANG-PUTIH:16,MINYAK-GORENG-CURAH:14",
     ),
     (
         "Sup ayam wortel kentang",
         "makan_siang",
-        "Rebus ayam dan sayuran hingga matang; sajikan hangat.",
         "DAGING-AYAM-BROILER:220,WORTEL:180,KENTANG:260,BAWANG-MERAH:35",
     ),
     (
         "Sup udang jagung",
         "makan_malam",
-        "Rebus jagung, tomat, dan udang hingga matang.",
         "UDANG:200,JAGUNG-MANIS:260,TOMAT:120,BAWANG-MERAH:35",
     ),
     (
         "Orak-arik telur buncis",
         "sarapan",
-        "Tumis bawang dan buncis, lalu masukkan telur dan masak hingga matang.",
         "TELUR-AYAM-BROILER:180,BUNCIS:220,BAWANG-MERAH:45,MINYAK-GORENG-CURAH:12",
     ),
     (
         "Dadar telur pakcoy",
         "sarapan",
-        "Campur telur dan pakcoy cincang; masak sampai matang.",
         "TELUR-AYAM-BROILER:180,PAKCOY:200,BAWANG-PUTIH:14,MINYAK-GORENG-CURAH:12",
     ),
     (
         "Singkong ayam cabai",
         "makan_siang",
-        "Kukus singkong; tumis ayam dan cabai hingga matang.",
         "SINGKONG:300,DAGING-AYAM-BROILER:220,CABAI-MERAH-KERITING:30,BAWANG-MERAH:35,MINYAK-GORENG-CURAH:12",
     ),
     (
         "Ubi panggang telur",
         "sarapan",
-        "Panggang ubi hingga empuk; sajikan bersama telur matang.",
         "UBI-JALAR-PUTIH:320,TELUR-AYAM-BROILER:180",
     ),
     (
         "Kentang tempe tumis",
         "makan_malam",
-        "Masak kentang hingga empuk; tumis bersama tempe dan bawang.",
         "KENTANG:320,TEMPE:200,BAWANG-MERAH:45,CABAI-MERAH-KERITING:25,MINYAK-GORENG-CURAH:14",
     ),
     (
         "Sawi putih tahu tumis",
         "makan_malam",
-        "Tumis bawang, tahu, dan sawi putih sampai matang.",
         "SAWI-PUTIH:320,TAHU-PUTIH:240,BAWANG-MERAH:45,BAWANG-PUTIH:15,MINYAK-GORENG-CURAH:14",
     ),
     (
         "Kubis ayam wortel",
         "makan_siang",
-        "Tumis ayam hingga matang, lalu masukkan kubis dan wortel.",
         "KUBIS:300,DAGING-AYAM-BROILER:230,WORTEL:120,BAWANG-PUTIH:15,MINYAK-GORENG-CURAH:14",
     ),
     (
         "Tahu tempe cabai",
         "makan_malam",
-        "Tumis tahu, tempe, cabai, dan bawang hingga matang.",
         "TAHU-PUTIH:230,TEMPE:210,CABAI-RAWIT-MERAH:20,BAWANG-MERAH:45,MINYAK-GORENG-CURAH:14",
     ),
     (
         "Pisang segar",
         "sarapan",
-        "Sajikan pisang matang sebagai sarapan ringan.",
         "PISANG:400",
         "TAKARKUY kurasi internal",
         "https://badanpangan.go.id/tabel-komposisi-pangan-segar-indonesia",
@@ -608,7 +548,6 @@ CURATED = [
     (
         "Pisang dan jeruk",
         "sarapan",
-        "Kupas pisang dan jeruk, lalu sajikan sebagai sarapan ringan.",
         "PISANG:240,JERUK:300",
         "TAKARKUY kurasi internal",
         "https://badanpangan.go.id/tabel-komposisi-pangan-segar-indonesia",
@@ -616,7 +555,6 @@ CURATED = [
     (
         "Melon dan pisang",
         "sarapan",
-        "Potong melon dan sajikan bersama pisang matang.",
         "MELON:300,PISANG:240",
         "TAKARKUY kurasi internal",
         "https://badanpangan.go.id/tabel-komposisi-pangan-segar-indonesia",
@@ -624,7 +562,6 @@ CURATED = [
     (
         "Jeruk dan melon",
         "sarapan",
-        "Kupas jeruk dan potong melon untuk sarapan ringan.",
         "JERUK:300,MELON:300",
         "TAKARKUY kurasi internal",
         "https://badanpangan.go.id/tabel-komposisi-pangan-segar-indonesia",
@@ -632,7 +569,6 @@ CURATED = [
     (
         "Pisang, jeruk, dan melon",
         "sarapan",
-        "Potong dan sajikan pisang, jeruk, serta melon sebagai salad buah sederhana.",
         "PISANG:160,JERUK:160,MELON:160",
         "TAKARKUY kurasi internal",
         "https://badanpangan.go.id/tabel-komposisi-pangan-segar-indonesia",
@@ -640,7 +576,6 @@ CURATED = [
     (
         "Bubur Nasi Telur",
         "sarapan",
-        "Masak beras dengan air sampai menjadi bubur; tambahkan telur dan bawang tumis, lalu masak hingga telur matang.",
         "BERAS-MEDIUM:140,TELUR-AYAM-BROILER:100,BAWANG-MERAH:24,MINYAK-GORENG-CURAH:6",
         "TAKARKUY kurasi internal",
         "https://badanpangan.go.id/tabel-komposisi-pangan-segar-indonesia",
@@ -648,7 +583,6 @@ CURATED = [
     (
         "Nasi Goreng Sayur Telur",
         "sarapan",
-        "Tumis bawang, wortel, dan kubis; masukkan nasi dan telur, lalu masak sampai telur matang.",
         "BERAS-MEDIUM:140,TELUR-AYAM-BROILER:100,WORTEL:60,KUBIS:80,BAWANG-PUTIH:10,MINYAK-GORENG-CURAH:8",
         "TAKARKUY kurasi internal",
         "https://badanpangan.go.id/tabel-komposisi-pangan-segar-indonesia",
@@ -656,7 +590,6 @@ CURATED = [
     (
         "Kentang Tumis Telur",
         "sarapan",
-        "Rebus kentang sampai empuk; tumis bersama bawang dan telur hingga matang.",
         "KENTANG:260,TELUR-AYAM-BROILER:100,BAWANG-MERAH:25,MINYAK-GORENG-CURAH:8",
         "TAKARKUY kurasi internal",
         "https://badanpangan.go.id/tabel-komposisi-pangan-segar-indonesia",
@@ -664,7 +597,6 @@ CURATED = [
     (
         "Jagung Orak-arik Telur",
         "sarapan",
-        "Rebus jagung sampai empuk; tumis bawang dan jagung, lalu masukkan telur dan masak hingga matang.",
         "JAGUNG-MANIS:240,TELUR-AYAM-BROILER:100,TOMAT:80,BAWANG-MERAH:20,MINYAK-GORENG-CURAH:8",
         "TAKARKUY kurasi internal",
         "https://badanpangan.go.id/tabel-komposisi-pangan-segar-indonesia",
@@ -672,7 +604,6 @@ CURATED = [
     (
         "Nasi Tempe Telur",
         "sarapan",
-        "Masak nasi; tumis tempe dan bawang, lalu sajikan dengan telur matang.",
         "BERAS-MEDIUM:140,TEMPE:120,TELUR-AYAM-BROILER:80,BAWANG-MERAH:20,MINYAK-GORENG-CURAH:8",
         "TAKARKUY kurasi internal",
         "https://badanpangan.go.id/tabel-komposisi-pangan-segar-indonesia",
@@ -680,7 +611,6 @@ CURATED = [
     (
         "Ubi Tumis Tempe",
         "sarapan",
-        "Kukus ubi sampai empuk; tumis tempe dan bawang, lalu sajikan bersama ubi.",
         "UBI-JALAR-PUTIH:300,TEMPE:120,BAWANG-MERAH:20,MINYAK-GORENG-CURAH:8",
         "TAKARKUY kurasi internal",
         "https://badanpangan.go.id/tabel-komposisi-pangan-segar-indonesia",
@@ -688,7 +618,6 @@ CURATED = [
     (
         "Singkong Telur Bawang",
         "sarapan",
-        "Kukus singkong sampai empuk; sajikan dengan telur matang dan bawang tumis.",
         "SINGKONG:280,TELUR-AYAM-BROILER:100,BAWANG-MERAH:20,MINYAK-GORENG-CURAH:8",
         "TAKARKUY kurasi internal",
         "https://badanpangan.go.id/tabel-komposisi-pangan-segar-indonesia",
@@ -696,7 +625,6 @@ CURATED = [
     (
         "Nasi Telur Pakcoy",
         "sarapan",
-        "Masak nasi; tumis pakcoy dan bawang putih, lalu masak bersama telur sampai matang.",
         "BERAS-MEDIUM:140,TELUR-AYAM-BROILER:100,PAKCOY:120,BAWANG-PUTIH:10,MINYAK-GORENG-CURAH:8",
         "TAKARKUY kurasi internal",
         "https://badanpangan.go.id/tabel-komposisi-pangan-segar-indonesia",
@@ -704,7 +632,6 @@ CURATED = [
     (
         "Nasi Ayam Jagung",
         "makan_siang",
-        "Masak nasi; tumis ayam, jagung, wortel, dan bawang sampai ayam matang.",
         "BERAS-MEDIUM:150,DAGING-AYAM-BROILER:180,JAGUNG-MANIS:100,WORTEL:60,BAWANG-PUTIH:12,MINYAK-GORENG-CURAH:10",
         "TAKARKUY kurasi internal",
         "https://badanpangan.go.id/tabel-komposisi-pangan-segar-indonesia",
@@ -712,7 +639,6 @@ CURATED = [
     (
         "Nasi Tempe Buncis",
         "makan_siang",
-        "Masak nasi; tumis tempe dan buncis bersama bawang sampai matang.",
         "BERAS-MEDIUM:150,TEMPE:180,BUNCIS:140,BAWANG-MERAH:25,MINYAK-GORENG-CURAH:10",
         "TAKARKUY kurasi internal",
         "https://badanpangan.go.id/tabel-komposisi-pangan-segar-indonesia",
@@ -720,7 +646,6 @@ CURATED = [
     (
         "Nasi Telur Kubis",
         "makan_siang",
-        "Masak nasi; tumis kubis dan wortel, lalu tambahkan telur dan masak sampai matang.",
         "BERAS-MEDIUM:150,TELUR-AYAM-BROILER:120,KUBIS:140,WORTEL:60,BAWANG-PUTIH:10,MINYAK-GORENG-CURAH:10",
         "TAKARKUY kurasi internal",
         "https://badanpangan.go.id/tabel-komposisi-pangan-segar-indonesia",
@@ -728,7 +653,6 @@ CURATED = [
     (
         "Nasi Tahu Kangkung",
         "makan_siang",
-        "Masak nasi; tumis tahu dan kangkung dengan bawang putih sampai matang.",
         "BERAS-MEDIUM:150,TAHU-PUTIH:180,KANGKUNG:180,BAWANG-PUTIH:12,MINYAK-GORENG-CURAH:10",
         "TAKARKUY kurasi internal",
         "https://badanpangan.go.id/tabel-komposisi-pangan-segar-indonesia",
@@ -736,7 +660,6 @@ CURATED = [
     (
         "Nasi Sapi Kentang",
         "makan_siang",
-        "Masak nasi; masak daging sapi dan kentang bersama bawang hingga empuk dan matang.",
         "BERAS-MEDIUM:140,DAGING-SAPI:140,KENTANG:140,TOMAT:60,BAWANG-MERAH:20,MINYAK-GORENG-CURAH:10",
         "TAKARKUY kurasi internal",
         "https://badanpangan.go.id/tabel-komposisi-pangan-segar-indonesia",
@@ -744,7 +667,6 @@ CURATED = [
     (
         "Nasi Kembung Kangkung",
         "makan_siang",
-        "Masak nasi; masak ikan kembung sampai matang dan tumis kangkung dengan bawang.",
         "BERAS-MEDIUM:150,IKAN-KEMBUNG:180,KANGKUNG:120,BAWANG-MERAH:20,MINYAK-GORENG-CURAH:10",
         "TAKARKUY kurasi internal",
         "https://badanpangan.go.id/tabel-komposisi-pangan-segar-indonesia",
@@ -752,7 +674,6 @@ CURATED = [
     (
         "Nasi Ayam Kubis Wortel",
         "makan_siang",
-        "Masak nasi; tumis ayam hingga matang, tambahkan kubis dan wortel, lalu masak hingga sayur layu.",
         "BERAS-MEDIUM:150,DAGING-AYAM-BROILER:180,KUBIS:100,WORTEL:80,BAWANG-PUTIH:12,MINYAK-GORENG-CURAH:10",
         "TAKARKUY kurasi internal",
         "https://badanpangan.go.id/tabel-komposisi-pangan-segar-indonesia",
@@ -760,7 +681,6 @@ CURATED = [
     (
         "Sup Tahu Kentang Wortel",
         "makan_malam",
-        "Rebus kentang dan wortel hingga hampir empuk; masukkan tahu dan bawang, lalu masak sampai matang.",
         "TAHU-PUTIH:180,KENTANG:180,WORTEL:100,KUBIS:80,BAWANG-PUTIH:10",
         "TAKARKUY kurasi internal",
         "https://badanpangan.go.id/tabel-komposisi-pangan-segar-indonesia",
@@ -768,7 +688,6 @@ CURATED = [
     (
         "Nasi Ayam Pakcoy",
         "makan_malam",
-        "Masak nasi; tumis ayam hingga matang, lalu masukkan pakcoy dan bawang putih.",
         "BERAS-MEDIUM:150,DAGING-AYAM-BROILER:180,PAKCOY:140,BAWANG-PUTIH:12,MINYAK-GORENG-CURAH:10",
         "TAKARKUY kurasi internal",
         "https://badanpangan.go.id/tabel-komposisi-pangan-segar-indonesia",
@@ -776,7 +695,6 @@ CURATED = [
     (
         "Nasi Tempe Bayam",
         "makan_malam",
-        "Masak nasi; tumis tempe dan bawang, lalu masukkan bayam dan masak hingga layu.",
         "BERAS-MEDIUM:150,TEMPE:180,BAYAM:140,BAWANG-PUTIH:10,MINYAK-GORENG-CURAH:10",
         "TAKARKUY kurasi internal",
         "https://badanpangan.go.id/tabel-komposisi-pangan-segar-indonesia",
@@ -784,7 +702,6 @@ CURATED = [
     (
         "Nasi Telur Bayam Tomat",
         "makan_malam",
-        "Masak nasi; tumis tomat dan bayam, tambahkan telur, lalu masak hingga telur matang.",
         "BERAS-MEDIUM:150,TELUR-AYAM-BROILER:120,BAYAM:100,TOMAT:80,BAWANG-MERAH:20,MINYAK-GORENG-CURAH:10",
         "TAKARKUY kurasi internal",
         "https://badanpangan.go.id/tabel-komposisi-pangan-segar-indonesia",
@@ -792,7 +709,6 @@ CURATED = [
     (
         "Nasi Kembung Kubis",
         "makan_malam",
-        "Masak nasi; masak ikan kembung sampai matang, lalu tumis kubis dan bawang.",
         "BERAS-MEDIUM:150,IKAN-KEMBUNG:180,KUBIS:150,TOMAT:60,BAWANG-MERAH:20,MINYAK-GORENG-CURAH:10",
         "TAKARKUY kurasi internal",
         "https://badanpangan.go.id/tabel-komposisi-pangan-segar-indonesia",
@@ -800,7 +716,6 @@ CURATED = [
     (
         "Nasi Tahu Tempe Kentang",
         "makan_malam",
-        "Masak nasi; masak tahu, tempe, dan kentang dengan bawang sampai matang.",
         "BERAS-MEDIUM:140,TAHU-PUTIH:100,TEMPE:100,KENTANG:120,BAWANG-MERAH:20,MINYAK-GORENG-CURAH:10",
         "TAKARKUY kurasi internal",
         "https://badanpangan.go.id/tabel-komposisi-pangan-segar-indonesia",
@@ -808,7 +723,6 @@ CURATED = [
     (
         "Bubur Kacang Hijau Gula Merah",
         "sarapan",
-        "Rendam kacang hijau, lalu rebus dengan air sampai empuk. Tambahkan gula merah secukupnya; resep ini memakai takaran 20 g untuk dua porsi.",
         "KACANG-HIJAU:120,GULA-MERAH:20",
         "TAKARKUY kurasi internal; takaran bumbu ditetapkan untuk MVP",
         "https://badanpangan.go.id/tabel-komposisi-pangan-segar-indonesia",
@@ -816,7 +730,6 @@ CURATED = [
     (
         "Pancake Pisang Telur",
         "sarapan",
-        "Haluskan pisang dan campur dengan telur serta tepung. Masak adonan kecil di wajan beroles minyak sampai kedua sisi matang.",
         "PISANG:180,TELUR-AYAM-BROILER:100,TEPUNG-TERIGU-CURAH:50,MINYAK-GORENG-CURAH:5",
         "TAKARKUY kurasi internal",
         "https://badanpangan.go.id/tabel-komposisi-pangan-segar-indonesia",
@@ -824,7 +737,6 @@ CURATED = [
     (
         "Nasi Jagung Telur Bayam",
         "sarapan",
-        "Masak nasi dan jagung; tumis bayam sebentar lalu sajikan dengan telur mata sapi.",
         "BERAS-MEDIUM:120,JAGUNG-MANIS:120,TELUR-AYAM-BROILER:100,BAYAM:100,MINYAK-GORENG-CURAH:8",
         "TAKARKUY kurasi internal",
         "https://badanpangan.go.id/tabel-komposisi-pangan-segar-indonesia",
@@ -832,7 +744,6 @@ CURATED = [
     (
         "Kentang Dadar Telur Kubis",
         "sarapan",
-        "Rebus kentang sampai empuk, potong kecil, lalu campur dengan telur dan kubis. Masak menjadi dadar hingga matang.",
         "KENTANG:180,TELUR-AYAM-BROILER:120,KUBIS:80,BAWANG-MERAH:15,MINYAK-GORENG-CURAH:8",
         "TAKARKUY kurasi internal",
         "https://badanpangan.go.id/tabel-komposisi-pangan-segar-indonesia",
@@ -840,7 +751,6 @@ CURATED = [
     (
         "Bubur Nasi Ayam Wortel",
         "sarapan",
-        "Masak beras dengan air lebih banyak sampai menjadi bubur. Masukkan ayam dan wortel cincang; masak hingga ayam matang.",
         "BERAS-MEDIUM:120,DAGING-AYAM-BROILER:100,WORTEL:60,BAWANG-PUTIH:8",
         "TAKARKUY kurasi internal",
         "https://badanpangan.go.id/tabel-komposisi-pangan-segar-indonesia",
@@ -848,7 +758,6 @@ CURATED = [
     (
         "Bubur Kacang Hijau Pisang",
         "sarapan",
-        "Rebus kacang hijau sampai empuk. Tambahkan pisang iris dan gula merah, lalu masak sebentar sampai pisang hangat.",
         "KACANG-HIJAU:100,PISANG:120,GULA-MERAH:15",
         "TAKARKUY kurasi internal; takaran bumbu ditetapkan untuk MVP",
         "https://badanpangan.go.id/tabel-komposisi-pangan-segar-indonesia",
@@ -856,7 +765,6 @@ CURATED = [
     (
         "Ubi Kukus Tempe Tumis",
         "sarapan",
-        "Kukus ubi sampai empuk. Tumis tempe dan bawang dengan sedikit minyak hingga matang, lalu sajikan bersama ubi.",
         "UBI-JALAR-PUTIH:280,TEMPE:120,BAWANG-MERAH:15,MINYAK-GORENG-CURAH:6",
         "TAKARKUY kurasi internal",
         "https://badanpangan.go.id/tabel-komposisi-pangan-segar-indonesia",
@@ -864,7 +772,6 @@ CURATED = [
     (
         "Nasi Goreng Telur Pakcoy",
         "sarapan",
-        "Tumis bawang dan pakcoy, masukkan nasi serta telur kocok, lalu aduk sampai telur matang.",
         "BERAS-MEDIUM:130,TELUR-AYAM-BROILER:100,PAKCOY:100,BAWANG-PUTIH:8,MINYAK-GORENG-CURAH:8",
         "TAKARKUY kurasi internal",
         "https://badanpangan.go.id/tabel-komposisi-pangan-segar-indonesia",
@@ -872,7 +779,6 @@ CURATED = [
     (
         "Singkong Telur Tomat",
         "sarapan",
-        "Kukus singkong sampai empuk. Masak telur orak-arik dengan tomat dan bawang, lalu sajikan bersama singkong.",
         "SINGKONG:260,TELUR-AYAM-BROILER:100,TOMAT:80,BAWANG-MERAH:15,MINYAK-GORENG-CURAH:6",
         "TAKARKUY kurasi internal",
         "https://badanpangan.go.id/tabel-komposisi-pangan-segar-indonesia",
@@ -880,7 +786,6 @@ CURATED = [
     (
         "Pisang Panggang Telur",
         "sarapan",
-        "Potong pisang memanjang dan panggang di wajan beroles tipis minyak. Sajikan dengan telur matang.",
         "PISANG:220,TELUR-AYAM-BROILER:100,MINYAK-GORENG-CURAH:5",
         "TAKARKUY kurasi internal",
         "https://badanpangan.go.id/tabel-komposisi-pangan-segar-indonesia",
@@ -888,7 +793,6 @@ CURATED = [
     (
         "Tumis Tahu Telur Buncis",
         "sarapan",
-        "Tumis buncis dan tahu sampai matang, tuangkan telur kocok, lalu aduk hingga telur set.",
         "TAHU-PUTIH:160,TELUR-AYAM-BROILER:100,BUNCIS:120,BAWANG-PUTIH:8,MINYAK-GORENG-CURAH:8",
         "TAKARKUY kurasi internal",
         "https://badanpangan.go.id/tabel-komposisi-pangan-segar-indonesia",
@@ -896,7 +800,6 @@ CURATED = [
     (
         "Bubur Ubi Kacang Hijau",
         "sarapan",
-        "Rebus kacang hijau sampai mulai empuk. Tambahkan ubi potong dan lanjutkan memasak hingga lunak; beri gula merah sesuai takaran.",
         "KACANG-HIJAU:80,UBI-JALAR-PUTIH:180,GULA-MERAH:15",
         "TAKARKUY kurasi internal; takaran bumbu ditetapkan untuk MVP",
         "https://badanpangan.go.id/tabel-komposisi-pangan-segar-indonesia",
@@ -904,7 +807,6 @@ CURATED = [
     (
         "Nasi Ayam Tomat Buncis",
         "makan_siang",
-        "Masak nasi. Tumis ayam sampai matang, tambahkan tomat dan buncis, lalu masak sampai sayuran empuk.",
         "BERAS-MEDIUM:150,DAGING-AYAM-BROILER:180,TOMAT:100,BUNCIS:100,BAWANG-PUTIH:10,MINYAK-GORENG-CURAH:10",
         "TAKARKUY kurasi internal",
         "https://badanpangan.go.id/tabel-komposisi-pangan-segar-indonesia",
@@ -912,7 +814,6 @@ CURATED = [
     (
         "Nasi Udang Kubis Wortel",
         "makan_siang",
-        "Masak nasi. Tumis udang sampai berubah warna, masukkan kubis dan wortel, lalu masak hingga matang.",
         "BERAS-MEDIUM:150,UDANG:160,KUBIS:100,WORTEL:80,BAWANG-PUTIH:10,MINYAK-GORENG-CURAH:10",
         "TAKARKUY kurasi internal",
         "https://badanpangan.go.id/tabel-komposisi-pangan-segar-indonesia",
@@ -920,7 +821,6 @@ CURATED = [
     (
         "Nasi Telur Dadar Bayam",
         "makan_siang",
-        "Masak nasi. Campur bayam cincang dengan telur, lalu masak menjadi dadar matang.",
         "BERAS-MEDIUM:150,TELUR-AYAM-BROILER:140,BAYAM:100,BAWANG-MERAH:15,MINYAK-GORENG-CURAH:8",
         "TAKARKUY kurasi internal",
         "https://badanpangan.go.id/tabel-komposisi-pangan-segar-indonesia",
@@ -928,7 +828,6 @@ CURATED = [
     (
         "Nasi Ikan Bandeng Tomat",
         "makan_siang",
-        "Masak nasi. Masak ikan bandeng hingga matang, tumis tomat dan bawang sebagai pendamping.",
         "BERAS-MEDIUM:150,IKAN-BANDENG:200,TOMAT:120,BAWANG-MERAH:15,MINYAK-GORENG-CURAH:8",
         "TAKARKUY kurasi internal",
         "https://badanpangan.go.id/tabel-komposisi-pangan-segar-indonesia",
@@ -936,7 +835,6 @@ CURATED = [
     (
         "Nasi Sapi Kubis",
         "makan_siang",
-        "Masak nasi. Tumis daging sapi hingga matang, masukkan kubis dan bawang, lalu masak sampai layu.",
         "BERAS-MEDIUM:150,DAGING-SAPI:160,KUBIS:140,BAWANG-PUTIH:10,MINYAK-GORENG-CURAH:8",
         "TAKARKUY kurasi internal",
         "https://badanpangan.go.id/tabel-komposisi-pangan-segar-indonesia",
@@ -944,7 +842,6 @@ CURATED = [
     (
         "Nasi Kembung Buncis",
         "makan_siang",
-        "Masak nasi. Masak ikan kembung hingga matang; tumis buncis dan bawang sebagai sayur pendamping.",
         "BERAS-MEDIUM:150,IKAN-KEMBUNG:180,BUNCIS:120,BAWANG-MERAH:15,MINYAK-GORENG-CURAH:8",
         "TAKARKUY kurasi internal",
         "https://badanpangan.go.id/tabel-komposisi-pangan-segar-indonesia",
@@ -952,7 +849,6 @@ CURATED = [
     (
         "Nasi Tempe Wortel Pakcoy",
         "makan_siang",
-        "Masak nasi. Tumis tempe sampai kecokelatan, masukkan wortel dan pakcoy, lalu masak hingga matang.",
         "BERAS-MEDIUM:150,TEMPE:180,WORTEL:80,PAKCOY:100,BAWANG-PUTIH:10,MINYAK-GORENG-CURAH:8",
         "TAKARKUY kurasi internal",
         "https://badanpangan.go.id/tabel-komposisi-pangan-segar-indonesia",
@@ -960,7 +856,6 @@ CURATED = [
     (
         "Nasi Tahu Tomat Kubis",
         "makan_siang",
-        "Masak nasi. Tumis tahu hingga hangat, tambahkan tomat dan kubis, lalu masak sampai sayur layu.",
         "BERAS-MEDIUM:150,TAHU-PUTIH:180,TOMAT:100,KUBIS:100,BAWANG-MERAH:15,MINYAK-GORENG-CURAH:8",
         "TAKARKUY kurasi internal",
         "https://badanpangan.go.id/tabel-komposisi-pangan-segar-indonesia",
@@ -968,7 +863,6 @@ CURATED = [
     (
         "Nasi Ayam Kentang Bayam",
         "makan_siang",
-        "Masak nasi. Rebus ayam dan kentang dengan air sampai matang; masukkan bayam menjelang selesai.",
         "BERAS-MEDIUM:140,DAGING-AYAM-BROILER:160,KENTANG:140,BAYAM:80,BAWANG-PUTIH:8",
         "TAKARKUY kurasi internal",
         "https://badanpangan.go.id/tabel-komposisi-pangan-segar-indonesia",
@@ -976,7 +870,6 @@ CURATED = [
     (
         "Nasi Telur Tempe Kangkung",
         "makan_siang",
-        "Masak nasi. Tumis tempe dan kangkung, lalu sajikan dengan telur ceplok matang.",
         "BERAS-MEDIUM:140,TELUR-AYAM-BROILER:100,TEMPE:120,KANGKUNG:120,BAWANG-MERAH:15,MINYAK-GORENG-CURAH:8",
         "TAKARKUY kurasi internal",
         "https://badanpangan.go.id/tabel-komposisi-pangan-segar-indonesia",
@@ -984,7 +877,6 @@ CURATED = [
     (
         "Nasi Udang Jagung Bayam",
         "makan_siang",
-        "Masak nasi. Tumis udang dan jagung hingga matang, masukkan bayam sebentar sebelum disajikan.",
         "BERAS-MEDIUM:140,UDANG:140,JAGUNG-MANIS:100,BAYAM:80,BAWANG-PUTIH:8,MINYAK-GORENG-CURAH:8",
         "TAKARKUY kurasi internal",
         "https://badanpangan.go.id/tabel-komposisi-pangan-segar-indonesia",
@@ -992,7 +884,6 @@ CURATED = [
     (
         "Nasi Ikan Dori Tomat",
         "makan_siang",
-        "Masak nasi. Masak ikan dori sampai matang dan sajikan dengan tumis tomat serta bawang.",
         "BERAS-MEDIUM:150,IKAN-DORI:180,TOMAT:120,BAWANG-MERAH:15,MINYAK-GORENG-CURAH:8",
         "TAKARKUY kurasi internal",
         "https://badanpangan.go.id/tabel-komposisi-pangan-segar-indonesia",
@@ -1000,7 +891,6 @@ CURATED = [
     (
         "Nasi Ayam Pakcoy Wortel",
         "makan_siang",
-        "Masak nasi. Tumis ayam hingga matang, tambahkan wortel dan pakcoy, lalu masak sampai sayur lunak.",
         "BERAS-MEDIUM:150,DAGING-AYAM-BROILER:170,PAKCOY:100,WORTEL:80,BAWANG-PUTIH:10,MINYAK-GORENG-CURAH:8",
         "TAKARKUY kurasi internal",
         "https://badanpangan.go.id/tabel-komposisi-pangan-segar-indonesia",
@@ -1008,7 +898,6 @@ CURATED = [
     (
         "Nasi Telur Kentang Kubis",
         "makan_siang",
-        "Masak nasi. Tumis kentang sampai empuk, tambahkan kubis dan telur, lalu masak hingga telur matang.",
         "BERAS-MEDIUM:140,TELUR-AYAM-BROILER:120,KENTANG:120,KUBIS:100,BAWANG-MERAH:15,MINYAK-GORENG-CURAH:8",
         "TAKARKUY kurasi internal",
         "https://badanpangan.go.id/tabel-komposisi-pangan-segar-indonesia",
@@ -1016,7 +905,6 @@ CURATED = [
     (
         "Nasi Bandeng Buncis Tomat",
         "makan_siang",
-        "Masak nasi. Panggang atau goreng bandeng dengan sedikit minyak; tumis buncis dan tomat sampai matang.",
         "BERAS-MEDIUM:150,IKAN-BANDENG:180,BUNCIS:100,TOMAT:80,BAWANG-PUTIH:8,MINYAK-GORENG-CURAH:8",
         "TAKARKUY kurasi internal",
         "https://badanpangan.go.id/tabel-komposisi-pangan-segar-indonesia",
@@ -1024,7 +912,6 @@ CURATED = [
     (
         "Sup Ayam Kubis Kentang",
         "makan_malam",
-        "Rebus ayam dan kentang sampai hampir empuk. Masukkan kubis dan wortel, lalu rebus sampai semua bahan matang.",
         "DAGING-AYAM-BROILER:180,KENTANG:160,KUBIS:120,WORTEL:80,BAWANG-PUTIH:8",
         "TAKARKUY kurasi internal",
         "https://badanpangan.go.id/tabel-komposisi-pangan-segar-indonesia",
@@ -1032,7 +919,6 @@ CURATED = [
     (
         "Nasi Goreng Tempe Kubis",
         "makan_malam",
-        "Tumis bawang dan tempe, masukkan nasi serta kubis, lalu aduk sampai panas merata.",
         "BERAS-MEDIUM:140,TEMPE:140,KUBIS:100,BAWANG-PUTIH:10,MINYAK-GORENG-CURAH:8",
         "TAKARKUY kurasi internal",
         "https://badanpangan.go.id/tabel-komposisi-pangan-segar-indonesia",
@@ -1040,7 +926,6 @@ CURATED = [
     (
         "Tumis Udang Pakcoy Wortel",
         "makan_malam",
-        "Tumis udang hingga matang. Masukkan pakcoy dan wortel, lalu masak sebentar sampai sayuran matang.",
         "UDANG:180,PAKCOY:140,WORTEL:100,BAWANG-PUTIH:10,MINYAK-GORENG-CURAH:8",
         "TAKARKUY kurasi internal",
         "https://badanpangan.go.id/tabel-komposisi-pangan-segar-indonesia",
@@ -1048,7 +933,6 @@ CURATED = [
     (
         "Nasi Sapi Tomat Buncis",
         "makan_malam",
-        "Masak nasi. Tumis daging sapi sampai matang, tambahkan tomat dan buncis, lalu masak sampai lunak.",
         "BERAS-MEDIUM:150,DAGING-SAPI:150,TOMAT:100,BUNCIS:100,BAWANG-MERAH:15,MINYAK-GORENG-CURAH:8",
         "TAKARKUY kurasi internal",
         "https://badanpangan.go.id/tabel-komposisi-pangan-segar-indonesia",
@@ -1056,7 +940,6 @@ CURATED = [
     (
         "Tumis Ikan Kembung Kubis",
         "makan_malam",
-        "Masak ikan kembung sampai matang. Tumis kubis dan tomat, lalu sajikan bersama ikan.",
         "IKAN-KEMBUNG:200,KUBIS:140,TOMAT:80,BAWANG-MERAH:15,MINYAK-GORENG-CURAH:8",
         "TAKARKUY kurasi internal",
         "https://badanpangan.go.id/tabel-komposisi-pangan-segar-indonesia",
@@ -1064,7 +947,6 @@ CURATED = [
     (
         "Sup Tahu Buncis Wortel",
         "makan_malam",
-        "Rebus wortel dan buncis sampai hampir empuk. Masukkan tahu dan bawang, lalu lanjutkan memasak hingga matang.",
         "TAHU-PUTIH:180,BUNCIS:100,WORTEL:100,KUBIS:80,BAWANG-PUTIH:8",
         "TAKARKUY kurasi internal",
         "https://badanpangan.go.id/tabel-komposisi-pangan-segar-indonesia",
@@ -1072,7 +954,6 @@ CURATED = [
     (
         "Nasi Ayam Ubi Tumis Bayam",
         "makan_malam",
-        "Masak nasi. Panggang atau tumis ayam sampai matang; kukus ubi dan tumis bayam sebentar sebagai pendamping.",
         "BERAS-MEDIUM:140,DAGING-AYAM-BROILER:160,UBI-JALAR-PUTIH:140,BAYAM:80,MINYAK-GORENG-CURAH:8",
         "TAKARKUY kurasi internal",
         "https://badanpangan.go.id/tabel-komposisi-pangan-segar-indonesia",
@@ -1080,7 +961,6 @@ CURATED = [
     (
         "Nasi Telur Orak-arik Pakcoy",
         "makan_malam",
-        "Masak nasi. Tumis pakcoy dengan bawang, masukkan telur kocok, dan masak hingga matang.",
         "BERAS-MEDIUM:140,TELUR-AYAM-BROILER:140,PAKCOY:120,BAWANG-PUTIH:8,MINYAK-GORENG-CURAH:8",
         "TAKARKUY kurasi internal",
         "https://badanpangan.go.id/tabel-komposisi-pangan-segar-indonesia",
@@ -1088,7 +968,6 @@ CURATED = [
     (
         "Nasi Udang Tomat Kangkung",
         "makan_malam",
-        "Masak nasi. Tumis udang dan tomat sampai matang, lalu masukkan kangkung hingga layu.",
         "BERAS-MEDIUM:140,UDANG:140,TOMAT:100,KANGKUNG:100,BAWANG-PUTIH:8,MINYAK-GORENG-CURAH:8",
         "TAKARKUY kurasi internal",
         "https://badanpangan.go.id/tabel-komposisi-pangan-segar-indonesia",
@@ -1096,7 +975,6 @@ CURATED = [
     (
         "Kentang Tempe Bayam Kukus",
         "makan_malam",
-        "Kukus kentang sampai empuk. Tumis tempe dan bayam dengan bawang sampai matang, lalu sajikan bersama kentang.",
         "KENTANG:180,TEMPE:150,BAYAM:100,BAWANG-MERAH:15,MINYAK-GORENG-CURAH:8",
         "TAKARKUY kurasi internal",
         "https://badanpangan.go.id/tabel-komposisi-pangan-segar-indonesia",
@@ -1104,7 +982,6 @@ CURATED = [
     (
         "Nasi Ikan Dori Kubis Wortel",
         "makan_malam",
-        "Masak nasi. Masak ikan dori sampai matang; tumis kubis dan wortel sebagai sayur pendamping.",
         "BERAS-MEDIUM:140,IKAN-DORI:170,KUBIS:100,WORTEL:80,BAWANG-MERAH:15,MINYAK-GORENG-CURAH:8",
         "TAKARKUY kurasi internal",
         "https://badanpangan.go.id/tabel-komposisi-pangan-segar-indonesia",
@@ -1112,7 +989,6 @@ CURATED = [
     (
         "Tumis Ayam Sawi Putih Kentang",
         "makan_malam",
-        "Masak kentang hingga empuk. Tumis ayam sampai matang, masukkan sawi putih, lalu sajikan bersama kentang.",
         "DAGING-AYAM-BROILER:180,SAWI-PUTIH:160,KENTANG:160,BAWANG-PUTIH:8,MINYAK-GORENG-CURAH:8",
         "TAKARKUY kurasi internal",
         "https://badanpangan.go.id/tabel-komposisi-pangan-segar-indonesia",
@@ -1120,7 +996,6 @@ CURATED = [
     (
         "Nasi Tempe Jagung Tomat",
         "makan_malam",
-        "Masak nasi. Tumis tempe dan jagung sampai matang, tambahkan tomat dan masak hingga layu.",
         "BERAS-MEDIUM:140,TEMPE:150,JAGUNG-MANIS:100,TOMAT:80,BAWANG-MERAH:15,MINYAK-GORENG-CURAH:8",
         "TAKARKUY kurasi internal",
         "https://badanpangan.go.id/tabel-komposisi-pangan-segar-indonesia",
@@ -1128,7 +1003,6 @@ CURATED = [
     (
         "Sup Udang Kentang Kubis",
         "makan_malam",
-        "Rebus kentang sampai hampir empuk. Masukkan udang, kubis, dan tomat; masak sampai udang matang.",
         "UDANG:150,KENTANG:160,KUBIS:100,TOMAT:80,BAWANG-PUTIH:8",
         "TAKARKUY kurasi internal",
         "https://badanpangan.go.id/tabel-komposisi-pangan-segar-indonesia",
@@ -1136,20 +1010,27 @@ CURATED = [
 ]
 
 
+def authored_instructions():
+    """Langkah masak tulisan tim per kode resep; satu-satunya sumber langkah resep siap hitung."""
+    records = json.loads((ROOT / "authored_instructions.json").read_text(encoding="utf-8"))
+    return {record["pk"]: record["fields"] for record in records}
+
+
 def build_recipes(items, prices):
     """Menggabungkan resep kurasi MVP, Kaggle, kandidat dan kurasi TheMealDB, estimasi, serta
     Mendeley; menghitung biaya, gizi, dan tag, lalu menulis audit takaran ke staging/.
     """
     price_by_code = planning_prices(prices)
+    price_date = max(p["recorded_at"] for p in price_by_code.values())
     recipes = []
     links = []
     tags = []
     estimates = []
     animal = ("DAGING-", "IKAN-", "UDANG", "TELUR-")
     for i, entry in enumerate(CURATED, 1):
-        name, meal, instructions, spec = entry[:4]
-        source = entry[4] if len(entry) > 4 else "TAKARKUY kurasi MVP; inspirasi Kaggle"
-        source_url = entry[5] if len(entry) > 5 else KAGGLE_URL
+        name, meal, spec = entry[:3]
+        source = entry[3] if len(entry) > 3 else "TAKARKUY kurasi MVP; inspirasi Kaggle"
+        source_url = entry[4] if len(entry) > 4 else KAGGLE_URL
         code = "RCP-MVP-%03d" % i
         quantities = []
         missing = []
@@ -1181,7 +1062,7 @@ def build_recipes(items, prices):
                 name=name,
                 base_servings="2",
                 meal_type=meal,
-                instructions=instructions,
+                instructions="",  # diisi dari authored_instructions.json
                 is_plannable=str(ok).lower(),
                 missing_data_reason=reason,
                 source=source,
@@ -1204,7 +1085,7 @@ def build_recipes(items, prices):
                 dict(
                     recipe_code=code,
                     region="Kabupaten Garut",
-                    price_date="2026-09-28",
+                    price_date=price_date,
                     cost_total_rupiah=fmt(cost),
                     cost_per_serving_rupiah=fmt(cost / 2),
                     calories_per_serving=fmt(kcal / 2),
@@ -1572,7 +1453,7 @@ def build_recipes(items, prices):
             dict(
                 recipe_code=code,
                 region="Kabupaten Garut",
-                price_date="2026-09-28",
+                price_date=price_date,
                 cost_total_rupiah=fmt(cost),
                 cost_per_serving_rupiah=fmt(cost / servings),
                 calories_per_serving=fmt(kcal / servings),
@@ -1651,7 +1532,7 @@ def build_recipes(items, prices):
             dict(
                 recipe_code=code,
                 region="Garut + referensi non-Garut",
-                price_date="2026-10-01",
+                price_date=price_date,
                 cost_total_rupiah=fmt(cost),
                 cost_per_serving_rupiah=fmt(cost / portions),
                 calories_per_serving=fmt(totals["calories"] / portions),
@@ -1734,6 +1615,13 @@ def build_recipes(items, prices):
             recipe["name"] = name
         if recipe["is_plannable"] == "true":
             recipe["name"] = standard_name(recipe["name"])
+    corrections = json.loads((MAP / "recipe_corrections.json").read_text(encoding="utf-8"))
+    apply_corrections(corrections, recipes, links, tags, estimates, items, price_by_code, stable)
+    authored = authored_instructions()
+    for recipe in recipes:
+        # Teks Mendeley tetap kosong di CSV; langkahnya hanya masuk lewat fixture.
+        if recipe["recipe_code"] in authored and not recipe["recipe_code"].startswith("RCP-MDL-"):
+            recipe["instructions"] = authored[recipe["recipe_code"]]["instructions"]
     names = [r["name"].casefold() for r in recipes if r["is_plannable"] == "true"]
     duplicates = sorted({n for n in names if names.count(n) > 1})
     if duplicates:
@@ -2122,13 +2010,7 @@ def build_all():
             if "allergens" in data:
                 data["allergens"] = json.loads(data["allergens"])
             fixture.append(dict(model=MODEL[rel], pk=row[pk], fields=data))
-    authored_path = ROOT / "authored_instructions.json"
-    authored_records = json.loads(authored_path.read_text(encoding="utf-8"))
-    authored_by_pk = {
-        record["pk"]: record["fields"]
-        for record in authored_records
-        if record.get("model") == "catalog.recipe"
-    }
+    authored_by_pk = authored_instructions()
     for record in fixture:
         if record["model"] != "catalog.recipe":
             continue
@@ -2151,7 +2033,7 @@ def build_all():
             )
     FIX.mkdir(exist_ok=True)
     fixture_text = json.dumps(fixture, ensure_ascii=False, indent=2)
-    (FIX / "catalog_seed.json").write_text(fixture_text, encoding="utf-8")
+    (FIX / "catalog_seed.json").write_text(fixture_text, encoding="utf-8", newline="\n")
     counts = {rel: len(rows) for rel, rows in datasets.items()}
     write_csv(
         OUT / "ingredient_allergens.csv",
@@ -2201,7 +2083,7 @@ def build_all():
         "recipe_code region price_date cost_total_rupiah cost_per_serving_rupiah calories_per_serving protein_per_serving_g carbs_per_serving_g fat_per_serving_g calculation_status".split(),
     )
     (ROOT / "dataset_counts.json").write_text(
-        json.dumps(counts, ensure_ascii=False, indent=2), encoding="utf-8"
+        json.dumps(counts, ensure_ascii=False, indent=2), encoding="utf-8", newline="\n"
     )
     return counts, estimates
 

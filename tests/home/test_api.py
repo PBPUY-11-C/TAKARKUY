@@ -4,7 +4,9 @@ from unittest.mock import patch
 from uuid import uuid4
 
 from django.contrib.auth import get_user_model
+from django.db import connection
 from django.test import TestCase, override_settings
+from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
 from rest_framework.authtoken.models import Token
 
@@ -124,6 +126,37 @@ class DashboardSummaryApiTests(HomeApiTestCase):
         self.assertEqual(body["cooking_count"], 1)
         self.assertEqual([e["recipe_name"] for e in body["recent_cooking"]], ["Sup ayam"])
         self.assertEqual(body["my_recipe_count"], 1)
+
+    def test_todays_meals_carry_recipe_photo_and_cost_without_extra_queries_per_meal(self):
+        plan = self.plan(self.user)
+        url = "/api/dashboard/summary/"
+        meal = self.client.get(url).json()["plans"][0]["today_meals"][0]
+        self.assertEqual((meal["recipe_code"], meal["photo"], meal["cost"]), ("RCP-API", None, None))
+        self.assertEqual((meal["can_cook"], meal["can_undo"]), (True, False))
+        photo = {
+            "image_url": "/static/catalog/recipe_photos/a.jpg",
+            "creator": "Fotografer",
+            "license_name": "CC BY 4.0",
+            "license_url": "",
+        }
+        photos = patch("apps.home.services.recipe_images_for", return_value={"RCP-API": photo})
+        with photos, CaptureQueriesContext(connection) as one_meal:
+            self.client.get(url)
+        for meal_type in ("makan_siang", "makan_malam"):
+            PlannedMeal.objects.create(
+                plan=plan,
+                day=1,
+                meal_type=meal_type,
+                scheduled_on=self.today,
+                recipe=self.recipe,
+                servings=2,
+                snapshot={"name": "Lain", "cost": "12500"},
+            )
+        with photos, CaptureQueriesContext(connection) as three_meals:
+            meals = self.client.get(url).json()["plans"][0]["today_meals"]
+        self.assertEqual(len(three_meals), len(one_meal))
+        self.assertEqual([meal["cost"] for meal in meals].count(12500), 2)
+        self.assertTrue(meals[0]["photo"]["image_url"].startswith("http://testserver/"))
 
     def test_summary_for_new_account_is_empty(self):
         body = self.client.get("/api/dashboard/summary/").json()

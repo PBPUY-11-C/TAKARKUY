@@ -10,6 +10,7 @@ from django.shortcuts import redirect, render
 from django.utils.cache import patch_cache_control
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_http_methods
+from rest_framework.authtoken.models import Token
 
 from .forms import AccountDetailsForm, PreferenceForm, SignUpForm
 from .models import UserProfile
@@ -198,7 +199,7 @@ def food_preferences_view(request):
 @require_http_methods(["GET", "POST"])
 def password_change_view(request):
     """Ganti kata sandi dengan baris user terkunci, naikkan version profil, dan pertahankan session
-    aktif lewat update_session_auth_hash."""
+    aktif lewat update_session_auth_hash; perangkat lain, termasuk aplikasi mobile, harus masuk lagi."""
     form = PasswordChangeForm(request.user)
     status = 200
     if request.method == "POST":
@@ -210,6 +211,7 @@ def password_change_view(request):
                 profile, _ = UserProfile.objects.select_for_update().get_or_create(user=locked)
                 profile.version += 1
                 profile.save(update_fields=["version"])
+                Token.objects.filter(user=user).delete()
             else:
                 status = 400
         if status == 200:

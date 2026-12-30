@@ -6,8 +6,9 @@ const message = document.querySelector('#page-message');
 // Mengirim POST JSON dengan token CSRF; respons non-OK dilempar sebagai Error berisi pesan server.
 async function post(url, payload) {
   const response = await fetch(url, {method: 'POST', credentials: 'same-origin',
-    headers: {'Content-Type': 'application/json', 'X-CSRFToken': csrf}, body: JSON.stringify(payload)});
-  const data = await response.json().catch(() => ({error: 'Respons server tidak dapat dibaca. Muat ulang.'}));
+    headers: {'Content-Type': 'application/json', 'X-CSRFToken': csrf}, body: JSON.stringify(payload)})
+    .catch(() => { throw new Error('Koneksi terputus. Periksa internetmu lalu coba lagi, ya.'); });
+  const data = await response.json().catch(() => ({error: 'Sesi halaman ini sudah habis. Muat ulang halaman, ya.'}));
   if (!response.ok) throw new Error(data.error || 'Permintaan gagal.');
   return data;
 }

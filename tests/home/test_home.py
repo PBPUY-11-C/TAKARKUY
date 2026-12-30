@@ -11,6 +11,7 @@ from django.utils import timezone
 from apps.catalog.models import Recipe
 from apps.home.services import JAKARTA, dashboard_data
 from apps.pantry.models import PantryItem, PantryOperation
+from apps.pantry.serializers import SOON_DAYS
 from apps.planner.models import BudgetPlan, PlannedMeal
 from apps.recipe.models import CookingHistory
 
@@ -59,6 +60,11 @@ class DashboardTests(TestCase):
             "estimated_expires_on": self.today + timedelta(days=1),
         }
         return PantryItem.objects.create(**{**defaults, **changes})
+
+    def test_near_expiry_matches_the_pantry_definition(self):
+        self.stock(estimated_expires_on=self.today + timedelta(days=SOON_DAYS))
+        self.stock(estimated_expires_on=self.today + timedelta(days=SOON_DAYS + 1))
+        self.assertEqual(dashboard_data(self.user)["stock_counts"]["soon"], 1)
 
     def history(self, **changes):
         event = PantryOperation.objects.create(

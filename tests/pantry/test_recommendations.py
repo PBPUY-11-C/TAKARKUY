@@ -11,6 +11,7 @@ from django.utils import timezone
 from apps.catalog.models import Ingredient, IngredientAlias, IngredientShelfLife
 from apps.pantry.models import PantryNameCorrection
 from apps.pantry.recommendations import resolve_names
+from apps.pantry.services import session_scope
 from tests.pantry.test_helpers import authenticate
 
 
@@ -103,18 +104,18 @@ class PantryRecommendationTests(TestCase):
         self.assertEqual(PantryItem.objects.get().name, "Beras")
 
     @patch("apps.pantry.recommendations._gemini_choices", return_value={"0": "ING-SAWI"})
-    @patch.dict("os.environ", {"PANTRY_LLM_PROVIDER": "gemini", "GEMINI_API_KEY": "test-key"})
+    @patch.dict("os.environ", {"GEMINI_API_KEY": "test-key"})
     def test_llm_may_only_choose_offered_candidate(self, llm):
-        results, attempted = resolve_names(["bayam hj"], "session", user=self.user, allow_llm=True)
+        results, attempted = resolve_names(["bayam hj"], user=self.user, allow_llm=True)
         self.assertTrue(attempted)
         self.assertIsNone(results[0]["ingredient_code"])
         llm.assert_called_once()
 
     @patch("apps.pantry.recommendations._gemini_choices", return_value={})
-    @patch.dict("os.environ", {"PANTRY_LLM_PROVIDER": "gemini", "GEMINI_API_KEY": "test-key"})
+    @patch.dict("os.environ", {"GEMINI_API_KEY": "test-key"})
     def test_ambiguous_receipt_items_share_one_llm_request(self, llm):
         results, attempted = resolve_names(
-            ["bayam hj", "sawi hj"], "session", user=self.user, allow_llm=True
+            ["bayam hj", "sawi hj"], user=self.user, allow_llm=True
         )
         self.assertTrue(attempted)
         self.assertEqual(len(results), 2)
@@ -167,7 +168,7 @@ class PantryRecommendationTests(TestCase):
                 ingredient=self.bayam,
                 confirmed_by_user=True,
             )
-        result, attempted = resolve_names(["BXYM"], "another-session")
+        result, attempted = resolve_names(["BXYM"])
         self.assertEqual(result[0]["ingredient_code"], "ING-BAYAM")
         self.assertEqual(result[0]["method"], "koreksi_bersama")
         self.assertFalse(attempted)
@@ -195,7 +196,7 @@ class PantryRecommendationTests(TestCase):
             ingredient=self.sawi,
             confirmed_by_user=True,
         )
-        result, _ = resolve_names(["BXYM"], "another-session", allow_llm=False)
+        result, _ = resolve_names(["BXYM"], allow_llm=False)
         self.assertNotEqual(result[0]["method"], "koreksi_bersama")
 
     def test_unrecognized_name_does_not_invent_storage(self):
@@ -246,11 +247,9 @@ class PantryRecommendationTests(TestCase):
 
     @patch("apps.pantry.recommendations._gemini_choices", return_value={})
     def test_other_account_does_not_get_private_correction(self, llm):
-        self.client.get(reverse("pantry:show_pantry"))
-        session_id = self.client.session["pantry_session_id"]
         PantryNameCorrection.objects.create(
             user=self.user,
-            session_id=session_id,
+            session_id=session_scope(self.user),
             raw_name="BXYM",
             normalized_name="bxym",
             ingredient=self.bayam,

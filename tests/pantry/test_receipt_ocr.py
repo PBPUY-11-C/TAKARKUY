@@ -9,7 +9,7 @@ from django.urls import reverse
 from PIL import Image
 
 from apps.pantry.gemini_transport import generate_json
-from apps.pantry.models import PantryItem
+from apps.pantry.models import PantryItem, PantryLLMUsage
 from apps.pantry.receipt_ocr import (
     clean_items,
     complete_photo_items,
@@ -27,8 +27,6 @@ class ReceiptOCRFallbackTests(TestCase):
     @patch.dict(
         os.environ,
         {
-            "PANTRY_LLM_PROVIDER": "gemini",
-            "PANTRY_LLM_MODEL": "gemini-2.5-flash-lite",
             "GEMINI_API_KEY": "test-key",
         },
     )
@@ -128,7 +126,6 @@ class ReceiptOCRFallbackTests(TestCase):
                 {"raw": "AQUA 600", "name": "AQUA", "ingredient_code": "ING-AIR"},
             ],
             user=None,
-            session_id="s",
         )
         self.assertEqual([item["name"] for item in items], ["Le Minerale", "Air Mineral"])
 
@@ -165,7 +162,7 @@ class ReceiptOCRFallbackTests(TestCase):
             [("Le Minerale", "ING-AIR"), ("Air Mineral", "ING-AIR")],
         )
 
-    @patch.dict(os.environ, {"PANTRY_LLM_PROVIDER": "gemini", "GEMINI_API_KEY": "test-key"})
+    @patch.dict(os.environ, {"GEMINI_API_KEY": "test-key"})
     @patch(
         "apps.pantry.views.gemini_read_receipt",
         return_value=[{"name": "Bayam", "quantity": "1", "unit": "ikat"}],
@@ -178,7 +175,33 @@ class ReceiptOCRFallbackTests(TestCase):
         gemini.assert_called_once_with(b"\xff\xd8\xfftest", "image/jpeg")
         self.assertEqual(PantryItem.objects.count(), 0)
 
-    @patch.dict(os.environ, {"PANTRY_LLM_PROVIDER": "gemini", "GEMINI_API_KEY": "test-key"})
+    @patch.dict(os.environ, {"GEMINI_API_KEY": "test-key"})
+    @patch("apps.pantry.views.gemini_read_receipt", return_value=[])
+    def test_pixel_bomb_is_refused_before_decoding_but_phone_photo_passes(self, gemini):
+        def photo(size, kind, **options):
+            data = io.BytesIO()
+            Image.new("L", size, 255).save(data, kind, **options)
+            return data.getvalue()
+
+        def scan(data):
+            upload = SimpleUploadedFile("struk", data)
+            return self.client.post(reverse("pantry:ocr_fallback"), {"image": upload})
+
+        for data in (
+            photo((9000, 9000), "PNG"),
+            photo((9000, 9000), "JPEG"),
+            photo((8000, 6000), "JPEG", progressive=True),
+        ):
+            self.assertLess(len(data), 2_000_000)
+            response = scan(data)
+            self.assertEqual(response.status_code, 400)
+            self.assertIn("Resolusi foto terlalu besar", response.json()["error"])
+        gemini.assert_not_called()
+        self.assertFalse(PantryLLMUsage.objects.exists())
+        for data in (photo((8160, 6144), "JPEG"), photo((4000, 3000), "PNG")):
+            self.assertEqual(scan(data).status_code, 200)
+
+    @patch.dict(os.environ, {"GEMINI_API_KEY": "test-key"})
     @patch("apps.pantry.views.gemini_read_receipt")
     def test_invalid_image_never_calls_gemini(self, gemini):
         upload = SimpleUploadedFile("fake.jpg", b"not an image", content_type="image/jpeg")
@@ -186,7 +209,7 @@ class ReceiptOCRFallbackTests(TestCase):
         self.assertEqual(response.status_code, 400)
         gemini.assert_not_called()
 
-    @patch.dict(os.environ, {"PANTRY_LLM_PROVIDER": "gemini", "GEMINI_API_KEY": "test-key"})
+    @patch.dict(os.environ, {"GEMINI_API_KEY": "test-key"})
     @patch("apps.pantry.views.gemini_read_receipt", return_value=[])
     def test_daily_limit_blocks_extra_image_requests(self, gemini):
         for _ in range(10):
@@ -209,7 +232,7 @@ class ReceiptOCRFallbackTests(TestCase):
         )
         self.assertEqual(gemini.call_count, 10)
 
-    @patch.dict(os.environ, {"PANTRY_LLM_PROVIDER": "gemini", "GEMINI_API_KEY": "test-key"})
+    @patch.dict(os.environ, {"GEMINI_API_KEY": "test-key"})
     @patch("apps.pantry.views.gemini_read_receipt", return_value=[])
     def test_receipt_never_uses_temporary_disk_upload_even_when_threshold_is_tiny(self, gemini):
         from django.core.files.uploadedfile import InMemoryUploadedFile
@@ -224,7 +247,7 @@ class ReceiptOCRFallbackTests(TestCase):
         self.assertIsInstance(received, InMemoryUploadedFile)
         self.assertTrue(received.closed)
 
-    @patch.dict(os.environ, {"PANTRY_LLM_PROVIDER": "gemini", "GEMINI_API_KEY": "test-key"})
+    @patch.dict(os.environ, {"GEMINI_API_KEY": "test-key"})
     @patch("apps.pantry.views.gemini_read_receipt")
     def test_oversized_upload_is_rejected_before_ai(self, gemini):
         from apps.pantry.receipt_ocr import MAX_IMAGE_BYTES
@@ -238,7 +261,7 @@ class ReceiptOCRFallbackTests(TestCase):
             )
         gemini.assert_not_called()
 
-    @patch.dict(os.environ, {"PANTRY_LLM_PROVIDER": "gemini", "GEMINI_API_KEY": "test-key"})
+    @patch.dict(os.environ, {"GEMINI_API_KEY": "test-key"})
     @patch("apps.pantry.views.gemini_read_receipt")
     def test_oversized_second_file_cannot_trigger_ai_for_first_file(self, gemini):
         from apps.pantry.receipt_ocr import MAX_IMAGE_BYTES
@@ -255,7 +278,7 @@ class ReceiptOCRFallbackTests(TestCase):
         )
         gemini.assert_not_called()
 
-    @patch.dict(os.environ, {"PANTRY_LLM_PROVIDER": "gemini", "GEMINI_API_KEY": "test-key"})
+    @patch.dict(os.environ, {"GEMINI_API_KEY": "test-key"})
     def test_fallback_requires_csrf(self):
         client = Client(enforce_csrf_checks=True)
         client.force_login(self.user)

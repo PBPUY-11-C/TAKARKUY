@@ -10,7 +10,8 @@ from django.utils import timezone
 
 from apps.catalog.models import Ingredient, IngredientShelfLife
 from apps.pantry.models import PantryItem, ShelfLifeEstimate
-from apps.pantry.storage import shelf_key, storage_options
+from apps.pantry.services import session_scope
+from apps.pantry.storage import shelf_key, storage_options, storage_options_by_key
 from tests.pantry.test_helpers import authenticate
 
 
@@ -168,6 +169,21 @@ class PantryStorageTests(TestCase):
         )
         self.assertEqual(storage_options(self.ingredient.pk)["suhu_ruang"]["min_days"], 2)
 
+    def test_many_items_share_two_queries(self):
+        ShelfLifeEstimate.objects.create(
+            key=shelf_key(None, "sosis"), normalized_name="sosis", chiller_days=7
+        )
+        with self.assertNumQueries(2):
+            options = storage_options_by_key(
+                [(self.ingredient.pk, "Bahan Uji"), (None, "Sosis"), (None, "Tanpa acuan"), (None, "")]
+            )
+        self.assertEqual(
+            options[shelf_key(self.ingredient.pk, None)], storage_options(self.ingredient.pk)
+        )
+        self.assertEqual(options["name:sosis"]["chiller"]["min_days"], 7)
+        self.assertEqual(options["name:tanpa acuan"], {})
+        self.assertNotIn(None, options)
+
     def test_free_text_item_uses_name_key(self):
         ShelfLifeEstimate.objects.create(
             key=shelf_key(None, "Sosis  Kanzler!"), normalized_name="sosis kanzler", chiller_days=7
@@ -241,10 +257,9 @@ class PantryStorageTests(TestCase):
         self.assertContains(page, "Acuan masa simpan untuk lokasi ini belum tersedia")
 
     def test_legacy_item_uses_added_date_without_writing_on_get(self):
-        session_id = self.client.session["pantry_session_id"]
         item = PantryItem.objects.create(
             user=self.user,
-            session_id=session_id,
+            session_id=session_scope(self.user),
             name="Bahan Uji",
             category="lainnya",
             quantity=1,

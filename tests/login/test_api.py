@@ -66,9 +66,8 @@ class AuthApiTests(TestCase):
         self.assertEqual(response.status_code, 200)
         body = response.json()
         self.assertIs(body["status"], True)
-        token = Token.objects.get(user=self.user)
-        self.assertEqual(body["token"], token.key)
-        profile = self.client.get("/api/auth/profile/", HTTP_AUTHORIZATION=f"Token {token.key}")
+        token = body["token"]
+        profile = self.client.get("/api/auth/profile/", HTTP_AUTHORIZATION=f"Token {token}")
         self.assertEqual(profile.status_code, 200)
 
     def test_login_with_wrong_password_is_rejected(self):
@@ -236,7 +235,7 @@ class AuthApiTests(TestCase):
         self.client.force_login(self.user)
         response = self.post("/api/auth/profile/update/", self.details(email="baru@example.com"))
         self.assertEqual(response.status_code, 400)
-        self.assertIn("email", response.json()["fields"])
+        self.assertEqual(list(response.json()["fields"]), ["current_password"])
         response = self.post(
             "/api/auth/profile/update/",
             self.details(email="baru@example.com", current_password=PASSWORD),

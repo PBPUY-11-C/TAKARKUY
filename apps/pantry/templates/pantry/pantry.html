@@ -127,7 +127,7 @@
                 </span>
                 <div class="pt-row-text">
                   <div class="pt-row-title c-name"><strong data-sum-name>{{ item.name }}</strong><span class="exp-badge unknown" data-sum-badge>{{ item.expiry_status|default:"Tanpa Tanggal" }}</span></div>
-                  <p class="pt-row-sub"><span data-sum-location>{% for value, label in location_choices %}{% if item.display_location == value %}{{ label }}{% endif %}{% endfor %}</span> · Masuk {{ item.starting_on|default:item.added_at|date:"j M" }}<span class="pt-sub-extra" data-sum-category{% if not item.category %} hidden{% endif %}>{{ item.get_category_display }}</span><span class="pt-sub-extra" data-sum-date hidden></span></p>
+                  <p class="pt-row-sub"><span data-sum-location>{{ item.location_label }}</span> · Masuk {{ item.starting_on|default:item.added_at|date:"j M" }}<span class="pt-sub-extra" data-sum-category{% if not item.category %} hidden{% endif %}>{{ item.get_category_display }}</span><span class="pt-sub-extra" data-sum-date hidden></span></p>
                 </div>
               </div>
               <div class="pt-row-actions c-act">
@@ -145,17 +145,17 @@
               <div class="edit-grid">
                 <div class="field full"><label for="edit-name-{{ item.pk }}">Nama bahan</label><input id="edit-name-{{ item.pk }}" data-edit-name value="{{ item.name }}" maxlength="255"></div>
                 <div class="field"><label for="edit-qty-{{ item.pk }}">Jumlah</label><input id="edit-qty-{{ item.pk }}" data-edit-quantity inputmode="decimal" value="{{ item.quantity|floatformat:'-6u' }}"></div>
-                <div class="field"><label for="edit-unit-{{ item.pk }}">Satuan</label><select id="edit-unit-{{ item.pk }}" data-edit-unit>{% for value, label in manual_unit_choices %}<option value="{{ value }}"{% if item.unit == value %} selected{% endif %}>{{ label }}</option>{% endfor %}{% if item.unit == "papan" or item.unit == "kotak" or item.unit == "pak" or item.unit == "bungkus" %}<option value="{{ item.unit }}" selected>{{ item.get_unit_display }}</option>{% endif %}</select></div>
-                <div class="field"><label for="edit-cat-{{ item.pk }}">Kategori</label><select id="edit-cat-{{ item.pk }}" data-edit-category><option value="">Belum ditentukan</option>{% for value, label in category_choices %}<option value="{{ value }}"{% if item.category == value %} selected{% endif %}>{{ label }}</option>{% endfor %}{% if item.category and item.category not in "sayur_buah,daging_seafood,tahu_tempe_kacang,beras_karbohidrat,bumbu_minyak,lainnya" %}<option value="{{ item.category }}" selected>{{ item.get_category_display }}</option>{% endif %}</select></div>
-                <div class="field"><label for="edit-loc-{{ item.pk }}">Lokasi simpan</label><select id="edit-loc-{{ item.pk }}" data-pantry-location>{% for value, label in location_choices %}<option value="{{ value }}"{% if item.display_location == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+                <div class="field"><label for="edit-unit-{{ item.pk }}">Satuan</label><select id="edit-unit-{{ item.pk }}" data-edit-unit data-options="ocr-unit-options"><option value="{{ item.unit }}" selected>{{ item.get_unit_display }}</option></select></div>
+                <div class="field"><label for="edit-cat-{{ item.pk }}">Kategori</label><select id="edit-cat-{{ item.pk }}" data-edit-category data-options="category-options"><option value="{{ item.category }}" selected>{{ item.get_category_display|default:"Belum ditentukan" }}</option></select></div>
+                <div class="field"><label for="edit-loc-{{ item.pk }}">Lokasi simpan</label><select id="edit-loc-{{ item.pk }}" data-pantry-location data-options="location-options"><option value="{{ item.display_location }}" selected>{{ item.location_label }}</option></select></div>
                 <div class="field"><label for="edit-exp-{{ item.pk }}">Perkiraan kedaluwarsa</label><input id="edit-exp-{{ item.pk }}" type="date" data-pantry-expiry value="{{ item.estimated_expires_on|date:'Y-m-d' }}"></div>
-                <div class="field"><label for="edit-src-{{ item.pk }}">Sumber tanggal</label><select id="edit-src-{{ item.pk }}" data-expiry-source>{% for value, label in expiry_choices %}<option value="{{ value }}"{% if item.expiry_source == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+                <div class="field"><label for="edit-src-{{ item.pk }}">Sumber tanggal</label><select id="edit-src-{{ item.pk }}" data-expiry-source data-options="expiry-source-options"><option value="{{ item.expiry_source }}" selected>{{ item.get_expiry_source_display }}</option></select></div>
                 <div class="field full">
                   <p class="edit-note" data-storage-feedback>{{ item.storage_message }}</p>
                   <details class="pantry-more">
                     <summary>Konversi untuk resep</summary>
                     <div class="edit-convert">
-                      <div class="field"><label for="edit-ing-{{ item.pk }}">Bahan katalog</label><select id="edit-ing-{{ item.pk }}" data-edit-ingredient><option value="">Belum terhubung</option>{% for ingredient in ingredients %}<option value="{{ ingredient.pk }}"{% if item.ingredient_id == ingredient.pk %} selected{% endif %}>{{ ingredient.name }}</option>{% endfor %}</select></div>
+                      <div class="field"><label for="edit-ing-{{ item.pk }}">Bahan katalog</label><select id="edit-ing-{{ item.pk }}" data-edit-ingredient data-options="ingredient-options"><option value="{{ item.ingredient_id|default_if_none:'' }}" selected>{{ item.ingredient.name|default:"Belum terhubung" }}</option></select></div>
                       <div class="field"><label for="edit-wt-{{ item.pk }}">Berat per 1 satuan (g, opsional)</label><input id="edit-wt-{{ item.pk }}" data-edit-weight inputmode="decimal" value="{{ item.pack_weight_g|default_if_none:''|unlocalize }}"></div>
                     </div>
                     {% if item.conversion_note %}<p class="edit-note">{{ item.conversion_note }}</p>{% endif %}
@@ -234,6 +234,12 @@
     </dialog>
 
     <select id="ocr-unit-options" hidden aria-hidden="true" tabindex="-1"><option value="">Pilih satuan</option>{% for value, label in manual_unit_choices %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select>
+
+    {# Baris stok hanya memuat pilihan terpilih; pantry.js menyalin daftar lengkap ini saat panel Ubah dibuka. #}
+    <select id="category-options" hidden aria-hidden="true" tabindex="-1"><option value="">Belum ditentukan</option>{% for value, label in category_choices %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select>
+    <select id="location-options" hidden aria-hidden="true" tabindex="-1">{% for value, label in location_choices %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select>
+    <select id="expiry-source-options" hidden aria-hidden="true" tabindex="-1">{% for value, label in expiry_choices %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select>
+    <select id="ingredient-options" hidden aria-hidden="true" tabindex="-1"><option value="">Belum terhubung</option>{% for ingredient in ingredients %}<option value="{{ ingredient.pk }}">{{ ingredient.name }}</option>{% endfor %}</select>
 
     {% include 'pantry/partials/receipt_guide.html' %}
   </main>

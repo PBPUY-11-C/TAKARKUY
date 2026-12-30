@@ -3,6 +3,7 @@ from decimal import Decimal
 from django import forms
 
 from apps.login.choices import ALLERGEN_CHOICES
+from apps.pantry.forms import StrictDateField
 
 
 class PlannerForm(forms.Form):
@@ -147,7 +148,7 @@ class PlanMetadataForm(forms.Form):
             "max_length": "Judul maksimal 100 karakter.",
         },
     )
-    starts_on = forms.DateField(
+    starts_on = StrictDateField(
         label="Tanggal mulai",
         required=False,
         error_messages={"invalid": "Format tanggal mulai tidak valid."},

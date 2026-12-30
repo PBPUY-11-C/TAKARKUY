@@ -15,6 +15,9 @@ MAX_IMAGE_BYTES = 10 * 1024 * 1024
 # 1800 px sudah cukup untuk membaca teks struk.
 AI_MAX_SIDE = 1800
 AI_SHRINK_ABOVE_BYTES = 1_000_000
+# Ukuran berkas tidak membatasi memori: PNG 230 KB bisa berisi 81 megapiksel (4 byte per piksel).
+MAX_PIXELS = 64_000_000
+MAX_DECODED_PIXELS = 16_000_000
 ALLOWED_UNITS = {"g", "kg", "ml", "liter", "buah", "butir", "ikat", "pack", "botol"}
 NON_ITEM = re.compile(
     r"\b(?:sub\s*total|total|diskon|potongan|voucher|pajak|ppn|dpp|pembayaran|tunai|kembali|"
@@ -125,6 +128,25 @@ def clean_items(payload, catalog=None):
     return items
 
 
+def too_many_pixels(image):
+    """True bila mendekode foto ini bisa menghabiskan memori server; hanya header yang dibaca.
+
+    Foto JPEG kamera dikecilkan saat didekode, jadi 50 megapiksel tetap boleh. PNG, WebP, dan JPEG
+    progresif harus dimuat penuh sehingga batasnya lebih rendah.
+    """
+    try:
+        with Image.open(BytesIO(image)) as source:
+            if source.width * source.height > MAX_PIXELS:
+                return True
+            if not source.info.get("progressive"):
+                source.draft("RGB", (AI_MAX_SIDE, AI_MAX_SIDE))
+            return source.width * source.height > MAX_DECODED_PIXELS
+    except Image.DecompressionBombError:
+        return True
+    except (UnidentifiedImageError, OSError, ValueError):
+        return False
+
+
 def shrink_for_ai(image, mime_type):
     """Memperkecil foto besar (> 1 MB atau sisi > 1800 px) menjadi JPEG 1800 px sebelum dikirim ke AI.
 
@@ -136,8 +158,10 @@ def shrink_for_ai(image, mime_type):
                 return image, mime_type
             # draft() membuat JPEG didekode langsung di skala kecil sehingga hemat memori.
             source.draft("RGB", (AI_MAX_SIDE, AI_MAX_SIDE))
-            photo = ImageOps.exif_transpose(source).convert("RGB")
+            # Dikecilkan dulu: exif_transpose dan convert masing-masing membuat salinan seukuran foto.
+            photo = source if source.mode in {"L", "RGB", "RGBA"} else source.convert("RGB")
             photo.thumbnail((AI_MAX_SIDE, AI_MAX_SIDE))
+            photo = ImageOps.exif_transpose(photo).convert("RGB")
             output = BytesIO()
             photo.save(output, "JPEG", quality=85, optimize=True)
     except (UnidentifiedImageError, OSError, ValueError, Image.DecompressionBombError):
@@ -164,7 +188,8 @@ def gemini_read_receipt(image, mime_type):
                     }
                 },
             ],
-            timeout=25,
+            # 45 detik per model; totalnya di bawah batas APK (100 detik) dan gunicorn (120 detik).
+            timeout=90,
             generation_config={
                 "responseSchema": {
                     "type": "OBJECT",
@@ -195,7 +220,7 @@ def gemini_read_receipt(image, mime_type):
         raise ReceiptOCRUnavailable("Gemini receipt OCR failed") from exc
 
 
-def complete_photo_items(items, user, session_id):
+def complete_photo_items(items, user):
     """Melengkapi kode bahan hasil foto secara lokal, tanpa panggilan provider kedua.
 
     Hanya kecocokan dari model vision yang dicache; sisanya dicocokkan via raw lalu nama, tanpa LLM.
@@ -215,14 +240,14 @@ def complete_photo_items(items, user, session_id):
     missing = [item for item in items if not item["ingredient_code"]]
     if missing:
         matches, _ = resolve_names(
-            [item["raw"] for item in missing], session_id, user=user, allow_llm=False
+            [item["raw"] for item in missing], user=user, allow_llm=False
         )
         for item, match in zip(missing, matches):
             item["ingredient_code"] = match["ingredient_code"]
         still_missing = [item for item in missing if not item["ingredient_code"]]
         if still_missing:
             matches, _ = resolve_names(
-                [item["name"] for item in still_missing], session_id, user=user, allow_llm=False
+                [item["name"] for item in still_missing], user=user, allow_llm=False
             )
             for item, match in zip(still_missing, matches):
                 item["ingredient_code"] = match["ingredient_code"]

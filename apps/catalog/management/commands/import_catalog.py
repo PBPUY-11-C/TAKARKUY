@@ -1,6 +1,8 @@
 """Pembaruan katalog terkendali dari fixture dengan primary key yang stabil."""
 
+import hashlib
 import json
+from collections import defaultdict
 from pathlib import Path
 
 from django.apps import apps
@@ -10,6 +12,7 @@ from django.db import transaction
 from django.db.models import Q
 
 from apps.catalog.aggregation import rebuild_allergens, suspend_aggregation
+from apps.catalog.models import CatalogImport
 
 
 class Command(BaseCommand):
@@ -24,7 +27,14 @@ class Command(BaseCommand):
         parser.add_argument(
             "--sync-generated-relations",
             action="store_true",
-            help="Remove obsolete generated ingredient/tag links on imported catalog recipes only; preserve user-source rows.",
+            help="Remove prices that left the fixture and obsolete generated ingredient/tag links "
+            "on imported catalog recipes; preserve user-source rows.",
+        )
+        parser.add_argument(
+            "--if-changed",
+            action="store_true",
+            help="Skip when this exact fixture was the last one imported with "
+            "--sync-generated-relations.",
         )
 
     @transaction.atomic
@@ -36,8 +46,19 @@ class Command(BaseCommand):
         if not path.is_file():
             raise CommandError(f"Fixture tidak ditemukan: {path}")
         try:
-            records = json.loads(path.read_text(encoding="utf-8"))
-        except (OSError, ValueError) as exc:
+            content = path.read_bytes()
+        except OSError as exc:
+            raise CommandError(f"Fixture tidak dapat dibaca: {exc}") from exc
+        fingerprint = hashlib.sha256(content).hexdigest()
+        # Baris ini dikunci sampai transaksi selesai, jadi impor kedua menunggu lalu melihat hasilnya.
+        CatalogImport.objects.get_or_create(pk=1)
+        last_import = CatalogImport.objects.select_for_update().get(pk=1)
+        if options["if_changed"] and last_import.fingerprint == fingerprint:
+            self.stdout.write("Katalog sudah sesuai fixture; impor dilewati.")
+            return
+        try:
+            records = json.loads(content)
+        except ValueError as exc:
             raise CommandError(f"Fixture tidak dapat dibaca: {exc}") from exc
         if not isinstance(records, list):
             raise CommandError("Fixture harus berupa daftar JSON.")
@@ -80,14 +101,14 @@ class Command(BaseCommand):
                         f"{name} (maksimal {field.max_length} karakter)."
                     )
         seen_recipes, promoted_recipes = set(), set()
+        current_recipes = apps.get_model("catalog.recipe").objects.in_bulk()
+        # Satu upsert hanya bisa menulis kolom yang sama, jadi baris dikelompokkan per kolom.
+        batches = defaultdict(list)
         for item in records:
-            label = item.get("model")
-            if label not in allowed:
-                raise CommandError(f"Model tidak dikenal: {label}")
-            model = apps.get_model(label)
+            label = item["model"]
             values = item["fields"].copy()
             if label == "catalog.recipe":
-                current = model.objects.filter(pk=item["pk"]).first()
+                current = current_recipes.get(item["pk"])
                 if current is None:
                     values.setdefault(
                         "instruction_status",
@@ -115,16 +136,28 @@ class Command(BaseCommand):
             for key in ("ingredient", "recipe"):
                 if key in values:
                     values[key + "_id"] = values.pop(key)
-            model.objects.update_or_create(pk=item["pk"], defaults=values)
+            batches[label, tuple(sorted(values))].append((item["pk"], values))
             if label == "catalog.recipe":
                 seen_recipes.add(item["pk"])
                 if item["fields"].get("is_plannable") is True:
                     promoted_recipes.add(item["pk"])
+        for (label, columns), rows in batches.items():
+            model = apps.get_model(label)
+            # Tanpa kolom yang ditulis (misal panduan tim dipertahankan), baris lama dibiarkan.
+            on_conflict = (
+                {"update_conflicts": True, "unique_fields": ["pk"], "update_fields": columns}
+                if columns
+                else {"ignore_conflicts": True}
+            )
+            model.objects.bulk_create(
+                [model(pk=pk, **values) for pk, values in rows], batch_size=500, **on_conflict
+            )
         tag_model = apps.get_model("catalog.recipetag")
         generated = (
             Q(source__startswith="TAKARKUY")
             | Q(source__startswith="TheMealDB API")
             | Q(source__startswith="Kaggle")
+            | Q(source__startswith="Mendeley Data")
         )
         discovery_tags = tag_model.objects.filter(
             generated | Q(source=""),
@@ -138,6 +171,13 @@ class Command(BaseCommand):
                 apps.get_model(label).objects.filter(generated, recipe_id__in=seen_recipes).exclude(
                     pk__in=desired
                 ).delete()
+            # Tabel harga hanya diisi dari fixture. Baris lama dibuang supaya harga yang ditarik
+            # kembali (revert) tidak tetap dipakai planner karena tanggalnya lebih baru.
+            prices = [item["pk"] for item in records if item["model"] == "catalog.ingredientprice"]
+            if prices:
+                apps.get_model("catalog.ingredientprice").objects.exclude(pk__in=prices).delete()
+        last_import.fingerprint = fingerprint if options["sync_generated_relations"] else ""
+        last_import.save()
         if options["deactivate_missing_recipes"]:
             apps.get_model("catalog.recipe").objects.exclude(pk__in=seen_recipes).update(
                 is_active=False

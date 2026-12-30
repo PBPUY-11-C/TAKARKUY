@@ -371,6 +371,7 @@ class DatasetEstimationTests(SimpleTestCase):
         with (
             patch.object(build_final, "read_csv", side_effect=read),
             patch.object(build_final, "write_csv"),
+            patch.object(build_final, "apply_corrections"),
         ):
             recipes, links, tags, _ = build_final.build_recipes(items, prices)
         promoted = [r for r in recipes if r["recipe_code"] == "RCP-TMDB-53281"]
@@ -503,6 +504,7 @@ class CatalogImportTests(TestCase):
         other = Recipe.objects.create(recipe_code="RCP-OTHER", name="B", source="TAKARKUY")
         for pk, parent, source in [
             ("RIN-OLD", recipe, "TAKARKUY estimasi"),
+            ("RIN-OLD-MDL", recipe, "Mendeley Data, Purwanto et al. v3 (CC BY 4.0)"),
             ("RIN-USER", recipe, "Pengguna"),
             ("RIN-OTHER", other, "TAKARKUY"),
         ]:

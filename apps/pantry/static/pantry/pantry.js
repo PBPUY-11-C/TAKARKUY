@@ -56,6 +56,24 @@ function stopScanEstimate() {
   meterTimer = null;
 }
 
+// fetch JSON untuk semua aksi Pantry; putus koneksi atau balasan non-JSON (mis. halaman 403 saat sesi
+// berganti di tab lain) menjadi pesan yang bisa ditindaklanjuti, bukan error parser.
+async function requestJson(url, options = {}) {
+  let response;
+  try {
+    response = await fetch(url, { credentials: "same-origin", ...options });
+  } catch (_) {
+    throw new Error("Koneksi terputus. Periksa internetmu lalu coba lagi, ya.");
+  }
+  try {
+    return { response, data: await response.json() };
+  } catch (_) {
+    throw new Error(response.status === 403
+      ? "Sesi halaman ini sudah habis. Muat ulang halaman lalu coba lagi, ya."
+      : "Ada kendala di sistem kami. Muat ulang halaman lalu coba lagi, ya.");
+  }
+}
+
 // Menampilkan pesan status di elemen; class "error" dipasang bila isError true.
 function feedback(element, message, isError = false) {
   element.textContent = message;
@@ -216,13 +234,11 @@ function showDraftItems(rows, {photoAttempted = false, photoSucceeded = false} =
 async function readWithGemini(file) {
   const form = new FormData();
   form.append("image", file);
-  const response = await fetch("/pantry/ocr-fallback/", {
+  const { response, data } = await requestJson("/pantry/ocr-fallback/", {
     method: "POST",
     headers: { "X-CSRFToken": csrfToken },
-    credentials: "same-origin",
     body: form,
   });
-  const data = await response.json();
   if (!response.ok) throw new Error(data.error || "Pemindaian cadangan gagal.");
   if (!Array.isArray(data.items)) throw new Error("Hasil pemindaian cadangan tidak valid.");
   return data.items;
@@ -307,7 +323,7 @@ fileInput.addEventListener("change", async () => {
     let photoAttempted = false;
     let fallbackEmpty = false;
     let fallbackError = null;
-    // AI (GATER/Gemini) dipakai lebih dulu karena merapikan nama dan membuang baris non-barang;
+    // AI Gemini dipakai lebih dulu karena merapikan nama dan membuang baris non-barang;
     // Tesseract.js menjadi cadangan saat AI mati, gagal, kosong, atau kuotanya habis.
     if (geminiFallbackEnabled) {
       photoAttempted = true;
@@ -415,19 +431,13 @@ const actionKey = createActionKeyStore();
 
 // Menyimpan item ke server dengan operation_key idempoten; melempar error validasi pertama.
 async function saveItems(items, source) {
-  const response = await fetch("/pantry/items/", {
+  const { response, data } = await requestJson("/pantry/items/", {
     method: "POST",
     headers: { "Content-Type": "application/json", "X-CSRFToken": csrfToken },
-    credentials: "same-origin",
     body: JSON.stringify({ source, items, operation_key: actionKey(`create-${source}`, {source, items}) }),
   });
-  const data = await response.json().catch(() => {
-    throw new Error("Ada kendala di sistem kami. Muat ulang halaman lalu coba lagi, ya.");
-  });
   if (!response.ok) {
-    const firstRow = Object.values(data.rows || {})[0] || {};
-    const firstFieldErrors = Object.values(firstRow)[0] || [];
-    throw new Error(firstFieldErrors[0]?.message || data.error || "Bahan gagal disimpan. Coba lagi, ya.");
+    throw new Error(data.error || "Bahan gagal disimpan. Coba lagi, ya.");
   }
   return data;
 }
@@ -545,7 +555,7 @@ function parseIsoDate(value) {
   return match ? new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3])) : null;
 }
 
-// Menentukan warna dan label badge kedaluwarsa: lewat (bad), 0 s.d. 3 hari (warn), sisanya ok.
+// Menentukan warna dan label badge kedaluwarsa: lewat (bad), 0 s.d. 7 hari (warn, sama dengan SOON_DAYS di server), sisanya ok.
 function expiryBadge(value) {
   const target = parseIsoDate(value);
   if (!target) return { tone: "unknown", label: "Tanpa tanggal" };
@@ -554,7 +564,7 @@ function expiryBadge(value) {
   const days = Math.round((target - today) / MS_PER_DAY);
   if (days < 0) return { tone: "bad", label: "Kedaluwarsa" };
   if (days === 0) return { tone: "warn", label: "Hari ini" };
-  if (days <= 3) return { tone: "warn", label: `${days} hari lagi` };
+  if (days <= 7) return { tone: "warn", label: `${days} hari lagi` };
   return { tone: "ok", label: `Segar · ${days} hari` };
 }
 
@@ -587,6 +597,7 @@ function refreshSummary(row) {
   get("[data-sum-location]").textContent = selectedText(get("[data-pantry-location]"));
 
   const expiry = get("[data-pantry-expiry]").value;
+  row.dataset.expiryDate = expiry;
   const badge = expiryBadge(expiry);
   const badgeNode = get("[data-sum-badge]");
   badgeNode.className = `exp-badge ${badge.tone}`;
@@ -598,11 +609,22 @@ function refreshSummary(row) {
   dateNode.hidden = !date;
 }
 
+// Melengkapi pilihan select dari daftar bersama; pilihan lama yang tidak ada di daftar tetap dipertahankan.
+function fillOptions(select) {
+  const current = select.options[0];
+  for (const option of document.getElementById(select.dataset.options).options) {
+    // Satuan wajib diisi, jadi baris "Pilih satuan" yang kosong tidak ikut disalin.
+    if (option.value === current.value || (!option.value && "editUnit" in select.dataset)) continue;
+    select.append(option.cloneNode(true));
+  }
+  delete select.dataset.options;
+}
+
 const pantryStorage = JSON.parse(document.getElementById("pantry-storage-data").textContent);
 document.querySelectorAll("[data-pantry-item]").forEach((row) => {
   const button = row.querySelector(".save-pantry-details");
   const deleteButton = row.querySelector(".delete-pantry-item");
-  const rowFeedback = row.querySelector(".row-feedback");
+  const rowFeedback = row.querySelector(".pantry-edit .row-feedback");
   const locationInput = row.querySelector("[data-pantry-location]");
   const expiryInput = row.querySelector("[data-pantry-expiry]");
   const storageFeedback = row.querySelector("[data-storage-feedback]");
@@ -636,14 +658,15 @@ document.querySelectorAll("[data-pantry-item]").forEach((row) => {
   }
   // Menyimpan snapshot nilai form agar bisa dibatalkan, lalu membuka panel dan fokus ke nama.
   function openEdit() {
+    panel.querySelectorAll("select[data-options]").forEach(fillOptions);
     snapshot = editControls().map((control) => control.value);
     storageSnapshot = storageFeedback.textContent;
     feedback(rowFeedback, "");
     setPanel(true);
     row.querySelector("[data-edit-name]").focus();
   }
-    // Mengembalikan nilai form dari snapshot, mereset mode kedaluwarsa, lalu menutup panel.
-    function cancelEdit() {
+  // Mengembalikan nilai form dari snapshot, mereset mode kedaluwarsa, lalu menutup panel.
+  function cancelEdit() {
     if (snapshot) editControls().forEach((control, index) => { control.value = snapshot[index]; });
     expiryMode = "";
     renamed = false;
@@ -692,21 +715,19 @@ document.querySelectorAll("[data-pantry-item]").forEach((row) => {
       location, estimated_expires_on: expiryInput.value, expiry_mode: expiryMode,
       expiry_source: sourceInput.value, version: Number(row.dataset.version),
       name: row.querySelector("[data-edit-name]").value,
-      quantity: row.querySelector("[data-edit-quantity]").value,
+      quantity: quantityInput.value.trim().replace(",", "."),
       unit: row.querySelector("[data-edit-unit]").value,
       category: row.querySelector("[data-edit-category]").value,
       ingredient_code: row.querySelector("[data-edit-ingredient]").value,
-      pack_weight_g: row.querySelector("[data-edit-weight]").value,
+      pack_weight_g: row.querySelector("[data-edit-weight]").value.trim().replace(",", "."),
     };
     if (renamed && !changes.ingredient_code) delete changes.ingredient_code;
     try {
-      const response = await fetch(`/pantry/items/${row.dataset.pantryItem}/`, {
+      const { response, data } = await requestJson(`/pantry/items/${row.dataset.pantryItem}/`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json", "X-CSRFToken": csrfToken },
-        credentials: "same-origin",
         body: JSON.stringify({ ...changes, operation_key: actionKey(`edit-${row.dataset.pantryItem}`, changes) }),
       });
-      const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Perubahan gagal disimpan. Coba lagi, ya.");
       row.dataset.version = data.version;
       sourceInput.value = data.expiry_source;
@@ -717,8 +738,17 @@ document.querySelectorAll("[data-pantry-item]").forEach((row) => {
       feedback(rowFeedback, "");
       refreshSummary(row);
       setPanel(false);
-      updateStockView();
+      if (!(currentQuantity() > 0)) {
+        row.remove();
+        updateStockView();
+        window.TakarKuy?.toast(`${changes.name} habis dan dipindahkan ke riwayat stok habis.`, "success");
+        if (!document.querySelector("[data-pantry-item]")) window.location.reload();
+        return;
+      }
       toggle.focus();
+      // Terapkan lagi filter kedaluwarsa dan lokasi karena tanggal atau lokasi bisa berubah.
+      updateStockView();
+      document.getElementById("expiry-filter")?.dispatchEvent?.(new Event("change"));
       feedback(summaryFeedback, "Tersimpan");
       setTimeout(() => feedback(summaryFeedback, ""), 4000);
     } catch (error) {
@@ -753,12 +783,12 @@ document.querySelectorAll("[data-pantry-item]").forEach((row) => {
   row.querySelector(".pantry-history").addEventListener("click", async () => {
     const output = row.querySelector("[data-history-output]");
     try {
-      const response = await fetch(`/pantry/items/${row.dataset.pantryItem}/movements/`, {credentials: "same-origin"});
-      const data = await response.json();
+      const { response, data } = await requestJson(`/pantry/items/${row.dataset.pantryItem}/movements/`);
       if (!response.ok) throw new Error("Riwayat tidak tersedia.");
+      const amount = (value) => Number(value).toLocaleString("id-ID", { maximumFractionDigits: 3 });
       output.replaceChildren(...data.movements.map((entry) => {
         const line = document.createElement("p");
-        line.textContent = `${new Date(entry.created_at).toLocaleString("id-ID")} · ${entry.kind}: ${entry.before} → ${entry.after}`;
+        line.textContent = `${new Date(entry.created_at).toLocaleString("id-ID")} · ${entry.kind}: ${amount(entry.before)} → ${amount(entry.after)}`;
         return line;
       }));
       output.hidden = !output.hidden;
@@ -777,13 +807,11 @@ document.querySelectorAll("[data-pantry-item]").forEach((row) => {
     deleteButton.disabled = true;
     feedback(rowFeedback, "Menghapus…");
     try {
-      const response = await fetch(`/pantry/items/${row.dataset.pantryItem}/delete/`, {
+      const { response, data } = await requestJson(`/pantry/items/${row.dataset.pantryItem}/delete/`, {
         method: "DELETE",
         headers: { "Content-Type": "application/json", "X-CSRFToken": csrfToken },
-        credentials: "same-origin",
         body: JSON.stringify({ version: Number(row.dataset.version), operation_key: actionKey(`delete-${row.dataset.pantryItem}`, {version: Number(row.dataset.version)}) }),
       });
-      const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Bahan gagal dihapus. Coba lagi, ya.");
       row.remove();
       updateStockView();

@@ -4,7 +4,7 @@ RCP-KAGGLE-4469586,Ayam Teriyaki,bahasa Indonesia
 RCP-KAGGLE-4472147,Ayam Bumbu Rempah Pedas,sumber tidak memakai kecap
 RCP-KAGGLE-4466395,Sup Ayam Garang Asem,ejaan baku
 RCP-KAGGLE-4471637,Ayam Panggang Saus Kecap,ejaan baku
-RCP-KAGGLE-4471562,Ayam Dada Goreng Tepung,beda dengan Ayam Goreng Tepung (potongan utuh)
+RCP-KAGGLE-4471562,Dada Ayam Goreng Tepung,audit resep: nama mengikuti bahan yang dipakai
 RCP-KAGGLE-4448850,Ayam Goreng Tepung,nama jelas
 RCP-KAGGLE-4469261,Ayam Goreng Tanpa Tulang,nama jelas
 RCP-KAGGLE-4470089,Ayam Kecap Cabai Hijau,tanda baca dan ejaan
@@ -12,7 +12,7 @@ RCP-TMDB-53076,Roti Telur Dadar,bahasa Indonesia
 RCP-TMDB-53281,Kefta Bola Daging ala Aljazair,bahasa Indonesia
 RCP-TMDB-53092,Tumis Buncis Minyak Zaitun ala Suriah,bahasa Indonesia
 RCP-TMDB-53288,Salad Paprika ala Aljazair,bahasa Indonesia
-RCP-MDL-0009,Tumis Terong Tempe Tomat,nama Prancis diganti nama Indonesia sesuai bahan
+RCP-MDL-0009,Tumis Terong Tempe Telur Tomat,audit resep: nama mengikuti bahan yang dipakai
 RCP-MDL-0023,Nasi Gurih Santan,nama kontradiktif (nasi kuning tanpa kunyit)
 RCP-MDL-0024,Balado Udang Kentang Petai,kata pengantar
 RCP-MDL-0032,exclude,duplikat Telur Balado
@@ -44,7 +44,7 @@ RCP-MDL-0174,Pepes Tahu,kata pengantar
 RCP-MDL-0181,Plecing Kangkung,ejaan dan kata pengantar
 RCP-MDL-0202,Ikan Pindang Saus Tomat,ejaan baku
 RCP-MDL-0384,Pindang Tongkol Kuah Tomat,nama jelas
-RCP-MDL-0203,Balado Hati Ayam Kentang,nama jelas
+RCP-MDL-0203,Balado Ati Ampela Kentang,audit resep: nama mengikuti bahan yang dipakai
 RCP-MDL-0220,exclude,duplikat Rendang Daging Sapi
 RCP-MDL-1093,exclude,duplikat Rendang Daging Sapi
 RCP-MDL-0227,Soto Ayam Kuning,kata pengantar
@@ -81,7 +81,7 @@ RCP-MDL-0292,Ayam Bakar Padang,judul sumber memuat nama hidangan setelah koma
 RCP-MDL-0296,Sambal Tempe,kata promosi
 RCP-MDL-0627,exclude,duplikat Sambal Tempe
 RCP-MDL-1263,Sambal Tempe Kukus,nama pribadi
-RCP-MDL-0779,Sambal Teri Tempe Medan,nama ringkas
+RCP-MDL-0779,Sambal Teri Medan Tempe,audit resep: nama mengikuti bahan yang dipakai
 RCP-MDL-0298,Pindang Patin Kuning,nama ringkas
 RCP-MDL-0638,Pindang Patin,nama ringkas
 RCP-MDL-0691,exclude,duplikat Pindang Patin
@@ -98,7 +98,7 @@ RCP-MDL-0347,Nasi Kuning Telur Masak Habang,nama daerah dijelaskan
 RCP-MDL-0348,Ikan Pindang Masak Merah Kemangi,nama jelas
 RCP-MDL-0355,Nasi Liwet Sunda,nama alat masak
 RCP-MDL-0365,Pindang Tongkol Santan,nama ringkas
-RCP-MDL-0367,Ikan Pindang Pedas,nama ringkas
+RCP-MDL-0367,Tongkol Bumbu Pedas,audit resep: nama mengikuti bahan yang dipakai
 RCP-MDL-0368,Pindang Tongkol Asam Padeh,nama ringkas
 RCP-MDL-0689,exclude,duplikat Pindang Tongkol Asam Padeh
 RCP-MDL-0370,exclude,lontong polos bukan menu lengkap
@@ -152,7 +152,7 @@ RCP-MDL-0899,Nasi Bakar Tongkol,nama ringkas
 RCP-MDL-0900,Ayam Tumis Sambal,kata promosi
 RCP-MDL-0948,Semur Ayam Tahu Kentang,nama ringkas
 RCP-MDL-1001,exclude,"minyak cabai, bukan lauk"
-RCP-MDL-1004,Sambal Jengkol Kacang,tanda baca
+RCP-MDL-1004,Sambal Jengkol Kacang Panjang,audit resep: nama mengikuti bahan yang dipakai
 RCP-MDL-1010,Ayam Betutu Bali,nama ringkas
 RCP-MDL-1027,Pepes Tahu Telur,nama ringkas
 RCP-MDL-1071,exclude,"minuman, bukan lauk"
@@ -167,7 +167,7 @@ RCP-MDL-1216,Pepes Tahu Udang,nama pribadi
 RCP-MDL-1237,Kare Ayam Jawa Timur,nama ringkas
 RCP-MDL-1310,Ayam Sambal Hijau,ejaan baku
 RCP-MDL-1333,Sate Lilit Ayam,nama ringkas
-RCP-MDL-1364,Terong Bakar Sambal Limau Kuit (Tarung Babanam),nama daerah dijelaskan
+RCP-MDL-1364,Terong Bakar Sambal Jeruk Nipis (Tarung Babanam),audit resep: nama mengikuti bahan yang dipakai
 RCP-MDL-1368,Pepes Manis Ikan Patin (Pais Iwak),nama daerah dijelaskan
 RCP-MDL-0039,Gulai Kuning Ikan Patin,ejaan
 RCP-MDL-0875,Celimpungan Pempek Dos,ejaan
@@ -251,3 +251,7 @@ RCP-MDL-0956,exclude,duplikat Telur Balado; kode lama dipertahankan
 RCP-MDL-1343,nonaktif,porsi sumber 1 tidak sesuai 1 ekor ayam dan bumbunya; ada Ayam Woku Manado/Kemangi
 RCP-MDL-0001,exclude,duplikat Balado Udang Kentang Petai
 RCP-MDL-0837,Ayam Katsu,nama ringkas
+RCP-MDL-1284,Ayam Goreng Balado Jengkol,audit resep: nama mengikuti bahan yang dipakai
+RCP-MDL-0621,Tongkol Bumbu Kecap,audit resep: nama mengikuti bahan yang dipakai
+RCP-MDL-0224,Tongkol Suwir Bumbu Iris,audit resep: nama mengikuti bahan yang dipakai
+RCP-MDL-0680,Oseng Tongkol,audit resep: nama mengikuti bahan yang dipakai

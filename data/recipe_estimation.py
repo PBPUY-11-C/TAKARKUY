@@ -750,9 +750,8 @@ def estimate_candidates(root, items, prices):
             meal = "makan_siang"
         if not candidate["instructions"].strip():
             errors.append("langkah memasak belum tersedia")
-        instructions = (
-            candidate["instructions"] if lang == "en" else authored_steps(candidate["name"])
-        )
+        # Langkah resep Indonesia diisi dari authored_instructions.json.
+        instructions = candidate["instructions"] if lang == "en" else ""
         reason = "; ".join(dict.fromkeys(errors))
         updates.append(
             dict(
@@ -791,18 +790,6 @@ def estimate_candidates(root, items, prices):
             )
         )
     return updates, audit
-
-
-def authored_steps(name):
-    """Memilih langkah masak generik tulisan TAKARKUY sesuai teknik di judul (bakar, sup, goreng)."""
-    title = normalize(name)
-    if "bakar" in title or "panggang" in title or "oven" in title:
-        return "Siapkan bahan sesuai takaran estimasi. Haluskan bumbu dan lumuri ayam; masak hingga matang, lalu panggang hingga bumbu meresap. Pastikan bagian terdalam ayam matang."
-    if any(x in title for x in ("sup", "sop", "soto", "semur", "ungkep", "rebus")):
-        return "Siapkan dan potong bahan. Tumis bumbu hingga harum, tambahkan ayam dan air; masak hingga ayam matang dan empuk. Tambahkan bahan pelengkap sesuai daftar. Sesuaikan rasa sebelum disajikan."
-    if "goreng" in title or "geprek" in title:
-        return "Siapkan ayam dan bumbu; jika ada tepung/telur dalam daftar, gunakan sebagai pelapis. Masak ayam hingga bagian terdalam matang; tiriskan dan sajikan dengan bumbu atau sambal sesuai daftar bahan."
-    return "Siapkan bahan dan haluskan bumbu. Tumis bumbu hingga harum; tambahkan ayam dan masak sampai bagian terdalam matang. Tambahkan bahan pelengkap sesuai daftar, sesuaikan rasa, lalu sajikan."
 
 
 def unique_rows(rows, key):

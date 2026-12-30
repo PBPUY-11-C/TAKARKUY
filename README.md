@@ -76,9 +76,9 @@ TAKARKUY bertujuan mendukung pola konsumsi pangan yang terencana, efisien secara
 
 **PIC:** Rajendra Akbar Mahdiansyah
 
-- **Input bahan:** foto struk dibaca dengan Tesseract.js (AI lewat GATER sebagai cadangan bila diaktifkan dan hasilnya kurang yakin), dilengkapi panduan foto struk yang bisa dipindai. Bahan juga bisa diinput manual atau dimasukkan dari daftar belanja Modul 1. Hasil pindai selalu bisa diperiksa dan diedit sebelum disimpan.
+- **Input bahan:** foto struk dibaca AI Gemini; Tesseract.js menjadi cadangan bila AI belum diaktifkan, gagal, atau kuotanya habis. Ada panduan foto struk yang bisa dipindai. Bahan juga bisa diinput manual atau dimasukkan dari daftar belanja Modul 1. Hasil pindai selalu bisa diperiksa dan diedit sebelum disimpan.
 - **Virtual Pantry:** tabel stok (berupa kartu di HP) dengan filter sudah kedaluwarsa, 7 hari ke depan, dan tanggal belum diketahui. Perkiraan kedaluwarsa dihitung dari lokasi simpan dan acuan masa simpan, dan setiap bahan punya riwayat perubahan.
-- **Bumbu dapur yang dilacak:** pengguna memilih bumbu yang ikut dicatat dan dikurangi saat memasak.
+- **Bumbu dapur yang dilacak:** pengguna memilih bumbu yang ikut dihitung saat resep dicocokkan dengan stok.
 - **Integrasi:** stok Pantry dipakai Modul 1 saat menyusun rencana dan Modul 4 untuk menandai ketersediaan bahan pada resep.
 - **Data yang dipegang:** `PantryItem`, `PantryMovement`, `PantryOperation`, `ShelfLifeEstimate`, `NameResolution`, `PantryNameCorrection`, `PantryLLMUsage`.
 - **Halaman:** 1 halaman berisi panel pindai struk, input manual, tabel stok, dan bumbu yang dilacak.
@@ -184,7 +184,7 @@ Total aplikasi **11 halaman**, ditambah halaman error (403, 404, 500) dan mainte
 | API | Modul | Kegunaan dan penanganan data |
 | --- | --- | --- |
 | [OpenStreetMap](https://www.openstreetmap.org/) — Nominatim dan Overpass | 5 (Dashboard) | Mencari pasar tradisional terdekat dari lokasi pengguna. Hasil disimpan di cache server 7 hari, dibatasi kuota per akun, dan memakai timeout. Jika server OSM gagal, daftar pasar kurasi tetap tampil. |
-| GATER (gateway AI format OpenAI; model `gemini-3.8-flash` untuk foto dan `deepseek-v4-flash` untuk teks) | 2 (Pantry) | Cadangan OCR struk dan pencocokan nama bahan, hanya dipanggil saat Tesseract.js kurang yakin (web) atau saat Pindai Struk (mobile). Hasil di-cache 30 hari dan dibatasi kuota harian per akun. Gemini API langsung tetap didukung sebagai alternatif (`PANTRY_LLM_PROVIDER=gemini`). Tanpa API key, Pantry tetap berjalan dengan Tesseract.js dan input manual. |
+| [Gemini API](https://ai.google.dev/gemini-api/docs) (`gemini-3.1-flash-lite` untuk foto, `gemini-3.5-flash-lite` untuk teks; keduanya saling menjadi cadangan) | 2 (Pantry) | Membaca foto struk, mencocokkan nama bahan, dan memperkirakan masa simpan. Hasil pencocokan di-cache 30 hari dan pemakaian dibatasi kuota harian per akun. Tanpa API key, Pantry tetap berjalan dengan Tesseract.js dan input manual. |
 | [TheMealDB API](https://www.themealdb.com/docs_api_guide.php) | 4 (Recipe Book) | Sumber kandidat resep internasional saat membangun katalog. Data dikurasi dan disimpan ke database, sehingga aplikasi tidak memanggil API ini saat berjalan. |
 
 Rincian cara kerja, pengaturan, sumber dataset, dan lisensinya ada di [DATA_API.md](DATA_API.md).
@@ -241,11 +241,10 @@ Buka `http://127.0.0.1:8000/`. Secara lokal aplikasi memakai SQLite dan tidak me
 | `PRODUCTION` | `true` di PWS: memakai PostgreSQL, mematikan `DEBUG`, dan mengaktifkan cookie aman. |
 | `DJANGO_SECRET_KEY` | Wajib saat `PRODUCTION=true`. |
 | `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT`, `SCHEMA` | Koneksi PostgreSQL saat produksi. |
-| `PANTRY_LLM_PROVIDER` | Provider AI Pantry: `gater` (dipakai di PWS) atau `gemini`. Kosong = AI mati, Pantry memakai Tesseract.js dan input manual. |
-| `GATER_API_KEY`, `GATER_BASE_URL` | Kunci dan alamat GATER (bawaan `https://api.gater.ai.id/v1`). Dipakai bila provider `gater`. |
-| `PANTRY_LLM_MODEL`, `PANTRY_LLM_TEXT_MODEL` | Model untuk foto struk (kami memakai `gemini-3.8-flash`) dan, khusus GATER, model terpisah untuk tugas teks (kami memakai `deepseek-v4-flash`; kosong = sama dengan model foto). |
-| `GEMINI_API_KEY` | Dipakai bila provider `gemini` (model bawaan `gemini-3.5-flash-lite`). |
+| `GEMINI_MODEL`, `GEMINI_VISION_MODEL` | Opsional, untuk mengganti model teks (bawaan `gemini-3.5-flash-lite`) dan model foto (bawaan `gemini-3.1-flash-lite`). Bila model utama gagal, model yang satunya dicoba sekali. |
+| `GEMINI_API_KEY` | Kunci Gemini API untuk fitur AI Pantry. Kosong = AI mati, Pantry memakai Tesseract.js dan input manual. |
 | `MAP_LOOKUP_ENABLED=true`, `MAP_USER_AGENT` | Mengaktifkan pencarian pasar lewat OpenStreetMap. |
+| `AUTH_TRUSTED_PROXY_CIDRS` | Alamat CIDR reverse proxy tepercaya, dipisah koma. Diperlukan agar batas percobaan login dihitung per alamat pengguna, bukan per proxy. Kosong = header proxy diabaikan. |
 | `MAINTENANCE_MODE` | `true` untuk menampilkan halaman maintenance. |
 
 ## Pengujian dan CI/CD
@@ -258,7 +257,8 @@ python manage.py makemigrations --check --dry-run
 ```
 
 - **CI** (`.github/workflows/tests.yml`): setiap push dan pull request menjalankan validasi data, cek migrasi, tes Django di PostgreSQL, dan tes JavaScript.
-- **CD** (`.github/workflows/deploy.yml`): setelah tes di `main` lolos, aplikasi otomatis di-deploy ke PWS.
+- **CD** (`.github/workflows/deploy.yml`): setelah tes di `main` lolos, aplikasi otomatis di-deploy ke PWS. Saat server menyala, katalog diimpor sendiri bila datanya berubah (lihat `DATA_API.md`).
+- **Harga mingguan** (`.github/workflows/harga.yml`): tiap Senin harga diperbarui lewat pull request yang harus di-review dan di-merge orang.
 - **Alur kerja Git:** setiap anggota bekerja di branch modulnya (`modul-1-alfredo`, `modul-2-rajendra`, `modul-3-attar`, `modul-4-alena`, `modul-5-aiko`), menulis commit dengan format *conventional commits* (`feat:`, `fix:`, `test:`, ...), lalu menggabungkan perubahan ke `main` melalui pull request yang di-review anggota lain.
 
 ## Struktur Proyek
@@ -275,14 +275,16 @@ config/      pengaturan Django dan routing global
 templates/   base.html, header bersama, dan halaman error
 static/      design system bersama (warna, tema, komponen)
 data/        dataset, skrip pembangun katalog, dan validator
-tests/       tes lintas modul dan tes JavaScript
+docs/        tangkapan layar dan prompt desain
+scripts/     cek_api.py untuk memeriksa endpoint API di server
+tests/       tes per modul, tes API, dan tes JavaScript
 ```
 
 ## AI Disclosure
 
 ### AI di dalam aplikasi
 
-TAKARKUY memakai AI lewat **GATER** (gateway berformat OpenAI) dengan model **`gemini-3.8-flash`** untuk membaca foto struk dan **`deepseek-v4-flash`** untuk tugas teks (pencocokan nama bahan dan perkiraan masa simpan), diatur lewat environment variable `PANTRY_LLM_PROVIDER`, `PANTRY_LLM_MODEL`, dan `PANTRY_LLM_TEXT_MODEL`. Di web, AI hanya cadangan saat Tesseract.js kurang yakin membaca struk. Gemini API langsung tetap bisa dipakai dengan `PANTRY_LLM_PROVIDER=gemini`. AI tidak pernah menjadi sumber kebenaran:
+TAKARKUY memanggil **Gemini API** langsung: **`gemini-3.1-flash-lite`** untuk membaca foto struk dan **`gemini-3.5-flash-lite`** untuk tugas teks (pencocokan nama bahan dan perkiraan masa simpan). Bila model utama gagal, model yang satunya dicoba sekali. Sampai Desember 2026 tim memakai GATER, sebuah gateway AI, dengan model `gemini-3.8-flash` dan `deepseek-v4-flash`; sekarang gateway itu tidak dipakai lagi. AI tidak pernah menjadi sumber kebenaran:
 
 - Hasil pindai tidak langsung disimpan. Pengguna selalu memeriksa dan mengedit daftar bahan sebelum menyimpannya.
 - Kode bahan dari AI dicocokkan ulang dengan katalog; kode yang tidak dikenal dibuang dan dicocokkan secara lokal.

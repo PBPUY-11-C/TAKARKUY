@@ -1,4 +1,4 @@
-"""Transport AI opsional (Gemini/GATER) dengan batas waktu wall-clock yang bisa mematikan proses."""
+"""Transport AI opsional (Gemini) dengan batas waktu wall-clock yang bisa mematikan proses."""
 
 import json
 import subprocess
@@ -7,20 +7,21 @@ import time
 from pathlib import Path
 
 from .ai_usage import GeminiResult, record_call
-from .gemini_transport import GeminiUnavailable, gemini_ready, provider_timeout
+from .gemini_transport import GeminiUnavailable, gemini_ready
 
 
-def generate_json(parts, *, timeout, generation_config=None):
-    """Memanggil provider AI lewat subprocess terpisah agar bisa di-kill saat melewati timeout.
+def generate_json(parts, *, timeout, generation_config=None, backup=True):
+    """Memanggil Gemini lewat subprocess terpisah agar bisa di-kill saat melewati timeout.
 
-    Gagal apa pun jadi GeminiUnavailable; setiap panggilan dicatat ke telemetri.
+    timeout mencakup model utama dan cadangan. Gagal apa pun jadi GeminiUnavailable; setiap panggilan dicatat ke telemetri.
     """
     started = time.monotonic()
-    timeout = provider_timeout(timeout, parts)
     deadline = started + timeout
     if not gemini_ready():
         raise GeminiUnavailable("Gemini is not configured")
-    request = json.dumps({"parts": parts, "timeout": timeout, "config": generation_config}).encode()
+    request = json.dumps(
+        {"parts": parts, "timeout": timeout, "config": generation_config, "backup": backup}
+    ).encode()
     if len(request) > 15000000:
         raise GeminiUnavailable("Request too large")
     child = None

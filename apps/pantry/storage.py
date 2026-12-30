@@ -1,5 +1,6 @@
 """Estimasi kedaluwarsa per lokasi simpan; pindah lokasi tidak pernah mereset umur item."""
 
+import re
 from datetime import date, timedelta
 from zoneinfo import ZoneInfo
 
@@ -19,6 +20,30 @@ LOCATION_MAP = {
 
 
 AI_LOCATIONS = ("suhu_ruang", "chiller", "freezer")
+FRESH_CATEGORIES = {"daging_seafood", "protein_hewani"}
+FRESH_NAME = re.compile(
+    r"\b(?:ayam|daging|sapi|kambing|bebek|ikan|udang|cumi|kerang|kepiting|salmon|tuna|dori|lele|"
+    r"nila|gurame|bandeng|tongkol|fillet|filet|susu)\b",
+    re.I,
+)
+# Produk olahan yang namanya memuat kata di atas tetapi tahan di suhu ruang, mis. "Pop Mie Ayam".
+SHELF_STABLE_NAME = re.compile(
+    r"\b(?:mi|mie|bihun|kaldu|bumbu|saus|saos|kecap|sambal|telur|telor|kental|bubuk|formula|uht|"
+    r"steril|kaleng|sarden|abon|kerupuk|krupuk|keripik|kripik|dendeng|asin|kering|asap|instan|rasa|"
+    r"minyak|tepung|sabun|biskuit|permen|kopi|teh|roti|cokelat|coklat|sereal|snack|pakan)\b",
+    re.I,
+)
+
+
+def initial_location(name, category):
+    """Lokasi awal bila pengguna tidak memilih: kulkas untuk daging, ayam, ikan, dan susu segar.
+
+    AI struk tidak memberi kategori, jadi hasil pindai dikenali dari namanya.
+    """
+    if SHELF_STABLE_NAME.search(name):
+        return DEFAULT_LOCATION
+    fresh = category in FRESH_CATEGORIES or FRESH_NAME.search(name)
+    return "chiller" if fresh else DEFAULT_LOCATION
 
 
 def shelf_key(ingredient_code, name):
@@ -32,23 +57,31 @@ def shelf_key(ingredient_code, name):
 
 
 def storage_options(ingredient_code, name=None):
-    """Mengumpulkan acuan masa simpan resmi per lokasi untuk bahan; data tidak valid dilewati.
-
-    Bila tidak ada acuan resmi, memakai perkiraan AI yang tersimpan.
-    """
-    if not ingredient_code:
-        return _ai_options(None, name)
-    options = {}
-    records = IngredientShelfLife.objects.filter(ingredient_id=ingredient_code).order_by(
-        "min_days", "max_days", "shelf_life_code"
+    """Acuan masa simpan per lokasi untuk satu bahan; lihat storage_options_by_key."""
+    return storage_options_by_key([(ingredient_code, name)]).get(
+        shelf_key(ingredient_code, name), {}
     )
+
+
+def storage_options_by_key(ingredients):
+    """Acuan masa simpan per lokasi untuk banyak (kode bahan, nama) sekaligus, per shelf_key.
+
+    Acuan resmi yang tidak valid dilewati; bahan tanpa acuan resmi memakai perkiraan AI tersimpan.
+    """
+    ingredients = list(ingredients)
+    options_by_key = {
+        key: {} for code, name in ingredients if (key := shelf_key(code, name)) is not None
+    }
+    records = IngredientShelfLife.objects.filter(
+        ingredient_id__in={code for code, _ in ingredients if code}
+    ).order_by("min_days", "max_days", "shelf_life_code")
     for record in records:
         if not 1 <= record.min_days <= record.max_days <= 3650:
             continue
         if record.starting_event not in {"tanggal_pembelian", "mulai_disimpan"}:
             continue
         for location in LOCATION_MAP.get(record.storage_location, ()):
-            options.setdefault(
+            options_by_key[shelf_key(record.ingredient_id, None)].setdefault(
                 location,
                 {
                     "location": location,
@@ -60,15 +93,14 @@ def storage_options(ingredient_code, name=None):
                     "status": record.shelf_life_status,
                 },
             )
-    return options or _ai_options(ingredient_code, name)
+    without_reference = [key for key, options in options_by_key.items() if not options]
+    for estimate in ShelfLifeEstimate.objects.filter(pk__in=without_reference):
+        options_by_key[estimate.pk] = _ai_options(estimate)
+    return options_by_key
 
 
-def _ai_options(ingredient_code, name):
+def _ai_options(estimate):
     """Mengubah ShelfLifeEstimate tersimpan jadi opsi lokasi berformat sama dengan acuan resmi."""
-    key = shelf_key(ingredient_code, name)
-    estimate = ShelfLifeEstimate.objects.filter(pk=key).first() if key else None
-    if estimate is None:
-        return {}
     return {
         location: {
             "location": location,

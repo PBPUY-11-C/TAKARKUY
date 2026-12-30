@@ -17,6 +17,7 @@ from django.utils import timezone
 from apps.catalog.allergens import unsafe_schedule
 from apps.catalog.content_policy import protect_recipe_instructions
 from apps.login.preferences import effective_preferences, non_halal_schedule
+from apps.pantry.models import PantryMovement
 
 from .forms import PlannerForm
 from .models import BudgetPlan, PlannedMeal, PlanPreview, PlanPreviewQuota, ShoppingListItem
@@ -68,21 +69,28 @@ def stock_context(user, plan=None):
     today = timezone.localdate(timezone=JAKARTA)
     dated = plan is not None and (plan.status == "saved" or plan.source_plan_id)
     starts_on = plan.starts_on if dated else today
-    frozen = set()
+    frozen, used_by_day = set(), {}
     if plan is not None:
         frozen = {item.day for item in cooked_slots(plan)}
-        days = len(thaw(plan.snapshot).get("schedule", []))
+        snapshot = thaw(plan.snapshot)
+        used_by_day = snapshot.get("stock_used_by_day") or {}
+        days = len(snapshot.get("schedule", []))
         frozen |= {day for day in range(1, days + 1) if starts_on + timedelta(days=day - 1) < today}
     return {
-        "stock": _without_reserved(stock_for_planning(user), reserved_stock(user, plan, today)),
+        "stock": _without_reserved(
+            stock_for_planning(user), reserved_stock(user, plan, today, own_days=frozen)
+        ),
         "starts_on": starts_on,
-        "frozen_days": frozenset(frozen),
+        # Stok yang dulu dihitung untuk hari beku ikut dibawa agar tagihannya tidak naik lagi.
+        "frozen_days": {day: used_by_day.get(str(day), {}) for day in sorted(frozen)},
     }
 
 
-def reserved_stock(user, plan, today):
+def reserved_stock(user, plan, today, own_days=()):
     """Gram per bahan yang masih dipakai rencana tersimpan lain pada hari yang belum lewat atau
-    belum dimasak."""
+    belum dimasak; bahan yang sudah dibeli untuk rencana itu dipesan sebanyak kebutuhannya. Yang
+    sudah terpakai memasak hari itu tidak dipesan lagi. `own_days`: hari beku rencana ini sendiri
+    yang sisa menunya juga masih butuh stok."""
     exclude = [
         pk for pk in (getattr(plan, "pk", None), getattr(plan, "source_plan_id", None)) if pk
     ]
@@ -91,22 +99,48 @@ def reserved_stock(user, plan, today):
         PlannedMeal.objects.filter(
             plan__user=user, plan__status="saved", scheduled_on__gte=today, status="planned"
         )
-        .exclude(plan_id__in=exclude)
+        .exclude(Q(plan_id__in=exclude) & ~Q(day__in=own_days))
         .values_list("plan_id", "day")
     ):
         open_days[plan_id].add(day)
+    bought = defaultdict(dict)
+    for item in ShoppingListItem.objects.filter(
+        plan_id__in=open_days, added_to_pantry_at__isnull=False
+    ):
+        bought[item.plan_id][item.ingredient_id] = item.quantity_grams
+    consumed = defaultdict(lambda: defaultdict(Decimal))
+    for plan_id, day, code, grams in PantryMovement.objects.filter(
+        kind="consume", operation__cookinghistory__planned_meal__plan_id__in=open_days
+    ).values_list(
+        "operation__cookinghistory__planned_meal__plan_id",
+        "operation__cookinghistory__planned_meal__day",
+        "batch__ingredient_id",
+        "consumed_grams",
+    ):
+        consumed[plan_id, day][code] += grams or 0
     reserved = defaultdict(Decimal)
     for other in BudgetPlan.objects.filter(pk__in=open_days).only("pk", "snapshot"):
-        snapshot = thaw(other.snapshot)
+        snapshot = other.snapshot
+        purchases, needs = bought[other.pk], snapshot.get("needs_by_day")
         by_day = snapshot.get("stock_used_by_day")
-        rows = (
-            [snapshot.get("stock_used", {})]
-            if by_day is None
-            else [by_day.get(str(day), {}) for day in open_days[other.pk]]
-        )
-        for row in rows:
+        # Snapshot lama tidak punya rincian per hari: pesan semuanya sampai rencana selesai.
+        if needs is None:
+            for code, total in purchases.items():
+                reserved[code] += total
+        if by_day is None:
+            for code, grams in snapshot.get("stock_used", {}).items():
+                if code not in purchases:
+                    reserved[code] += Decimal(grams)
+        for day in open_days[other.pk]:
+            row = {
+                code: grams
+                for code, grams in (by_day or {}).get(str(day), {}).items()
+                if code not in purchases
+            }
+            if needs is not None:
+                row |= {code: needs[str(day)].get(code, 0) for code in purchases}
             for code, grams in row.items():
-                reserved[code] += Decimal(grams)
+                reserved[code] += max(0, Decimal(grams) - consumed[other.pk, day][code])
     return reserved
 
 
@@ -336,15 +370,29 @@ def assert_cooked_preserved(plan, inputs, result, *, include_source=True):
 
 
 def draft_is_clean(draft):
-    """True jika draft masih salinan tanpa perubahan dari rencana tersimpan asalnya."""
+    """True jika draft masih salinan tanpa perubahan dari rencana tersimpan asalnya. Versi tidak
+    dibandingkan karena ganti nama atau tanggal juga menaikkannya."""
     source = draft.source_plan
     return (
         source is not None
         and source.status == "saved"
-        and draft.source_version == source.version
         and draft.snapshot == source.snapshot
         and draft.inputs == source.inputs
     )
+
+
+@transaction.atomic
+def remove_plan(user, plan_id, version):
+    """Menghapus rencana milik user setelah versi dicek; stok pantry tetap."""
+    get_user_model().objects.select_for_update().get(pk=user.pk)
+    plan = BudgetPlan.objects.select_for_update().get(pk=plan_id, user=user)
+    check_version(plan, version)
+    # Draft salinan yang belum diubah ikut dihapus; kalau tertinggal, Beranda menganggapnya
+    # rencana baru yang belum disimpan.
+    for draft in BudgetPlan.objects.filter(user=user, status="draft", source_plan=plan):
+        if draft_is_clean(draft):
+            draft.delete()
+    plan.delete()
 
 
 @transaction.atomic
@@ -406,6 +454,7 @@ def write_draft(
             if previous is not None
             and previous.status == "draft"
             and previous.source_plan_id == (source.pk if source else None)
+            and not draft_is_clean(previous)
             else source.version
             if source
             else None
@@ -609,17 +658,19 @@ def _requote_with_stock(user, plan, starts_on, saved=None):
             f"Stok Pantry atau harga katalog berubah: belanja sekarang {rupiah(net)} "
             f"(lewat {rupiah(net - budget)}). Ganti menu atau cari susunan baru."
         )
-    fresh = {
-        row["ingredient_code"]: row for group in quote["shopping_groups"] for row in group["items"]
-    }
-    for group in result["shopping_groups"]:
-        for row in group["items"]:
-            match = fresh.get(row["ingredient_code"], {})
-            row["from_stock"] = match.get("from_stock", 0)
-            row["net_cost"] = match.get("net_cost", row["cost"])
     result.update(
-        net_total=net,
-        stock_used=quote["stock_used"],
+        {
+            key: quote[key]
+            for key in (
+                "shopping_groups",
+                "total",
+                "rounding_adjustment",
+                "net_total",
+                "stock_used",
+                "stock_used_by_day",
+                "needs_by_day",
+            )
+        },
         within_budget=True,
         difference=max(0, (budget - net) // 100 * 100),
     )

@@ -2,14 +2,13 @@ from io import StringIO
 from unittest.mock import patch
 
 from django.contrib import admin
-from django.core.management import CommandError, call_command
+from django.core.management import call_command
 from django.test import RequestFactory, TestCase
 from django.utils import timezone
 
 from apps.catalog.models import Recipe
 from apps.pantry.services import StockError
 from apps.recipe.admin import RecipeDataReportAdmin, RecipeReviewAdmin
-from apps.recipe.management.commands.audit_recipe_review_photos import _stored_review_photos
 from apps.recipe.models import RecipeDataReport, RecipePhotoCleanup, RecipeReview
 from apps.recipe.photo_storage import (
     attempt_recipe_photo_cleanup,
@@ -39,53 +38,7 @@ class PhotoCleanupCoverageTests(TestCase):
             delete.assert_called_once_with("recipe-reviews/same.jpg")
         self.assertFalse(RecipePhotoCleanup.objects.exists())
 
-
-class PhotoAuditCoverageTests(TestCase):
-    setUp = cooking_tests.CookingTests.setUp
-
-    def test_storage_listing_handles_missing_nested_and_unsupported(self):
-        class Storage:
-            def __init__(self, mode):
-                self.mode = mode
-
-            def listdir(self, path):
-                if self.mode == "missing":
-                    raise FileNotFoundError
-                if self.mode == "error":
-                    raise OSError("unavailable")
-                if path == "recipe-reviews":
-                    return ["nested"], ["root.jpg"]
-                return [], ["child.jpg"]
-
-        self.assertEqual(_stored_review_photos(Storage("missing")), set())
-        self.assertEqual(
-            _stored_review_photos(Storage("nested")),
-            {"recipe-reviews/root.jpg", "recipe-reviews/nested/child.jpg"},
-        )
-        self.assertIsNone(_stored_review_photos(Storage("error")))
-
-    def test_audit_reports_missing_storage_errors_and_fail_on_issues(self):
-        RecipeReview.objects.create(user=self.user, recipe=self.recipe, rating=5, photo="missing.jpg")
-        with (
-            patch("apps.recipe.management.commands.audit_recipe_review_photos.default_storage.exists", return_value=False),
-            patch("apps.recipe.management.commands.audit_recipe_review_photos.default_storage.listdir", return_value=([], [])),
-        ):
-            output = StringIO()
-            with self.assertRaises(CommandError):
-                call_command("audit_recipe_review_photos", fail_on_issues=True, stdout=output)
-            self.assertIn("missing=1", output.getvalue())
-        with (
-            patch("apps.recipe.management.commands.audit_recipe_review_photos.default_storage.exists", side_effect=OSError("offline")),
-            patch("apps.recipe.management.commands.audit_recipe_review_photos.default_storage.listdir", side_effect=NotImplementedError),
-        ):
-            output = StringIO()
-            call_command("audit_recipe_review_photos", stdout=output)
-            self.assertIn("storage_check_errors=1", output.getvalue())
-            self.assertIn("orphaned=unsupported", output.getvalue())
-
-    def test_audit_rejects_negative_stale_window_and_cleanup_command_reports_backlog(self):
-        with self.assertRaises(CommandError):
-            call_command("audit_recipe_review_photos", stale_minutes=-1)
+    def test_cleanup_command_reports_backlog(self):
         RecipePhotoCleanup.objects.create(storage_name="recipe-reviews/stuck.jpg")
         with patch("apps.recipe.photo_storage.default_storage.delete", side_effect=OSError("offline")):
             output = StringIO()

@@ -1,7 +1,8 @@
 {% load static %}{% with current=request.resolver_match.view_name %}<a class="skip-link" href="#main">Langsung ke konten</a>
 <header class="app-header">
   <a class="app-brand" href="{% if user.is_authenticated %}{% url 'home:show_dashboard' %}{% else %}{% url 'login:show_landing' %}{% endif %}" aria-label="TAKARKUY, ke beranda">
-    <img src="{% static 'takarkuy/logo-light.svg' %}" alt="" width="34" height="40">
+    <img class="brand-logo-light" src="{% static 'takarkuy/logo.svg' %}" alt="" width="34" height="40">
+    <img class="brand-logo-dark" src="{% static 'takarkuy/logo-light.svg' %}" alt="" width="34" height="40">
     <span>TAKARKUY</span>
   </a>
   <nav class="app-nav" aria-label="Navigasi utama">

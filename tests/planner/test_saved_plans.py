@@ -2,6 +2,7 @@ import json
 from copy import deepcopy
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
+from functools import partial
 from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
@@ -27,6 +28,7 @@ from apps.planner.services import (
     PlanConflict,
     apply_preview,
     clean_inputs,
+    draft_is_clean,
     make_preview,
     save_plan,
     schedule_codes,
@@ -401,6 +403,16 @@ class SavedPlanTests(TestCase):
         released = {c: g for c, g, _ in stock_context(self.user)["stock"]}
         self.assertEqual(released, {c: g for c, g, _ in stock})
 
+    def test_requote_on_save_refreshes_the_reserved_grams_per_day(self):
+        draft, stock = self.stocked_draft()
+        self.add_pantry(stock)
+        result = thaw(draft.snapshot)
+        result["stock_used_by_day"] = {}
+        draft.snapshot = freeze(result)
+        draft.save()
+        saved = thaw(save_plan(self.user, draft.pk, draft.version, "Plan A").snapshot)
+        self.assertEqual(saved["stock_used_by_day"], {"1": saved["stock_used"]})
+
     def test_stock_saving_note_not_repeated_under_net_cost(self):
         draft, stock = self.stocked_draft()
         self.add_pantry(stock)
@@ -414,7 +426,7 @@ class SavedPlanTests(TestCase):
         self.draft.save()
         context = stock_context(self.user, self.draft)
         self.assertEqual(context["starts_on"], timezone.localdate())
-        self.assertEqual(context["frozen_days"], frozenset())
+        self.assertFalse(context["frozen_days"])
 
     def test_save_without_any_stock_does_not_requote(self):
         self.draft.refresh_from_db()
@@ -634,6 +646,37 @@ class SavedPlanTests(TestCase):
         self.assertFalse(PlannedMeal.objects.filter(plan_id=saved.pk).exists())
         self.assertFalse(ShoppingListItem.objects.filter(plan_id=saved.pk).exists())
         self.assertTrue(Recipe.objects.filter(pk=self.quotes[0][1]).exists())
+
+    def test_delete_removes_untouched_draft_copy_but_keeps_real_changes(self):
+        saved = self.saved()
+        delete = partial(self.api, "planner:delete_plan", data={"version": saved.version})
+        self.assertEqual(delete(saved.pk).status_code, 200)
+        self.assertFalse(BudgetPlan.objects.filter(user=self.user).exists())
+
+        self.draft = write_draft(self.user, self.inputs, self.quotes[0][2])
+        saved = self.saved()
+        self.update_draft(result=self.quotes[-1][2])
+        self.assertEqual(delete(saved.pk).status_code, 200)
+        self.assertTrue(BudgetPlan.objects.filter(user=self.user, status="draft").exists())
+
+    def test_renaming_saved_plan_keeps_its_draft_copy_clean_and_replaceable(self):
+        saved = self.saved()
+        saved = save_plan(self.user, saved.pk, saved.version, "Nama Baru")
+        self.draft.refresh_from_db()
+        self.assertTrue(draft_is_clean(self.draft))
+        draft = write_draft(
+            self.user,
+            self.inputs,
+            self.quotes[-1][2],
+            previous=self.draft,
+            expected_version=self.draft.version,
+            source=saved,
+        )
+        self.assertFalse(draft_is_clean(draft))
+        replaced = save_plan(
+            self.user, draft.pk, draft.version, "Nama Baru", replace_original=True
+        )
+        self.assertEqual(replaced.pk, saved.pk)
 
     def test_guests_cannot_access_mutations_or_alternatives(self):
         guest = Client()

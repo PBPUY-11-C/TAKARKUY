@@ -8,10 +8,12 @@ if (detail && input) {
   const summary = document.querySelector('#serving-summary');
   const status = document.querySelector('#serving-scale-status');
   const badge = detail.querySelector('.detail-heading .chip');
+  // Angka dasar dibaca dari data-base; teks di layar memakai koma desimal sehingga "62,5" terbaca 62.
+  const decimal = new Intl.NumberFormat('id-ID', {minimumFractionDigits: 1, maximumFractionDigits: 1, useGrouping: false});
   const ingredientRows = [...detail.querySelectorAll('.ingredient-grid li')].map(row => ({
     row,
     amount: row.querySelector('span'),
-    baseAmount: Number.parseFloat(row.querySelector('span').textContent),
+    baseAmount: Number(row.querySelector('span').dataset.base),
     missing: row.querySelector('.missing'),
     status: row.querySelector('.ingredient-status'),
   }));
@@ -43,9 +45,9 @@ if (detail && input) {
     }
   };
   syncStepButtons();
-  const nutrition = [...detail.querySelectorAll('.metrics strong')].map(element => ({
+  const nutrition = [...detail.querySelectorAll('.metrics strong')].filter(element => element.dataset.base).map(element => ({
     element,
-    baseAmount: Number.parseFloat(element.textContent),
+    baseAmount: Number(element.dataset.base),
   }));
   const originalCost = summary.dataset.baseCost === '' ? null : Number(summary.dataset.baseCost);
   let quoteSequence = 0;
@@ -61,7 +63,7 @@ if (detail && input) {
     if (form?.elements.servings) form.elements.servings.value = String(servings);
     for (const row of ingredientRows) {
       const amount = roundedAmount(scaleServings(row.baseAmount, baseServings, servings));
-      if (amount !== null) { row.amount.textContent = `${amount.toFixed(1)} g`; flash(row.amount); }
+      if (amount !== null) { row.amount.textContent = `${decimal.format(amount)} g`; flash(row.amount); }
       // Kekurangan stok bergantung pada isi Pantry dan dihitung ulang di pratinjau masak.
       const stock = row.row.dataset.stock;
       if (row.status && (stock === 'ok' || stock === 'short' || stock === 'check')) {
@@ -72,12 +74,10 @@ if (detail && input) {
         marker.textContent = '≈';
         row.status.replaceChildren(marker, ' Periksa stok untuk porsi ini');
       } else if (row.missing) row.missing.hidden = true;
-      if (amount !== null) row.amount.textContent = `${amount.toFixed(1)} g`;
-      if (row.missing) row.missing.hidden = true;
     }
     for (const metric of nutrition) {
       const amount = roundedAmount(scaleServings(metric.baseAmount, baseServings, servings));
-      if (amount !== null) { metric.element.textContent = amount.toFixed(1); flash(metric.element); }
+      if (amount !== null) { metric.element.textContent = decimal.format(amount); flash(metric.element); }
     }
     flash(summary);
     flash(input);
@@ -107,8 +107,8 @@ if (detail && input) {
         credentials: 'same-origin',
         headers: {'Content-Type': 'application/json', 'X-CSRFToken': csrf},
         body: JSON.stringify({recipe_code: detail.dataset.code, servings}),
-      });
-      const data = await response.json();
+      }).catch(() => { throw new Error('Koneksi terputus.'); });
+      const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || 'Estimasi harga gagal dihitung.');
       if (sequence !== quoteSequence || Number(input.value) !== servings) return;
       if (data.cost === null) {

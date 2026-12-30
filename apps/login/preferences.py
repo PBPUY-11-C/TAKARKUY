@@ -14,9 +14,10 @@ def preferences_for(user):
 
 def effective_preferences(user, *inputs):
     """Kebijakan halal akun saat ini dan gabungan alergi tersimpan dengan alergi dari input."""
+    preference = preferences_for(user)
     return {
-        "allergens": effective_allergens(user, *inputs),
-        "halal_only": preferences_for(user).halal_only,
+        "allergens": effective_allergens(user, *inputs, preference=preference),
+        "halal_only": preference.halal_only,
     }
 
 

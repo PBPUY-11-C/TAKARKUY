@@ -14,7 +14,12 @@ from django.utils import timezone
 
 from apps.catalog.models import Recipe
 from apps.planner.models import BudgetPlan, PlanPreview, PlanPreviewQuota
-from apps.planner.planner import _load_candidates, build_plan, quote_schedule, replacement_options
+from apps.planner.planner import (
+    build_plan,
+    load_planner_catalog,
+    quote_schedule,
+    replacement_options,
+)
 from apps.planner.services import (
     PreviewRateLimit,
     account_recent_recipe_codes,
@@ -69,7 +74,7 @@ class PlannerRefinementTests(TestCase):
         return save_plan(self.user, self.draft.pk, self.draft.version, "Rencana")
 
     def test_quote_is_database_free_and_same_as_build_for_shared_fruit(self):
-        catalog = _load_candidates(("sarapan",), 1, [])
+        catalog = load_planner_catalog(("sarapan",), 1, [])
         with self.assertNumQueries(0):
             quote = quote_schedule(
                 schedule_codes(self.result), servings=1, targets=["seimbang"], catalog=catalog
@@ -79,11 +84,13 @@ class PlannerRefinementTests(TestCase):
 
     def test_every_dropdown_delta_matches_full_preview_and_excludes_over_budget(self):
         slots = schedule_codes(self.result)
-        catalog = _load_candidates(("sarapan",), 1, [])
-        with patch("apps.planner.planner._load_candidates", return_value=catalog):
+        catalog = load_planner_catalog(("sarapan",), 1, [])
+        # Nasi Kuning hanya ditawarkan kalau pengguna memilih makan nasi.
+        args = {**self.args, "rice": "nasi"}
+        with patch("apps.planner.planner.load_planner_catalog", return_value=catalog):
             with self.assertNumQueries(0):
                 options = replacement_options(
-                    **self.args,
+                    **args,
                     schedule=slots,
                     day=1,
                     meal="sarapan",
@@ -93,10 +100,10 @@ class PlannerRefinementTests(TestCase):
             for option in options:
                 changed = deepcopy(slots)
                 changed[0]["sarapan"] = option["recipe_code"]
-                result = build_plan(**self.args, fixed_schedule=changed)
+                result = build_plan(**args, fixed_schedule=changed)
                 self.assertEqual(option["delta"], result["total"] - self.result["total"])
             constrained = replacement_options(
-                **{**self.args, "budget": self.result["total"]},
+                **{**args, "budget": self.result["total"]},
                 schedule=slots,
                 day=1,
                 meal="sarapan",
@@ -128,7 +135,7 @@ class PlannerRefinementTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertTrue(response.json()["preference_notes"])
         self.assertFalse(response.json()["nutrition_targets_set"])
-        candidates = _load_candidates(("sarapan",), 1, [])[5]["sarapan"]
+        candidates = load_planner_catalog(("sarapan",), 1, []).candidates["sarapan"]
         cheapest = min(candidates, key=lambda item: item["cost"])["recipe"].pk
         dearest = max(candidates, key=lambda item: item["cost"])["recipe"].pk
         slots = [{"sarapan": dearest}, {"sarapan": cheapest}, {"sarapan": cheapest}]

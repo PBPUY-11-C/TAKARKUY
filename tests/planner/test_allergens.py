@@ -9,7 +9,7 @@ from apps.catalog.allergens import recipe_allowed
 from apps.catalog.models import Ingredient, IngredientPrice, Recipe, RecipeIngredient, RecipeTag
 from apps.login.models import FoodPreference
 from apps.planner.models import BudgetPlan
-from apps.planner.planner import _load_candidates, build_plan
+from apps.planner.planner import build_plan, load_planner_catalog
 from apps.planner.services import (
     PlanConflict,
     apply_preview,
@@ -107,7 +107,7 @@ class AllergenPlannerTests(TestCase):
     def candidate_codes(self, allergens):
         return {
             row["recipe"].pk
-            for row in _load_candidates(("sarapan",), 1, [], allergens)[5]["sarapan"]
+            for row in load_planner_catalog(("sarapan",), 1, [], allergens).candidates["sarapan"]
         }
 
     def test_halal_opt_out_applies_to_replacement_and_preview_is_rechecked(self):
@@ -279,7 +279,7 @@ class CommaNamedAvoidanceTests(TestCase):
         from apps.catalog.models import Ingredient
         from apps.login.preferences import planner_defaults, preferences_for
         from apps.planner.forms import PlannerForm
-        from apps.planner.planner import MEALS, _load_candidates
+        from apps.planner.planner import MEALS, load_planner_catalog
 
         user = get_user_model().objects.create_user("koma")
         cut = Ingredient.objects.get(name="Daging Sapi, Lokal, Tetelan")
@@ -299,12 +299,12 @@ class CommaNamedAvoidanceTests(TestCase):
         self.assertTrue(form.is_valid(), form.errors)
         terms = form.cleaned_data["exclude_ingredients"]
         self.assertEqual(len(terms), 1)
-        catalog = _load_candidates(MEALS, 1, terms)
+        catalog = load_planner_catalog(MEALS, 1, terms)
         names = {
             link.ingredient.name
-            for items in catalog[5].values()
+            for items in catalog.candidates.values()
             for item in items
             for link in item["ingredients"]
         }
         self.assertNotIn(cut.name, names)
-        self.assertLessEqual(catalog[7], {cut.name})
+        self.assertLessEqual(catalog.excluded_names, {cut.name})

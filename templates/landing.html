@@ -13,7 +13,7 @@
   <section class="hero" aria-labelledby="hero-title">
     <header class="wrap">
       <div class="topbar">
-        <a class="brand" href="{% url 'login:show_landing' %}" aria-label="TAKARKUY, ke beranda"><img src="{% static 'takarkuy/logo-light.svg' %}" alt="" width="34" height="40"><span>TAKARKUY</span></a>
+        <a class="brand" href="{% url 'login:show_landing' %}" aria-label="TAKARKUY, ke beranda"><img class="brand-logo-light" src="{% static 'takarkuy/logo.svg' %}" alt="" width="34" height="40"><img class="brand-logo-dark" src="{% static 'takarkuy/logo-light.svg' %}" alt="" width="34" height="40"><span>TAKARKUY</span></a>
         <nav class="topnav" aria-label="Akun">
           {% include "partials/theme_toggle.html" %}
           <a class="topnav-link" href="{% url 'login:login' %}">Masuk</a>

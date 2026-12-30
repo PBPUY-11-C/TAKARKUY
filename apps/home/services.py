@@ -1,4 +1,4 @@
-"""Delapan query terbatas; dashboard membaca data sumber tanpa mengubahnya."""
+"""Jumlah query tetap berapa pun datanya; dashboard membaca data sumber tanpa mengubahnya."""
 
 from datetime import timedelta
 from decimal import Decimal, InvalidOperation
@@ -8,7 +8,10 @@ from django.db.models import Case, CharField, Count, F, Max, Prefetch, Q, Value,
 from django.db.models.functions import RowNumber
 from django.utils import timezone
 
+from apps.catalog.recipe_images import recipe_images_for
 from apps.pantry.models import PantryItem
+from apps.pantry.serializers import SOON_DAYS
+from apps.planner.cooking import can_cook, can_undo
 from apps.planner.models import BudgetPlan, PlannedMeal
 from apps.planner.planner import meal_staple
 from apps.planner.services import draft_is_clean
@@ -49,12 +52,14 @@ def dashboard_data(user):
                 "meals",
                 queryset=PlannedMeal.objects.filter(scheduled_on=today)
                 .select_related("recipe")
+                .annotate(cooked_at=Max("cookinghistory__cooked_at"))
                 .order_by("meal_type", "pk"),
                 to_attr="today_meals",
             )
         )
         .order_by("-updated_at", "pk")
     )
+    photos = recipe_images_for({meal.recipe_id for plan in plans for meal in plan.today_meals})
     for plan in plans:
         inputs = plan.inputs if isinstance(plan.inputs, dict) else {}
         snapshot = plan.snapshot if isinstance(plan.snapshot, dict) else {}
@@ -68,13 +73,17 @@ def dashboard_data(user):
             snapshot = meal.snapshot if isinstance(meal.snapshot, dict) else {}
             meal.display_name = (snapshot.get("name") or meal.recipe.name) + staple_suffix(snapshot)
             meal.display_time = MEALS.get(meal.meal_type, meal.meal_type)
+            meal.photo = photos.get(meal.recipe_id)
+            meal.cost = parse_money(snapshot.get("cost"))
+            meal.can_cook = can_cook(meal.status, meal.scheduled_on, today)
+            meal.can_undo = can_undo(meal.cooked_at, today)
         plan.today_meals.sort(
             key=lambda meal: list(MEALS).index(meal.meal_type) if meal.meal_type in MEALS else 99
         )
     stock = PantryItem.objects.filter(user=user, archived_at__isnull=True, quantity__gt=0)
     unknown = Q(estimated_expires_on__isnull=True) | Q(expiry_source="unknown")
     expired = Q(estimated_expires_on__lt=today) & ~unknown
-    soon = Q(estimated_expires_on__range=(today, today + timedelta(days=2))) & ~unknown
+    soon = Q(estimated_expires_on__range=(today, today + timedelta(days=SOON_DAYS))) & ~unknown
     stock_counts = stock.aggregate(
         total=Count("pk"),
         soon=Count("pk", filter=soon),

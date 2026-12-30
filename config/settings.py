@@ -87,7 +87,7 @@ REST_FRAMEWORK = {
         "rest_framework.authentication.SessionAuthentication",
     ],
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
-    "DEFAULT_PARSER_CLASSES": ["rest_framework.parsers.JSONParser"],
+    "DEFAULT_PARSER_CLASSES": ["config.api_parsers.LimitedJSONParser"],
     "EXCEPTION_HANDLER": "config.api_errors.api_exception_handler",
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
 }
@@ -96,6 +96,21 @@ SPECTACULAR_SETTINGS = {
     "DESCRIPTION": "API mobile TAKARKUY. Kirim token login pada header Authorization: Token <token>.",
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
+    "COMPONENT_SPLIT_REQUEST": True,
+    # Nama tetap untuk pilihan yang nama field-nya sama di beberapa modul.
+    "ENUM_NAME_OVERRIDES": {
+        "PlanStatusEnum": [("draft", "Draft"), ("saved", "Tersimpan")],
+        "MealStatusEnum": [
+            ("planned", "Belum Masak"),
+            ("cooked", "Sudah Masak"),
+            ("skipped", "Dilewati"),
+        ],
+        "MealTypeEnum": "apps.planner.forms.PlannerForm.MEAL_CHOICES",
+        "NewCategoryEnum": "apps.pantry.models.PantryItem.MANUAL_CATEGORY_CHOICES",
+        "CategoryEnum": "apps.pantry.models.PantryItem.CATEGORY_CHOICES",
+        "NewUnitEnum": "apps.pantry.models.PantryItem.MANUAL_UNIT_CHOICES",
+        "UnitEnum": "apps.pantry.models.PantryItem.UNIT_CHOICES",
+    },
 }
 
 # Flutter yang dijalankan di Chrome (localhost) boleh memanggil API saat pengembangan.
@@ -110,6 +125,7 @@ MIDDLEWARE = [
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
+    "config.api_errors.ApiErrorMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "apps.login.middleware.MaintenanceMiddleware",
     "apps.pantry.uploads.ReceiptUploadMiddleware",

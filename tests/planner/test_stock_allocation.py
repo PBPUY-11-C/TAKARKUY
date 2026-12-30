@@ -10,13 +10,15 @@ from django.utils import timezone
 
 from apps.catalog.models import Ingredient
 from apps.planner.planner import (
-    _load_candidates,
     _order_days_by_expiry,
     _prefer_stock,
     build_plan,
+    load_planner_catalog,
     money,
+    purchase_grams,
     quote_schedule,
     replacement_options,
+    stock_used_by_schedule,
 )
 from apps.planner.snapshots import net_total
 
@@ -29,12 +31,22 @@ class StockAllocationTests(TestCase):
 
     @classmethod
     def setUpTestData(cls):
-        cls.catalog = _load_candidates(("sarapan",), 1, [])
+        cls.catalog = load_planner_catalog(("sarapan",), 1, [])
         fruit = {"ING-PISANG", "ING-JERUK", "ING-MELON"}
+        # Urutkan menurut PK agar pilihan resep sama persis di SQLite maupun PostgreSQL,
+        # dan pilih resep dengan takaran bahan utama bulat agar kuota 1 hari tepat per gram.
+        candidates = sorted(
+            (
+                item
+                for item in cls.catalog.candidates["sarapan"]
+                if not {link.ingredient_id for link in item["ingredients"]} & fruit
+            ),
+            key=lambda item: item["recipe"].pk,
+        )
         cls.plain = next(
             item["recipe"].pk
-            for item in cls.catalog[5]["sarapan"]
-            if not {link.ingredient_id for link in item["ingredients"]} & fruit
+            for item in candidates
+            if all((purchase_grams(link) * item["scale"]) % 1 == 0 for link in item["ingredients"])
         )
 
     def quote(self, code, days=1, **options):
@@ -89,7 +101,7 @@ class StockAllocationTests(TestCase):
         result = self.quote(self.plain, days=3, stock=stock)
         self.assertEqual(self.item(result, main["ingredient_code"])["from_stock"], int(per_day))
 
-    def test_net_total_subtracts_stock_value_and_rounds_up_500(self):
+    def test_net_total_subtracts_stock_value(self):
         base = self.quote(self.plain)
         main = self.main_ingredient(base)
         stock = [(main["ingredient_code"], Decimal(main["quantity"]), None)]
@@ -101,30 +113,59 @@ class StockAllocationTests(TestCase):
             if row["ingredient_code"] != main["ingredient_code"]
         )
         self.assertEqual(self.item(result, main["ingredient_code"])["net_cost"], 0)
-        self.assertEqual(result["net_total"], -(-expected // 500) * 500)
+        self.assertEqual(result["net_total"], expected)
         self.assertEqual(result["stock_used"], {main["ingredient_code"]: int(main["quantity"])})
         self.assertEqual(result["total"], base["total"])
 
     def test_fruit_net_cost_uses_whole_fruit_quote_on_remaining_grams(self):
         base = self.item(self.quote(FRUIT_RECIPE), "ING-PISANG")
-        rule = self.catalog[3]["ING-PISANG"]
+        rule = self.catalog.fruit_rules["ING-PISANG"]
         whole = Decimal(base["quantity"]) * rule["gross_grams"] / rule["edible_grams"]
         covered = self.item(
             self.quote(FRUIT_RECIPE, stock=[("ING-PISANG", whole, None)]), "ING-PISANG"
         )
         self.assertEqual(covered["net_cost"], 0)
         partial = self.item(
-            self.quote(FRUIT_RECIPE, stock=[("ING-PISANG", whole - 1, None)]), "ING-PISANG"
+            self.quote(FRUIT_RECIPE, stock=[("ING-PISANG", whole - 5, None)]), "ING-PISANG"
         )
         self.assertGreater(partial["net_cost"], 0)
         self.assertLess(partial["net_cost"], base["cost"])
 
     def test_fruit_stock_counts_only_its_edible_part(self):
-        rule = self.catalog[3]["ING-PISANG"]
+        rule = self.catalog.fruit_rules["ING-PISANG"]
         need = Decimal(self.item(self.quote(FRUIT_RECIPE), "ING-PISANG")["quantity"])
         row = self.item(self.quote(FRUIT_RECIPE, stock=[("ING-PISANG", need, None)]), "ING-PISANG")
         self.assertEqual(row["from_stock"], int(need * rule["edible_grams"] / rule["gross_grams"]))
         self.assertGreater(row["net_cost"], 0)
+
+    def test_items_groups_and_totals_agree_in_whole_hundreds(self):
+        main = self.main_ingredient(self.quote(self.plain))
+        part = Decimal(main["quantity"]) * Decimal("0.37")
+        for stock in ([], [(main["ingredient_code"], part, None)]):
+            result = self.quote(self.plain, days=2, stock=stock)
+            rows = [row for group in result["shopping_groups"] for row in group["items"]]
+            for row in rows:
+                self.assertEqual((row["cost"] % 100, row["net_cost"] % 100), (0, 0), row["name"])
+                self.assertLessEqual(row["net_cost"], row["cost"])
+            self.assertEqual(result["total"], sum(row["cost"] for row in rows))
+            self.assertEqual(result["net_total"], sum(row["net_cost"] for row in rows))
+
+    def test_leftover_below_one_gram_is_not_billed(self):
+        main = self.main_ingredient(self.quote(self.plain))
+        stock = [(main["ingredient_code"], Decimal(main["quantity"]) - Decimal("0.9"), None)]
+        row = self.item(self.quote(self.plain, stock=stock), main["ingredient_code"])
+        self.assertEqual(row["net_cost"], 0)
+
+    def test_frozen_day_keeps_the_stock_it_already_used(self):
+        main = self.main_ingredient(self.quote(self.plain))
+        code = main["ingredient_code"]
+        # Kedaluwarsa di hari pertama agar sisa pecahan pembulatan (< 1 g) tidak meluber ke hari ke-2.
+        before = self.quote(self.plain, days=2, stock=[(code, Decimal(main["quantity"]), TODAY)])
+        after = self.quote(
+            self.plain, days=2, frozen_days={1: before["stock_used_by_day"]["1"]}
+        )
+        for key in ("net_total", "stock_used", "stock_used_by_day"):
+            self.assertEqual(after[key], before[key], key)
 
     def test_frozen_days_do_not_use_stock(self):
         main = self.main_ingredient(self.quote(self.plain))
@@ -178,17 +219,39 @@ class NetBudgetPlanTests(TestCase):
 
         from apps.planner import planner
 
-        catalog = _load_candidates(("sarapan", "makan_siang"), 1, [])
+        catalog = load_planner_catalog(("sarapan", "makan_siang"), 1, [])
         used = {
             link.ingredient_id
-            for items in catalog[5].values()
+            for items in catalog.candidates.values()
             for item in items
             for link in item["ingredients"]
         }
-        unused = next(code for code in catalog[1] if code not in used)
+        unused = next(code for code in catalog.prices if code not in used)
         with patch.object(planner, "_build_plan", wraps=planner._build_plan) as search:
             self.plan(stock=[(unused, Decimal(10**6), None)])
         self.assertEqual(search.call_count, 1)
+
+    def test_stock_used_by_schedule_matches_full_quote(self):
+        stock = self.all_stock(Decimal(150))
+        result = self.plan(stock=stock, starts_on=TODAY)
+        schedule = [
+            {meal["type"]: meal["recipe_code"] for meal in day["meals"]}
+            for day in result["schedule"]
+        ]
+        inputs = {**self.inputs, "allergens": [], "halal_only": True, "rice": "no"}
+        used = stock_used_by_schedule(
+            schedule, inputs, stock=stock, starts_on=TODAY, frozen_days=frozenset()
+        )
+        self.assertTrue(used)
+        self.assertEqual(used, result["stock_used"])
+
+    def test_recipe_codes_limit_loaded_recipes_without_changing_cost(self):
+        everything = load_planner_catalog(("sarapan",), 1, []).candidates["sarapan"]
+        [item] = load_planner_catalog(
+            ("sarapan",), 1, [], recipe_codes=[everything[0]["recipe"].pk]
+        ).candidates["sarapan"]
+        self.assertEqual(item["recipe"], everything[0]["recipe"])
+        self.assertEqual(item["cost"], everything[0]["cost"])
 
     def test_legacy_snapshot_without_stock_fields_reads_net_as_total(self):
         self.assertEqual(net_total({"total": 25000}), 25000)
@@ -199,11 +262,12 @@ class StockPreferenceTests(TestCase):
     fixtures = ["catalog_seed"]
 
     def test_stock_score_weights_grams_by_expiry(self):
-        catalog = _load_candidates(("sarapan",), 1, [])
-        item = catalog[5]["sarapan"][0]
-        code = item["ingredients"][0].ingredient_id
-        soon = _load_candidates(("sarapan",), 1, [], stock=[(code, Decimal(10**6), TODAY)])
-        later = _load_candidates(
+        catalog = load_planner_catalog(("sarapan",), 1, [])
+        item = catalog.candidates["sarapan"][0]
+        # Bahan terberat, sebab bumbu di bawah 1 g membulatkan skornya menjadi 0.
+        code = max(item["ingredients"], key=purchase_grams).ingredient_id
+        soon = load_planner_catalog(("sarapan",), 1, [], stock=[(code, Decimal(10**6), TODAY)])
+        later = load_planner_catalog(
             ("sarapan",), 1, [], stock=[(code, Decimal(10**6), TODAY + timedelta(days=30))]
         )
         score = {
@@ -224,11 +288,11 @@ class StockPreferenceTests(TestCase):
             "targets": ["seimbang"],
             "exclude_ingredients": [],
         }
-        catalog = _load_candidates(("makan_siang",), 1, [])
+        catalog = load_planner_catalog(("makan_siang",), 1, [])
         counts = Counter(
-            link.ingredient_id for item in catalog[5]["makan_siang"] for link in item["ingredients"]
+            link.ingredient_id for item in catalog.candidates["makan_siang"] for link in item["ingredients"]
         )
-        code = next(c for c, n in counts.most_common() if n <= len(catalog[5]["makan_siang"]) // 4)
+        code = next(c for c, n in counts.most_common() if n <= len(catalog.candidates["makan_siang"]) // 4)
         stock = [(code, Decimal(5000), TODAY + timedelta(days=1))]
         uses = 0
         for seed in range(5):
@@ -237,8 +301,8 @@ class StockPreferenceTests(TestCase):
         self.assertGreaterEqual(uses, 4)
 
     def test_alternatives_filtered_by_net_total(self):
-        catalog = _load_candidates(("sarapan",), 1, [])
-        cheapest = min(catalog[5]["sarapan"], key=lambda item: item["cost"])
+        catalog = load_planner_catalog(("sarapan",), 1, [])
+        cheapest = min(catalog.candidates["sarapan"], key=lambda item: item["cost"])
         args = {
             "budget": Decimal(cheapest["cost"]) + 500,
             "days": 1,
@@ -252,7 +316,7 @@ class StockPreferenceTests(TestCase):
             "current_total": cheapest["cost"],
         }
         without = replacement_options(**args)
-        stock = [(code, Decimal(10**6), None) for code in catalog[1]]
+        stock = [(code, Decimal(10**6), None) for code in catalog.prices]
         with_stock = replacement_options(**args, stock=stock, starts_on=TODAY)
         self.assertGreater(len(with_stock), len(without))
         self.assertTrue(all(option["delta"] <= 0 for option in with_stock))

@@ -1,12 +1,12 @@
 """Gerbang maintenance untuk seluruh deployment, dijalankan sebelum parsing body dan view aplikasi."""
 
-import json
-
 from django.conf import settings
 from django.http import JsonResponse
 from django.shortcuts import render
 from django.urls import Resolver404, resolve, reverse
 from django.utils.cache import patch_cache_control, patch_vary_headers
+
+from apps.pantry.json_input import load_payload
 
 from .rate_limits import AuthLimited, reserve_auth_attempt
 
@@ -122,7 +122,7 @@ class AuthRateLimitMiddleware:
         if request.content_type != "application/json":
             return request.POST
         try:
-            data = json.loads(request.body)
+            data = load_payload(request.body)
         except ValueError:
             return {}
         return data if isinstance(data, dict) else {}

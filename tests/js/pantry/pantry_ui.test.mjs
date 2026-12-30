@@ -175,7 +175,7 @@ test("save sends version, full editable fields and retry-stable operation key", 
   assert.equal(first.quantity, "100");
   assert.equal(first.ingredient_code, "ING-BAYAM");
   assert.equal(first.operation_key, again.operation_key);
-  assert.match(app.row.querySelector(".row-feedback").textContent, /Muat ulang/);
+  assert.match(app.row.querySelector(".pantry-edit .row-feedback").textContent, /Muat ulang/);
   assert.equal(app.row.dataset.version, "1");
   app.response(true, {version: 2, location: "freezer", expiry_source: "manual", estimated_expires_on: "2026-10-06", message: "Tersimpan"});
   await app.row.querySelector(".save-pantry-details").trigger();
@@ -349,4 +349,30 @@ test("expiry filter shows zero when no items match", async () => {
     [true, true]
   );
   assert.equal(result.textContent, "Menampilkan 0 dari 2 bahan.");
+});
+
+test("decimal comma is sent as a dot and the row summary follows the new date", async () => {
+  const app = setup();
+  app.row.querySelector("[data-edit-quantity]").value = "62,5";
+  const near = expiryDateOffset(6);
+  app.row.querySelector("[data-pantry-expiry]").value = near;
+  app.response(true, {version: 2, location: "suhu_ruang", expiry_source: "manual", estimated_expires_on: near, message: "Tersimpan"});
+  await app.row.querySelector(".save-pantry-details").trigger();
+  assert.equal(JSON.parse(app.requests[0].options.body).quantity, "62.5");
+  assert.match(app.row.querySelector("[data-sum-qty]").textContent, /^62,5 /);
+  // Filter "7 hari" dan badge harus sepakat dengan hitungan server.
+  assert.equal(app.row.dataset.expiryDate, near);
+  assert.equal(app.row.dataset.tone, "warn");
+});
+
+test("dropped connection and expired session give an actionable message", async () => {
+  const app = setup();
+  const save = () => app.row.querySelector(".save-pantry-details").trigger();
+  const shown = () => app.row.querySelector(".pantry-edit .row-feedback").textContent;
+  app.context.fetch = async () => { throw new TypeError("Failed to fetch"); };
+  await save();
+  assert.match(shown(), /Koneksi terputus/);
+  app.context.fetch = async () => ({ok: false, status: 403, json: async () => { throw new SyntaxError("<"); }});
+  await save();
+  assert.match(shown(), /Muat ulang halaman/);
 });

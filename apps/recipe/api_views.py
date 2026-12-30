@@ -1,34 +1,41 @@
-"""Endpoint REST Modul 4 untuk aplikasi mobile; aturan resep, kuota, dan validasi memakai kode web.
-Hanya GET dan POST karena pbp_django_auth di Flutter hanya mendukung dua method itu."""
+"""Endpoint REST Modul 4 untuk aplikasi mobile; aturan resep, kuota, dan validasi memakai kode web."""
 
 from functools import wraps
 
 from django.core.paginator import Paginator
-from django.db.models import Case, IntegerField, Q, Value, When
 from django.utils.cache import patch_cache_control
+from drf_spectacular.utils import OpenApiParameter
 from rest_framework import status
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 
-from apps.catalog.models import IngredientAlias, Recipe
+from apps.catalog.models import Recipe
 from apps.catalog.recipe_images import recipe_images_for
 from apps.login.preferences import preferences_for
 from apps.pantry.services import StockError, plan_consumption
+from config.api_schema import api_schema
 
 from . import views as web
 from .models import RecipeFavorite
 from .serializers import (
+    FavoriteStateSerializer,
     RecipeCardSerializer,
+    RecipeDetailSerializer,
     RecipeFavoriteSerializer,
+    RecipePageSerializer,
+    RecipeSearchSerializer,
+    SetFavoriteSerializer,
     photo_data,
 )
 from .services import (
     RecipeBookRateLimit,
     estimated_recipe_cost,
     get_recipe,
+    in_code_order,
     recipe_costs,
     recipe_query,
     recipe_requirements,
+    search_recipes,
     stock_matches,
     with_guidance,
 )
@@ -91,6 +98,9 @@ def paginate(request, query, default_limit):
     return page, {"count": page.paginator.count, "page": page.number, "has_next": page.has_next()}
 
 
+@api_schema(
+    {200: RecipePageSerializer}, 400, operation_id="recipes_search", parameters=[RecipeSearchSerializer]
+)
 @api_view(["GET"])
 @recipe_errors
 def recipe_list(request):
@@ -101,15 +111,7 @@ def recipe_list(request):
     query = recipe_query(request.user, preference=profile)
     term = params.get("q", "").strip()[:100]
     if term:
-        alias_ingredients = IngredientAlias.objects.filter(
-            raw_name__icontains=term,
-            mapping_status__in=["reviewed", "manual_curated"],
-        ).values("ingredient_id")
-        query = query.filter(
-            Q(name__icontains=term)
-            | Q(recipeingredient__ingredient__name__icontains=term)
-            | Q(recipeingredient__ingredient_id__in=alias_ingredients)
-        ).distinct()
+        query = search_recipes(query, term)
     meal = params.get("meal", "")
     if meal and meal not in MEALS:
         raise ValueError("Waktu makan tidak valid.")
@@ -132,13 +134,7 @@ def recipe_list(request):
         rows = stock_matches(request.user, profile.servings, query=query)
         if stock_filter == "best":
             stock_rows = {row["recipe_code"]: row for row in rows}
-            query = query.filter(pk__in=list(stock_rows)).order_by(
-                Case(
-                    *[When(pk=code, then=Value(rank)) for rank, code in enumerate(stock_rows)],
-                    default=Value(len(stock_rows)),
-                    output_field=IntegerField(),
-                )
-            )
+            query = in_code_order(query, stock_rows)
         else:
             stock_rows = {row["recipe_code"]: row for row in rows if row[stock_filter]}
             query = query.filter(pk__in=list(stock_rows))
@@ -159,6 +155,13 @@ def recipe_list(request):
     return Response({**meta, "servings": profile.servings, "results": results})
 
 
+@api_schema(
+    {200: RecipeDetailSerializer},
+    400,
+    404,
+    409,
+    parameters=[OpenApiParameter("servings", int, description="1 sampai 10, bawaan porsi profil.")],
+)
 @api_view(["GET"])
 @recipe_errors
 def recipe_detail(request, code):
@@ -200,6 +203,7 @@ def recipe_detail(request, code):
     )
 
 
+@api_schema({200: FavoriteStateSerializer}, 404, 409, request=None)
 @api_view(["PUT", "DELETE"])
 @recipe_errors
 def favorite_detail(request, code):
@@ -209,6 +213,10 @@ def favorite_detail(request, code):
     )
 
 
+@api_schema({200: RecipeFavoriteSerializer(many=True)}, methods=["GET"])
+@api_schema(
+    {200: FavoriteStateSerializer}, 400, 404, 409, methods=["POST"], request=SetFavoriteSerializer
+)
 @api_view(["GET", "POST"])
 @recipe_errors
 def favorites(request):

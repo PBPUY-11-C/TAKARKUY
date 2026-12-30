@@ -2,19 +2,18 @@
 
 import hashlib
 import json
-import os
 from datetime import timedelta
 from uuid import uuid4
 
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 
-from .gemini_transport import DEFAULT_MODEL
+from .gemini_transport import models_for
 from .models import NameResolution
 
 
 def cache_key(name, catalog_version):
-    """Membuat key SHA-256 dari nama, versi katalog, provider, dan model LLM.
+    """Membuat key SHA-256 dari nama, versi katalog, dan model Gemini.
 
     Ganti katalog atau model otomatis membuat key baru; versi katalog wajib string fingerprint.
     """
@@ -26,8 +25,7 @@ def cache_key(name, catalog_version):
                 "pantry-names-v3",
                 name,
                 catalog_version,
-                os.getenv("PANTRY_LLM_PROVIDER", "").strip().lower(),
-                os.getenv("PANTRY_LLM_MODEL", "").strip() or DEFAULT_MODEL,
+                models_for()[0],
             ],
             sort_keys=True,
         ).encode()

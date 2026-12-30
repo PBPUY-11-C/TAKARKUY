@@ -1,7 +1,6 @@
 """Perkiraan masa simpan dari Gemini untuk bahan yang belum punya acuan resmi."""
 
 import json
-import os
 
 from django.db import IntegrityError
 
@@ -9,7 +8,7 @@ from apps.catalog.models import Ingredient
 
 from .catalog_context import normalize_name
 from .gemini import GeminiUnavailable, gemini_ready, generate_json
-from .gemini_transport import DEFAULT_MODEL
+from .gemini_transport import models_for
 from .models import ShelfLifeEstimate
 from .services import StockError, reserve_llm
 from .storage import AI_LOCATIONS
@@ -28,10 +27,12 @@ def _days(value):
     return value if type(value) is int and 1 <= value <= 3650 else None
 
 
-def estimate_shelf_life(user, entries):
+def estimate_shelf_life(user, entries, *, waiting=False):
     """Mengambil perkiraan masa simpan per lokasi untuk entries [(key, name, ingredient_code)].
 
     Maksimal 30 key yang belum ada ditanyakan ke Gemini (memakai kuota LLM user), lalu disimpan.
+    waiting=True bila pengguna sedang menunggu simpan: 4 detik tanpa model cadangan, lalu bahan
+    disimpan tanpa tanggal (perintah fill_shelf_life dapat mengisinya nanti).
     """
     entries = list({key: (key, name, code) for key, name, code in entries if key}.values())
     found = {e.pk: e for e in ShelfLifeEstimate.objects.filter(pk__in=[k for k, _, _ in entries])}
@@ -53,7 +54,8 @@ def estimate_shelf_life(user, entries):
     try:
         result = generate_json(
             [{"text": PROMPT + json.dumps(pending, ensure_ascii=False)}],
-            timeout=8,
+            timeout=4 if waiting else 16,
+            backup=not waiting,
             generation_config={
                 "maxOutputTokens": 40 * len(pending) + 250,
                 "responseSchema": {
@@ -79,7 +81,7 @@ def estimate_shelf_life(user, entries):
     except GeminiUnavailable:
         return found
     rows = result.get("items") if isinstance(result, dict) else None
-    model = os.getenv("PANTRY_LLM_MODEL", "").strip() or DEFAULT_MODEL
+    model = models_for()[0]
     for row in rows if isinstance(rows, list) else []:
         index = row.get("i") if isinstance(row, dict) else None
         if type(index) is not int or not 0 <= index < len(missing):

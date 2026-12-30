@@ -1,7 +1,10 @@
 import json
 import re
+from io import StringIO
+from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
+from django.core.management import call_command
 from django.test import LiveServerTestCase, TestCase
 from django.urls import get_resolver
 
@@ -39,6 +42,44 @@ class ApiErrorFormatTests(TestCase):
         self.assertEqual(response.status_code, 400)
         self.assertEqual(response.json()["code"], "parse_error")
 
+    def test_hostile_json_is_a_client_error(self):
+        self.client.force_login(get_user_model().objects.create_user("penakar"))
+        cases = [
+            ("[" * 50_000, 400, "parse_error"),
+            ('{"budget": NaN}', 400, "parse_error"),
+            ('{"budget": "\\u0000"}', 400, "parse_error"),
+            ('{"budget": "\\ud800"}', 400, "parse_error"),
+            (json.dumps({"budget": "1" * 100_001}), 413, "too_large"),
+        ]
+        for body, status, code in cases:
+            with self.subTest(body=body[:30]):
+                response = self.client.post(
+                    "/api/planner/plans/", data=body, content_type="application/json"
+                )
+                self.assertEqual((response.status_code, response.json()["code"]), (status, code))
+                self.assertIsInstance(response.json()["error"], str)
+
+    def test_hostile_login_bodies_are_client_errors(self):
+        for body in ("[" * 50_000, '{"username": "\\ud800", "password": "x"}'):
+            response = self.client.post(
+                "/api/auth/login/", data=body, content_type="application/json"
+            )
+            self.assertEqual(response.status_code, 400)
+            self.assertLessEqual({"error", "code"}, set(response.json()))
+        response = self.client.post(
+            "/api/auth/login/",
+            data=json.dumps({"username": "a" * 60_000, "password": "x"}),
+            content_type="application/json",
+        )
+        self.assertIn(response.status_code, (400, 401))
+        self.assertLessEqual({"error", "code", "status", "message"}, set(response.json()))
+
+    def test_unknown_route_and_nul_in_query_are_json(self):
+        response = self.client.get("/api/tidak-ada/")
+        self.assertEqual((response.status_code, response.json()["code"]), (404, "not_found"))
+        response = self.client.get("/api/recipes/?q=%00")
+        self.assertEqual((response.status_code, response.json()["code"]), (400, "invalid"))
+
 
 class ApiDocsTests(TestCase):
     def test_schema_lists_every_module(self):
@@ -62,6 +103,25 @@ class ApiDocsTests(TestCase):
         documented = set(json.loads(self.client.get("/api/schema/?format=json").content)["paths"])
         missing = sorted(set(api_routes(get_resolver().url_patterns)) - documented)
         self.assertEqual(missing, [])
+
+    def test_schema_builds_without_warnings(self):
+        out = StringIO()
+        with patch("sys.stderr", StringIO()):
+            call_command("spectacular", validate=True, fail_on_warn=True, stdout=out)
+        self.assertIn("multipart/form-data", out.getvalue())
+
+    def test_every_operation_documents_success_and_error_bodies(self):
+        paths = json.loads(self.client.get("/api/schema/?format=json").content)["paths"]
+        for path, operations in paths.items():
+            for method, operation in operations.items():
+                with self.subTest(path=path, method=method):
+                    responses = operation["responses"]
+                    self.assertTrue({"200", "201", "204"} & set(responses))
+                    errors = [body for status, body in responses.items() if status >= "400"]
+                    self.assertTrue(errors)
+                    for body in errors:
+                        [content] = body["content"].values()
+                        self.assertEqual(content["schema"], {"$ref": "#/components/schemas/Error"})
 
     def test_schema_describes_token_header_authentication(self):
         schema = json.loads(self.client.get("/api/schema/?format=json").content)

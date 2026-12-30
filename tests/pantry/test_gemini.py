@@ -4,16 +4,16 @@ import io
 import json
 import os
 from unittest.mock import patch
-from urllib.error import URLError
+from urllib.error import HTTPError, URLError
 
 from django.test import SimpleTestCase
 
 from apps.pantry.gemini_transport import (
     DEFAULT_MODEL,
+    VISION_MODEL,
     GeminiUnavailable,
     gemini_ready,
     generate_json,
-    provider_timeout,
 )
 from apps.pantry.recommendations import _gemini_choices
 
@@ -21,9 +21,9 @@ from apps.pantry.recommendations import _gemini_choices
 @patch.dict(
     os.environ,
     {
-        "PANTRY_LLM_PROVIDER": "gemini",
         "GEMINI_API_KEY": "test-key",
-        "PANTRY_LLM_MODEL": "",
+        "GEMINI_MODEL": "",
+        "GEMINI_VISION_MODEL": "",
     },
 )
 @patch("apps.pantry.recommendations.generate_json", new=generate_json)
@@ -84,7 +84,7 @@ class GeminiTransportTests(SimpleTestCase):
 
     @patch("apps.pantry.gemini_transport.urlopen")
     def test_invalid_model_does_not_send_request(self, urlopen):
-        with patch.dict(os.environ, {"PANTRY_LLM_MODEL": "../../invalid"}):
+        with patch.dict(os.environ, {"GEMINI_MODEL": "../../invalid"}):
             with self.assertRaises(GeminiUnavailable):
                 generate_json([{"text": "Test"}], timeout=5)
         urlopen.assert_not_called()
@@ -99,95 +99,94 @@ class GeminiTransportTests(SimpleTestCase):
                 generate_json([], timeout=1)
 
 
-def _gater_response(content, usage=None):
-    """Membuat body respons chat/completions GATER palsu."""
-    body = {"choices": [{"message": {"content": content}}], "usage": usage or {}}
+def _answer(text, usage=None):
+    """Membuat respons generateContent palsu yang bisa dipakai sebagai context manager."""
+    body = {"candidates": [{"content": {"parts": [{"text": text}]}}], "usageMetadata": usage}
     return io.BytesIO(json.dumps(body).encode())
+
+
+def _http_error(code):
+    return HTTPError("https://example.test", code, "private provider response", {}, io.BytesIO())
 
 
 @patch.dict(
     os.environ,
     {
+        "GEMINI_API_KEY": "test-key",
+        "GEMINI_MODEL": "",
+        "GEMINI_VISION_MODEL": "",
+        # Sisa pengaturan GATER di PWS tidak boleh memengaruhi apa pun.
         "PANTRY_LLM_PROVIDER": "gater",
-        "GATER_API_KEY": "sk-test",
-        "GATER_BASE_URL": "",
         "PANTRY_LLM_MODEL": "gemini-3.8-flash",
-        "PANTRY_LLM_TEXT_MODEL": "deepseek-v4-flash",
-        "MAP_USER_AGENT": "",
     },
 )
-class GaterTransportTests(SimpleTestCase):
-    """Transport GATER (format OpenAI) harus setara dengan Gemini langsung bagi pemanggil."""
+@patch("apps.pantry.gemini_transport.urlopen")
+class BackupModelTests(SimpleTestCase):
+    """Model cadangan dipakai hanya bila kegagalan model utama mungkin tidak terulang."""
 
     PHOTO = [
         {"text": "Baca struk."},
         {"inlineData": {"mimeType": "image/png", "data": "aGFsbw=="}},
     ]
 
-    @patch("apps.pantry.gemini_transport.urlopen")
-    def test_photo_uses_vision_model_data_url_schema_and_custom_agent(self, urlopen):
-        urlopen.return_value.__enter__.return_value = _gater_response(
-            '```json\n{"items": []}\n```',
-            {
-                "prompt_tokens": 10,
-                "completion_tokens": 5,
-                "total_tokens": 15,
-                "completion_tokens_details": {"reasoning_tokens": 3},
-            },
-        )
-        result = generate_json(
-            self.PHOTO, timeout=25, generation_config={"responseSchema": {"type": "OBJECT"}}
-        )
-        self.assertEqual(result, {"items": []})
-        self.assertEqual(
-            result.usage,
-            {
-                "promptTokenCount": 10,
-                "candidatesTokenCount": 5,
-                "totalTokenCount": 15,
-                "thoughtsTokenCount": 3,
-            },
-        )
-        request = urlopen.call_args.args[0]
-        self.assertEqual(request.full_url, "https://api.gater.ai.id/v1/chat/completions")
-        self.assertEqual(request.get_header("Authorization"), "Bearer sk-test")
-        self.assertEqual(request.get_header("User-agent"), "TAKARKUY/1.0")
-        body = json.loads(request.data)
-        self.assertEqual(body["model"], "gemini-3.8-flash")
-        self.assertEqual(body["response_format"], {"type": "json_object"})
-        content = body["messages"][0]["content"]
-        self.assertEqual(content[1]["image_url"]["url"], "data:image/png;base64,aGFsbw==")
-        self.assertIn('"OBJECT"', content[-1]["text"])
+    def models(self, urlopen):
+        return [
+            call.args[0].full_url.split("/models/")[1].split(":")[0]
+            for call in urlopen.call_args_list
+        ]
 
-    @patch("apps.pantry.gemini_transport.urlopen")
-    def test_text_task_uses_separate_text_model(self, urlopen):
-        urlopen.return_value.__enter__.return_value = _gater_response('{"days": 5}')
-        self.assertEqual(generate_json([{"text": "Masa simpan?"}], timeout=8), {"days": 5})
-        self.assertEqual(json.loads(urlopen.call_args.args[0].data)["model"], "deepseek-v4-flash")
+    def test_photo_and_text_start_with_their_own_model(self, urlopen):
+        for parts, model in ((self.PHOTO, VISION_MODEL), ([{"text": "x"}], DEFAULT_MODEL)):
+            urlopen.reset_mock()
+            urlopen.side_effect = [_answer('{"items": []}', {"totalTokenCount": 15})]
+            result = generate_json(parts, timeout=90)
+            self.assertEqual((result, result.usage), ({"items": []}, {"totalTokenCount": 15}))
+            self.assertEqual(self.models(urlopen), [model])
 
-    @patch("apps.pantry.gemini_transport.urlopen")
-    def test_bad_answers_and_network_errors_become_provider_errors(self, urlopen):
-        for content in ("bukan json", "[1, 2]", None):
-            urlopen.return_value.__enter__.return_value = _gater_response(content)
-            with self.assertRaises(GeminiUnavailable):
-                generate_json([{"text": "x"}], timeout=8)
-        urlopen.side_effect = URLError("down")
+    def test_backup_can_be_skipped_when_a_user_is_waiting(self, urlopen):
+        urlopen.side_effect = _http_error(503)
         with self.assertRaises(GeminiUnavailable):
-            generate_json([{"text": "x"}], timeout=8)
+            generate_json([{"text": "x"}], timeout=4, backup=False)
+        self.assertEqual(self.models(urlopen), [DEFAULT_MODEL])
+        self.assertAlmostEqual(urlopen.call_args.kwargs["timeout"], 4, places=1)
 
-    @patch("apps.pantry.gemini_transport.urlopen")
-    def test_http_base_url_and_missing_key_never_send_request(self, urlopen):
-        with patch.dict(os.environ, {"GATER_BASE_URL": "http://api.gater.ai.id/v1"}):
+    def test_temporary_failures_and_bad_answers_use_backup_once(self, urlopen):
+        failures = [_http_error(code) for code in (404, 429, 500, 503)]
+        failures += [TimeoutError(), URLError("down"), _answer("bukan json"), _answer("[1]")]
+        for failure in failures:
+            with self.subTest(failure=failure):
+                urlopen.reset_mock()
+                urlopen.side_effect = [failure, _answer('{"items": []}')]
+                self.assertEqual(generate_json(self.PHOTO, timeout=90), {"items": []})
+                self.assertEqual(self.models(urlopen), [VISION_MODEL, DEFAULT_MODEL])
+
+    def test_rejected_key_or_request_does_not_try_backup(self, urlopen):
+        for code in (400, 401, 403):
+            with self.subTest(code=code):
+                urlopen.reset_mock()
+                urlopen.side_effect = [_http_error(code)]
+                with self.assertRaises(GeminiUnavailable) as caught:
+                    generate_json(self.PHOTO, timeout=90)
+                self.assertNotIn("private", str(caught.exception))
+                self.assertEqual(urlopen.call_count, 1)
+
+    def test_both_models_share_one_time_budget(self, urlopen):
+        urlopen.side_effect = [_http_error(503), _http_error(503)]
+        with patch("apps.pantry.gemini_transport.time.monotonic", side_effect=[0, 0, 45]):
             with self.assertRaises(GeminiUnavailable):
-                generate_json([{"text": "x"}], timeout=8)
-        with patch.dict(os.environ, {"GATER_API_KEY": ""}):
+                generate_json(self.PHOTO, timeout=90)
+        self.assertEqual([call.kwargs["timeout"] for call in urlopen.call_args_list], [45, 45])
+
+    def test_same_model_for_both_roles_is_called_once(self, urlopen):
+        urlopen.side_effect = [_http_error(503)]
+        with patch.dict(os.environ, {"GEMINI_VISION_MODEL": DEFAULT_MODEL}):
+            with self.assertRaises(GeminiUnavailable):
+                generate_json(self.PHOTO, timeout=90)
+        self.assertEqual(urlopen.call_count, 1)
+
+    def test_missing_key_never_sends_request(self, urlopen):
+        with patch.dict(os.environ, {"GEMINI_API_KEY": " "}):
             self.assertFalse(gemini_ready())
             with self.assertRaises(GeminiUnavailable):
-                generate_json([{"text": "x"}], timeout=8)
+                generate_json(self.PHOTO, timeout=90)
         urlopen.assert_not_called()
-
-    def test_timeouts_are_raised_only_for_gater(self):
-        self.assertEqual(provider_timeout(25, self.PHOTO), 90)
-        self.assertEqual(provider_timeout(5, [{"text": "x"}]), 20)
-        with patch.dict(os.environ, {"PANTRY_LLM_PROVIDER": "gemini"}):
-            self.assertEqual(provider_timeout(5, [{"text": "x"}]), 5)

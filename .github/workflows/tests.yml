@@ -8,9 +8,14 @@ permissions:
   contents: read
 
 jobs:
-  test:
+  test-matrix:
+    name: test (${{ matrix.python-version }})
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      matrix:
+        # Image Django di kode sumber PWS yang publik memakai Python 3.11; 3.13 dipakai tim.
+        python-version: ["3.11", "3.13"]
     services:
       postgres:
         image: postgres:16
@@ -35,7 +40,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.13"
+          python-version: ${{ matrix.python-version }}
       - uses: actions/setup-node@v4
         with:
           node-version: "26"
@@ -44,3 +49,17 @@ jobs:
       - run: python manage.py makemigrations --check --dry-run --settings=config.test_postgres
       - run: python manage.py test --settings=config.test_postgres --noinput
       - run: node --test tests/js/*/*.mjs
+
+  # Job agregat bernama tepat "test" agar required status check branch protection main terpenuhi.
+  test:
+    name: test
+    needs: test-matrix
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pastikan semua versi Python lulus
+        run: |
+          if [ "${{ needs.test-matrix.result }}" != "success" ]; then
+            echo "test-matrix berakhir dengan status: ${{ needs.test-matrix.result }}" >&2
+            exit 1
+          fi

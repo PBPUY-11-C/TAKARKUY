@@ -12,6 +12,7 @@ from django.db import transaction
 from django.db.models import F
 from django.utils import timezone
 
+from apps.catalog.categories import food_category
 from apps.catalog.models import UnitConversion
 
 from .models import PantryItem, PantryLLMUsage, PantryMovement, PantryOperation
@@ -204,18 +205,10 @@ def plan_consumption(
     manual = manual if manual is not None else []
     if not isinstance(manual, list) or len(manual) > 100:
         raise StockError("Pilihan batch tidak valid.", 400)
-    query = PantryItem.objects.filter(
-        user=user, archived_at__isnull=True, quantity__gt=0, ingredient_id__in=needs
-    ).exclude(estimated_expires_on__lt=timezone.localdate(timezone=ZoneInfo("Asia/Jakarta")))
-    if not allow_unknown_expiry:
-        query = query.filter(estimated_expires_on__isnull=False).exclude(expiry_source="unknown")
-    query = query.order_by(F("estimated_expires_on").asc(nulls_last=True), "pk")
-    if lock:
-        query = query.select_for_update()
+    today = timezone.localdate(timezone=ZoneInfo("Asia/Jakarta"))
     if preview_batches is not None:
         if lock:
             raise ValueError("Eksekusi wajib membaca ulang stok terkunci.")
-        today = timezone.localdate(timezone=ZoneInfo("Asia/Jakarta"))
         batches = [
             b
             for b in preview_batches
@@ -232,7 +225,15 @@ def plan_consumption(
             )
         ]
     else:
-        batches = list(query)
+        query = PantryItem.objects.filter(
+            user=user, archived_at__isnull=True, quantity__gt=0, ingredient_id__in=needs
+        ).exclude(estimated_expires_on__lt=today)
+        if not allow_unknown_expiry:
+            query = query.filter(estimated_expires_on__isnull=False).exclude(
+                expiry_source="unknown"
+            )
+        query = query.order_by(F("estimated_expires_on").asc(nulls_last=True), "pk")
+        batches = list(query.select_for_update() if lock else query)
     by_id = {batch.pk: batch for batch in batches}
     allocations, selected = [], set()
     for row in manual:
@@ -283,35 +284,36 @@ def plan_consumption(
     }
 
 
-def execute_consumption(
-    user, requirements, event, *, manual=None, allow_unknown_expiry=False, planned=None
-):
-    """Mengurangi stok sesuai rencana alokasi dan mencatat movement "consume" per batch.
-
-    Pemanggil memegang lock akun dan transaksi; batch FEFO dikunci di sini. Stok kurang ditolak.
-    """
-    plan = planned or plan_consumption(
-        user, requirements, manual=manual, allow_unknown_expiry=allow_unknown_expiry, lock=True
-    )
-    if plan["missing"]:
-        raise StockError("Stok terkonversi yang belum kedaluwarsa tidak cukup.")
-    changes = []
-    for row in plan["allocations"]:
+def consume(allocations, event):
+    """Mengurangi stok sesuai alokasi plan_consumption(lock=True) dan mencatat movement "consume"
+    per batch; pemanggil memegang lock akun dan transaksi."""
+    for row in allocations:
         batch = row["batch"]
         before = snapshot(batch)
         batch.quantity -= row["quantity"]
         batch.version += 1
         batch.save(update_fields=["quantity", "version", "updated_at"])
         movement(batch, event, "consume", before, consumed_grams=row["grams"])
-        changes.append(
-            {
-                "batch_id": batch.pk,
-                "quantity": str(row["quantity"]),
-                "grams": str(row["grams"]),
-                "manual": row["manual"],
-            }
-        )
-    return {"consumed": changes}
+
+
+def restore_consumption(consumed, event):
+    """Mengembalikan stok yang dikurangi `consumed` (operasi masak) ke batch asalnya, dicatat
+    sebagai koreksi. Batch yang satuannya sudah diganti dikembalikan lewat gramnya."""
+    for row in consumed.pantrymovement_set.filter(kind="consume").order_by("batch_id"):
+        batch = PantryItem.objects.select_for_update().get(pk=row.batch_id)
+        before = snapshot(batch)
+        taken = row.snapshot["before"]
+        if (before["unit"], before["grams_per_unit"]) == (taken["unit"], taken["grams_per_unit"]):
+            quantity = row.quantity_before - row.quantity_after
+        elif batch.grams_per_unit:
+            quantity = (row.consumed_grams / batch.grams_per_unit).quantize(Decimal("0.000001"))
+        else:
+            raise StockError(f"Satuan stok {batch.name} sudah diganti. Tambahkan stoknya manual, ya.")
+        batch.quantity += quantity
+        batch.archived_at = None
+        batch.version += 1
+        batch.save(update_fields=["quantity", "archived_at", "version", "updated_at"])
+        movement(batch, event, "correction", before)
 
 
 def session_scope(user):
@@ -331,12 +333,13 @@ FRESH_LOCATIONS = ("chiller", "freezer", "suhu_ruang")
 
 def purchase_category(ingredient):
     """Memetakan kategori bahan katalog ke kategori pantry; protein dipilah dari kode bahannya."""
-    if ingredient.category == "protein":
+    category = food_category(ingredient)
+    if category == "protein":
         code = ingredient.pk
         if any(word in code for word in ("TAHU", "TEMPE", "KACANG")):
             return "tahu_tempe_kacang"
         return "lainnya" if "TELUR" in code else "daging_seafood"
-    return PURCHASE_CATEGORY.get(ingredient.category, "lainnya")
+    return PURCHASE_CATEGORY.get(category, "lainnya")
 
 
 def add_purchases(user, rows, event):

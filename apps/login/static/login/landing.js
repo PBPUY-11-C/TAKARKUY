@@ -131,7 +131,7 @@
   cook.addEventListener('click', () => {
     const cooked = cook.getAttribute('aria-pressed') !== 'true';
     cook.setAttribute('aria-pressed', String(cooked));
-    cook.querySelector('span').textContent = cooked ? 'Sudah masak' : 'Sudah Masak';
+    cook.querySelector('span').textContent = cooked ? 'Sudah masak' : 'Masak sekarang';
     $('bayam-row').classList.toggle('used', cooked);
     const badge = $('bayam-badge');
     badge.textContent = cooked ? 'Kedaluwarsa' : 'Hampir Kedaluwarsa';

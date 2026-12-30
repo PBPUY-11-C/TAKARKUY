@@ -18,7 +18,8 @@ export async function request(url, data) {
     options.headers["X-CSRFToken"] = csrfToken();
     options.body = JSON.stringify(data);
   }
-  const response = await fetch(url, options);
+  let response;
+  try { response = await fetch(url, options); } catch { throw new Error("Koneksi terputus. Periksa internetmu lalu coba lagi, ya."); }
   let body;
   try { body = await response.json(); } catch { throw new Error(failureMessage(response.status)); }
   if (!response.ok) throw new Error(body.error || "Request belum berhasil.");

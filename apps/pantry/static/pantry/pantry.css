@@ -5,30 +5,30 @@
    ========================================================================== */
 
 .pt {
-  --c-primary: var(--green, #0f3d2e);
-  --c-on-primary: #fff;
-  --c-accent: var(--lime, #d4f45a);
-  --c-on-accent: #0f3d2e;
-  --c-link: #0f3d2e;
-  --c-ink: #10251c;
-  --c-muted: #5a6f64;
-  --c-line: #dcebe2;
-  --c-fill: #f9fcfa;
-  --c-surface: #fff;
-  --c-tint: #e6f5ec;
-  --c-tint-ink: #0f3d2e;
-  --c-ok: #e6f5ec;
-  --c-ok-ink: #0f3d2e;
-  --c-warn: #fdf0e6;
-  --c-warn-ink: #af5613;
-  --c-bad: #fdecea;
-  --c-bad-ink: #b42318;
-  --c-neutral: #e9eeeb;
-  --c-neutral-ink: #4a5a52;
-  --c-glass: var(--glass-light, rgba(255, 255, 255, .8));
-  --c-shadow: 0 8px 28px rgba(15, 61, 46, .06);
-  --c-row-warn: rgba(253, 240, 230, .35);
-  --c-ring: rgba(15, 61, 46, .18);
+  --c-primary: #007043;
+  --c-on-primary: #ffffff;
+  --c-accent: #0E291D;
+  --c-on-accent: #ffffff;
+  --c-link: #007043;
+  --c-ink: #0E291D;
+  --c-muted: #557063;
+  --c-line: #DCE7E0;
+  --c-fill: #FAFBF9;
+  --c-surface: #ffffff;
+  --c-tint: #EBF8F1;
+  --c-tint-ink: #005E38;
+  --c-ok: #EBF8F1;
+  --c-ok-ink: #005E38;
+  --c-warn: #FFF1F7;
+  --c-warn-ink: #B9266B;
+  --c-bad: #FDECEB;
+  --c-bad-ink: #CF3023;
+  --c-neutral: #EEF3F0;
+  --c-neutral-ink: #557063;
+  --c-glass: #ffffff;
+  --c-shadow: 0 2px 8px rgba(14, 41, 29, .04), 0 8px 24px rgba(14, 41, 29, .05);
+  --c-row-warn: rgba(255, 241, 247, .72);
+  --c-ring: rgba(0, 112, 67, .2);
   max-width: 1180px;
   margin: 0 auto;
   padding: 32px 24px 72px;
@@ -39,28 +39,30 @@
   font-family: var(--font);
 }
 :root[data-theme="dark"] .pt {
-  --c-primary: #d4f45a;
-  --c-on-primary: #0f3d2e;
-  --c-link: #d4f45a;
-  --c-ink: #edf5f0;
-  --c-muted: #9bb3a6;
-  --c-line: #243d31;
-  --c-fill: #0b1511;
-  --c-surface: #13221b;
-  --c-tint: #1b3529;
-  --c-tint-ink: #d4f45a;
+  --c-primary: #2EC47F;
+  --c-on-primary: #071D13;
+  --c-accent: #FF9BC8;
+  --c-on-accent: #190D14;
+  --c-link: #62E3A6;
+  --c-ink: #F2F7F4;
+  --c-muted: #95ACA0;
+  --c-line: #263B31;
+  --c-fill: #1B2822;
+  --c-surface: #15201B;
+  --c-tint: #173828;
+  --c-tint-ink: #62E3A6;
   --c-ok: #173828;
-  --c-ok-ink: #86e2ad;
-  --c-warn: #382414;
-  --c-warn-ink: #f7b277;
-  --c-bad: #3b181a;
-  --c-bad-ink: #fca5a5;
-  --c-neutral: #212e28;
-  --c-neutral-ink: #b8c9c0;
-  --c-glass: rgba(16, 35, 28, .78);
-  --c-shadow: 0 12px 32px rgba(0, 0, 0, .28), inset 0 1px 0 rgba(212, 244, 90, .08);
-  --c-row-warn: rgba(56, 36, 20, .3);
-  --c-ring: rgba(212, 244, 90, .22);
+  --c-ok-ink: #62E3A6;
+  --c-warn: #271E26;
+  --c-warn-ink: #FFC2DF;
+  --c-bad: #2B1A20;
+  --c-bad-ink: #FF8A9E;
+  --c-neutral: #1D2B24;
+  --c-neutral-ink: #B9CEC3;
+  --c-glass: #15201B;
+  --c-shadow: 0 10px 28px rgba(0, 0, 0, .34);
+  --c-row-warn: rgba(39, 30, 38, .65);
+  --c-ring: rgba(46, 196, 127, .24);
 }
 
 .pt h1, .pt h2, .pt h3, .pt p { margin: 0; }
@@ -216,10 +218,10 @@
 .pt-scan { gap: 16px; }
 .pt-scan-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .pt-scan > .pt-scan-head { justify-content: flex-start; gap: 14px; }
-.pt-scan-icon { display: flex; align-items: center; justify-content: center; flex: none; width: 48px; height: 48px; border-radius: 16px; background: var(--c-primary); color: var(--c-accent); }
+.pt-scan-icon { display: flex; align-items: center; justify-content: center; flex: none; width: 48px; height: 48px; border-radius: 16px; background: var(--pink-soft, #FFF1F7); color: var(--pink-text, #B9266B); border: 1.5px solid var(--pink-border, #FFD8EB); }
 .pt-scan-icon svg, .pt-status-icon svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .pt-scan-head h2 { margin: 0; }
-:root[data-theme="dark"] body.page-pantry .pt-scan-icon { color: var(--c-on-primary); }
+:root[data-theme="dark"] body.page-pantry .pt-scan-icon { background: #271E26; color: #FF9BC8; border-color: #59394C; }
 .pt-status { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 16px; background: var(--c-fill); border: 1px solid var(--c-line); }
 .pt-status-copy { flex: 1; min-width: 0; }
 .pt-meter { position: relative; height: 8px; margin-top: 8px; overflow: hidden; border-radius: 999px; background: var(--c-line); }

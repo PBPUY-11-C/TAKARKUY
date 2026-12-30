@@ -54,18 +54,34 @@ class StrictDateField(forms.DateField):
 class PantryItemForm(forms.Form):
     """Validasi satu item stok baru: nama, kategori, jumlah, satuan, lokasi, data kedaluwarsa."""
 
-    name = StrictTextField(max_length=255)
-    category = StrictChoiceField(choices=PantryItem.CATEGORY_CHOICES)
-    quantity = forms.DecimalField(min_value=Decimal("0.000001"), max_digits=14, decimal_places=6)
-    unit = StrictChoiceField(choices=PantryItem.UNIT_CHOICES)
-    location = StrictChoiceField(choices=PantryItem.LOCATION_CHOICES, required=False)
-    shelf_life_days = forms.IntegerField(min_value=1, max_value=3650, required=False)
-    starting_on = StrictDateField(required=False, input_formats=["%Y-%m-%d"])
-    pack_weight_g = forms.DecimalField(
-        min_value=Decimal("0.000001"), max_digits=12, decimal_places=6, required=False
+    name = StrictTextField(label="Nama", max_length=255)
+    category = StrictChoiceField(label="Kategori", choices=PantryItem.CATEGORY_CHOICES)
+    quantity = forms.DecimalField(
+        label="Jumlah", min_value=Decimal("0.000001"), max_digits=14, decimal_places=6
     )
-    estimated_expires_on = StrictDateField(required=False, input_formats=["%Y-%m-%d"])
-    expiry_source = StrictChoiceField(choices=PantryItem.EXPIRY_CHOICES, required=False)
+    unit = StrictChoiceField(label="Satuan", choices=PantryItem.UNIT_CHOICES)
+    location = StrictChoiceField(
+        label="Lokasi simpan", choices=PantryItem.LOCATION_CHOICES, required=False
+    )
+    shelf_life_days = forms.IntegerField(
+        label="Masa simpan", min_value=1, max_value=3650, required=False
+    )
+    starting_on = StrictDateField(
+        label="Tanggal belanja", required=False, input_formats=["%Y-%m-%d"]
+    )
+    pack_weight_g = forms.DecimalField(
+        label="Berat per kemasan",
+        min_value=Decimal("0.000001"),
+        max_digits=12,
+        decimal_places=6,
+        required=False,
+    )
+    estimated_expires_on = StrictDateField(
+        label="Tanggal kedaluwarsa", required=False, input_formats=["%Y-%m-%d"]
+    )
+    expiry_source = StrictChoiceField(
+        label="Sumber tanggal", choices=PantryItem.EXPIRY_CHOICES, required=False
+    )
 
     def clean_name(self):
         """Merapikan spasi berlebih pada nama dan menolak nama kurang dari 2 karakter."""
@@ -102,15 +118,34 @@ class PantryItemForm(forms.Form):
 class PantryOCRItemForm(PantryItemForm):
     """Varian form item untuk hasil OCR struk, kategori boleh kosong."""
 
-    category = StrictChoiceField(choices=PantryItem.CATEGORY_CHOICES, required=False)
+    category = StrictChoiceField(
+        label="Kategori", choices=PantryItem.CATEGORY_CHOICES, required=False
+    )
 
 
 class PantryDetailsForm(PantryOCRItemForm):
     """Form edit detail item: jumlah dan masa simpan boleh 0, plus kode bahan dan expiry_mode."""
 
-    quantity = forms.DecimalField(min_value=Decimal(0), max_digits=14, decimal_places=6)
-    ingredient_code = StrictTextField(max_length=100, required=False)
-    shelf_life_days = forms.IntegerField(min_value=0, max_value=3650, required=False)
+    quantity = forms.DecimalField(
+        label="Jumlah", min_value=Decimal(0), max_digits=14, decimal_places=6
+    )
+    ingredient_code = StrictTextField(label="Bahan katalog", max_length=100, required=False)
+    shelf_life_days = forms.IntegerField(
+        label="Masa simpan", min_value=0, max_value=3650, required=False
+    )
     expiry_mode = StrictChoiceField(
+        label="Cara isi tanggal",
         choices=[("auto", "Auto"), ("manual", "Manual")], required=False
     )
+
+
+def describe_errors(forms):
+    """Kalimat error yang menyebut baris dan kolom pertama yang salah, untuk maksimal 3 baris."""
+    problems = []
+    for number, form in enumerate(forms, 1):
+        for field, messages in list(form.errors.items())[:1]:
+            row = f"Baris {number}, " if len(forms) > 1 else ""
+            problems.append(f"{row}{form.fields[field].label}: {messages[0]}")
+    if len(problems) > 3:
+        problems[3:] = [f"Masih ada {len(problems) - 3} baris lain yang perlu diperbaiki."]
+    return " ".join(["Periksa kembali data bahan.", *problems])

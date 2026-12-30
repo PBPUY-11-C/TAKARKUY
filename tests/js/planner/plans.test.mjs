@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { initAvoidChips } from "../../../apps/planner/static/planner/avoid_chips.mjs";
 import { initPlanDialog } from "../../../apps/planner/static/planner/plan_dialog.mjs";
 import { initSavedPlans } from "../../../apps/planner/static/planner/saved_plans.mjs";
 
@@ -201,4 +202,16 @@ test("deleting a saved plan hides it at once and puts it back when the server re
   assert.deepEqual(list.rows, [row]);
   assert.equal(counter.textContent, "2");
   assert.equal(feedback.textContent, "Rencana berubah di tab lain.");
+});
+
+test("an avoided ingredient typed without pressing Tambah is still submitted", () => {
+  const field = new Element(); const chips = new Element(); const count = new Element(); const form = new Element();
+  Object.assign(field, { id: "avoid", value: "udang", form, after(node) { this.adder = node; } });
+  const box = { querySelector: (selector) => selector.startsWith("input[name") ? field
+    : selector === "[data-avoid-chips]" ? chips : selector === "[data-avoid-count]" ? count : null };
+  globalThis.document = { querySelectorAll: () => [box], createElement: () => new Element() };
+  initAvoidChips();
+  field.adder.children[0].value = "telur, Udang";
+  form.trigger("submit");
+  assert.equal(field.value, "udang, telur");
 });

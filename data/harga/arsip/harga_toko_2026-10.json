@@ -1,0 +1,618 @@
+[
+ {
+  "code": "ING-ROTI",
+  "product": "Roti Tawar 430 g",
+  "price": 12000,
+  "grams": 430,
+  "source": "e-Order BPPBJ Jakarta - listing penjual",
+  "url": "https://eorder-bppbj.jakarta.go.id/eorder/product/roti-tawar-8028",
+  "recorded_at": "2026-10-01"
+ },
+ {
+  "code": "ING-MENTEGA",
+  "product": "Anchor Pats Salted 40 × 227 g",
+  "price": 2086000,
+  "grams": 9080,
+  "source": "TokoWahab",
+  "url": "https://www.tokowahab.com/mentega-64/mn064/filter/anchor",
+  "note": "Referensi harga grosir, stok habis saat ditinjau; estimasi proporsional gram, bukan harga beli satu bungkus di supermarket.",
+  "recorded_at": "2026-10-01"
+ },
+ {
+  "code": "ING-DAUN-KETUMBAR",
+  "product": "Daun Ketumbar/Daun Wansui 200 g",
+  "price": 26000,
+  "grams": 200,
+  "source": "UbiFresh Pasar Modern BSD",
+  "url": "https://www.ubifresh.id/market/pasar-modern-bsd/",
+  "recorded_at": "2026-10-01"
+ },
+ {
+  "code": "ING-MERICA",
+  "product": "LADAKU Merica Bubuk 100 g",
+  "price": 49950,
+  "grams": 100,
+  "source": "Jaya Putra Mandiri / Mbizmarket Bekasi",
+  "url": "https://www.mbizmarket.co.id/catalog/detail/merica-bubuk-3125927-6119095.html",
+  "note": "Harga listing tanpa tanggal publikasi; proksi harga merica generik, bukan harga Garut atau ketersediaan pasti.",
+  "recorded_at": "2026-10-01"
+ },
+ {
+  "code": "ING-PARSLEY",
+  "product": "Daun Parsley 100 g",
+  "price": 6500,
+  "grams": 100,
+  "source": "UbiFresh Pasar Modern BSD",
+  "url": "https://www.ubifresh.id/market/pasar-modern-bsd/",
+  "recorded_at": "2026-10-01"
+ },
+ {
+  "code": "ING-LEMON",
+  "product": "Lemon Lokal 500 g",
+  "price": 19200,
+  "grams": 300.0,
+  "edible_yield": 0.6,
+  "source": "UbiFresh Pasar Modern BSD",
+  "url": "https://www.ubifresh.id/market/pasar-modern-bsd/",
+  "note": "Estimasi rendemen bagian termakan 60%; massa beli dan harga dikoreksi, bukan menganggap seluruh buah sebagai jus.",
+  "recorded_at": "2026-10-01"
+ },
+ {
+  "code": "ING-MAIZENA",
+  "product": "Tepung Maizena 300 g",
+  "price": 13400,
+  "grams": 300,
+  "source": "UbiFresh Pasar Modern BSD",
+  "url": "https://www.ubifresh.id/market/pasar-modern-bsd/",
+  "recorded_at": "2026-10-01"
+ },
+ {
+  "code": "ING-GARAM",
+  "product": "Garam Cap Kapal 500 g",
+  "price": 7161,
+  "grams": 500,
+  "source": "Pasar Segar",
+  "url": "https://pasarsegar.co.id/product/garam-cap-kapal/?product_id=10573",
+  "recorded_at": "2026-10-01"
+ },
+ {
+  "code": "ING-JAHE",
+  "product": "Jahe Putih 200 g",
+  "price": 7700,
+  "grams": 200,
+  "source": "UbiFresh Pasar Modern BSD",
+  "url": "https://www.ubifresh.id/market/pasar-modern-bsd/",
+  "recorded_at": "2026-10-01"
+ },
+ {
+  "code": "ING-LENGKUAS",
+  "product": "Lengkuas 200 g",
+  "price": 5100,
+  "grams": 200,
+  "source": "UbiFresh Pasar Modern BSD",
+  "url": "https://www.ubifresh.id/market/pasar-modern-bsd/",
+  "recorded_at": "2026-10-01"
+ },
+ {
+  "code": "ING-KUNYIT",
+  "product": "Kunyit super 250 g",
+  "price": 5250,
+  "grams": 250,
+  "source": "Pasar Segar - Al Bumbu",
+  "url": "https://pasarsegar.co.id/product/kunyit-super-250-grm/?product_id=58791",
+  "recorded_at": "2026-10-01"
+ },
+ {
+  "code": "ING-KEMIRI",
+  "product": "Kemiri vacuum 100 g",
+  "price": 10078,
+  "grams": 100,
+  "source": "Tamarind Indonesia",
+  "url": "https://tamarindindonesia.com/shop",
+  "recorded_at": "2026-10-01"
+ },
+ {
+  "code": "ING-KETUMBAR-BIJI",
+  "product": "Biji Ketumbar 150 g",
+  "price": 14100,
+  "grams": 150,
+  "source": "UbiFresh Pasar Modern BSD",
+  "url": "https://www.ubifresh.id/market/pasar-modern-bsd/",
+  "recorded_at": "2026-10-01"
+ },
+ {
+  "code": "ING-SERAI",
+  "product": "Sereh / Serai 250 g",
+  "price": 5600,
+  "grams": 250,
+  "source": "Sayur Kita - Lidah Kulon / GrabMart",
+  "url": "https://mart.grab.com/id/id/merchant/sayur-kita-lidah-kulon/6-C22KWBJHMFDDFE",
+  "recorded_at": "2026-10-01"
+ },
+ {
+  "code": "ING-JERUK-NIPIS",
+  "product": "Jeruk Nipis 250 g",
+  "price": 8400,
+  "grams": 125.0,
+  "source": "UbiFresh Pasar Modern BSD",
+  "url": "https://www.ubifresh.id/market/pasar-modern-bsd/",
+  "edible_yield": 0.5,
+  "note": "Estimasi bagian jus/daging 50%; harga per gram termakan dikoreksi rendemen ini, bukan dianggap 250 g jus.",
+  "recorded_at": "2026-10-01"
+ },
+ {
+  "code": "ING-DAUN-BAWANG",
+  "product": "Daun Bawang 250 g",
+  "price": 10000,
+  "grams": 250,
+  "source": "UbiFresh Pasar Modern BSD",
+  "url": "https://www.ubifresh.id/market/pasar-modern-bsd/",
+  "recorded_at": "2026-10-01"
+ },
+ {
+  "code": "ING-MINYAK-ZAITUN",
+  "product": "RS Original 250 ml",
+  "price": 120000,
+  "grams": 225,
+  "source": "Toko Kavaana",
+  "url": "https://www.kavaana.com/minyak-zaitun-rs-original.html",
+  "note": "Massa estimasi dari 250 ml × densitas 0,9 g/ml, bukan bobot label.",
+  "recorded_at": "2026-10-01"
+ },
+ {
+  "code": "ING-TERONG",
+  "product": "Terong Bulat Ungu 500 g",
+  "price": 12700,
+  "grams": 500,
+  "source": "UbiFresh Pasar Modern BSD",
+  "url": "https://www.ubifresh.id/market/pasar-modern-bsd/",
+  "note": "Referensi harga varietas bulat, proksi harga terong generik.",
+  "recorded_at": "2026-10-01"
+ },
+ {
+  "code": "ING-PAPRIKA-HIJAU",
+  "product": "Paprika Hijau 300 g",
+  "price": 22700,
+  "grams": 300,
+  "source": "UbiFresh Pasar Modern BSD",
+  "url": "https://www.ubifresh.id/market/pasar-modern-bsd/",
+  "recorded_at": "2026-10-01"
+ },
+ {
+  "code": "ING-JAMUR-TIRAM",
+  "product": "Jamur Tiram 200 g",
+  "price": 7700,
+  "grams": 200,
+  "source": "UbiFresh Pasar Modern BSD",
+  "url": "https://www.ubifresh.id/market/pasar-modern-bsd/",
+  "recorded_at": "2026-10-01"
+ },
+ {
+  "code": "ING-MENTIMUN",
+  "product": "Timun Reguler 500 g",
+  "price": 15200,
+  "grams": 500,
+  "source": "UbiFresh Pasar Modern BSD",
+  "url": "https://www.ubifresh.id/market/pasar-modern-bsd/",
+  "recorded_at": "2026-10-01"
+ },
+ {
+  "code": "ING-KEMANGI",
+  "product": "Daun Kemangi 1 ikat",
+  "price": 1300,
+  "grams": 50,
+  "source": "UbiFresh Pasar Modern BSD",
+  "url": "https://www.ubifresh.id/market/pasar-modern-bsd/",
+  "note": "Bobot ikat diasumsikan 50 g, bukan bobot label.",
+  "recorded_at": "2026-10-01"
+ },
+ {
+  "code": "ING-SANTAN",
+  "product": "Santan Kara 200 ml",
+  "price": 13400,
+  "grams": 200,
+  "source": "UbiFresh Pasar Modern BSD",
+  "url": "https://www.ubifresh.id/market/pasar-modern-bsd/",
+  "note": "Asumsi densitas 1 g/ml; kekentalan merek dapat berbeda dari gizi santan generik.",
+  "recorded_at": "2026-10-01"
+ },
+ {
+  "code": "ING-SAUS-TIRAM",
+  "product": "Lee Kum Kee Saos Tiram Cap Panda 255 g",
+  "price": 39600,
+  "grams": 255,
+  "source": "UbiFresh Pasar Modern BSD",
+  "url": "https://www.ubifresh.id/market/pasar-modern-bsd/",
+  "recorded_at": "2026-10-01"
+ },
+ {
+  "code": "ING-SAUS-TERIYAKI",
+  "product": "Saori Saos Teriyaki 275 ml",
+  "price": 25200,
+  "grams": 330,
+  "source": "UbiFresh Pasar Modern BSD",
+  "url": "https://www.ubifresh.id/market/pasar-modern-bsd/",
+  "note": "Asumsi densitas 1,2 g/ml untuk estimasi biaya, bukan bobot label.",
+  "recorded_at": "2026-10-01"
+ },
+ {
+  "code": "ING-SAUS-TOMAT",
+  "product": "Sasa Saus Tomat 340 ml",
+  "price": 42300,
+  "grams": 385.33,
+  "source": "Toko Prista / Mbizmarket Mojokerto",
+  "url": "https://www.mbizmarket.co.id/catalog/detail/saus-tomat-5849127-9251083.html",
+  "note": "Massa estimasi 340 ml × 272/240 g/ml; berat kirim 1 kg pada listing tidak dipakai.",
+  "recorded_at": "2026-10-01"
+ },
+ {
+  "code": "ING-MARGARIN",
+  "product": "Blue Band 200 g",
+  "price": 13800,
+  "grams": 200,
+  "source": "UbiFresh Pasar Modern BSD",
+  "url": "https://www.ubifresh.id/market/pasar-modern-bsd/",
+  "note": "Diklasifikasikan margarin, bukan mentega meskipun judul listing menyebut mentega.",
+  "recorded_at": "2026-10-01"
+ },
+ {
+  "code": "ING-MINT",
+  "product": "Daun Mint 100 g",
+  "price": 16000,
+  "grams": 100,
+  "source": "UbiFresh Pasar Modern BSD",
+  "url": "https://www.ubifresh.id/market/pasar-modern-bsd/",
+  "recorded_at": "2026-10-01"
+ },
+ {
+  "code": "ING-KEJU-CHEDDAR",
+  "product": "Kraft Keju Cheddar 165 g",
+  "price": 31700,
+  "grams": 165,
+  "source": "UbiFresh Pasar Modern BSD",
+  "url": "https://www.ubifresh.id/market/pasar-modern-bsd/",
+  "note": "Keju olahan sebagai proksi harga cheddar; gizi generik tidak identik SKU.",
+  "recorded_at": "2026-10-01"
+ },
+ {
+  "code": "ING-CUMIN",
+  "product": "Jinten 100 g",
+  "price": 19500,
+  "grams": 100,
+  "source": "UbiFresh Pasar Modern BSD",
+  "url": "https://www.ubifresh.id/market/pasar-modern-bsd/",
+  "recorded_at": "2026-10-01"
+ },
+ {
+  "code": "ING-PALA",
+  "product": "Biji Pala 10 g",
+  "price": 7500,
+  "grams": 10,
+  "source": "UbiFresh Pasar Modern BSD",
+  "url": "https://www.ubifresh.id/market/pasar-modern-bsd/",
+  "recorded_at": "2026-10-01"
+ },
+ {
+  "code": "ING-PAPRIKA-MERAH",
+  "product": "Paprika Merah 500 g",
+  "price": 38400,
+  "grams": 500,
+  "source": "UbiFresh Pasar Modern BSD",
+  "url": "https://www.ubifresh.id/market/pasar-modern-bsd/",
+  "recorded_at": "2026-10-01"
+ },
+ {
+  "code": "ING-ASAM-JAWA",
+  "product": "Asam Jawa Tanpa Biji Cap Gunung 150 g",
+  "price": 9000,
+  "grams": 150,
+  "source": "UbiFresh Pasar Modern BSD",
+  "url": "https://www.ubifresh.id/market/pasar-modern-bsd/",
+  "recorded_at": "2026-10-01"
+ },
+ {
+  "code": "ING-KECAP-ASIN",
+  "product": "Kecap Asin Cap Hati Angsa 600 ml",
+  "price": 20800,
+  "grams": 637.5,
+  "source": "UbiFresh Pasar Modern BSD",
+  "url": "https://www.ubifresh.id/market/pasar-modern-bsd/",
+  "note": "Asumsi massa per volume 255 g/cup ≈ 240 ml sesuai profil estimator.",
+  "recorded_at": "2026-10-01"
+ },
+ {
+  "code": "ING-KALDU-AYAM-BUBUK",
+  "product": "Royco Ayam 9 g × 12",
+  "price": 8100,
+  "grams": 108,
+  "source": "UbiFresh Pasar Modern BSD",
+  "url": "https://www.ubifresh.id/market/pasar-modern-bsd/",
+  "note": "Proksi harga penyedap ayam; gizi memakai bouillon generik, bukan label produk.",
+  "recorded_at": "2026-10-01"
+ },
+ {
+  "code": "ING-PAPRIKA-BUBUK",
+  "product": "Paprika Bubuk dijual per gram",
+  "price": 266.4,
+  "grams": 1,
+  "source": "PT Kala Revis Nusantara / Mbizmarket Bogor",
+  "url": "https://www.mbizmarket.co.id/catalog/detail/paprika-bubuk-5336508-8674330.html",
+  "note": "Listing menyatakan dijual per gram; berat kirim 0,01 kg bukan satuan jual.",
+  "recorded_at": "2026-10-01"
+ },
+ {
+  "code": "ING-DAUN-JERUK",
+  "product": "Daun Jeruk per kg",
+  "price": 30480,
+  "grams": 1000,
+  "source": "Pasar Segar Grogol",
+  "url": "https://pasarsegar.co.id/product/daun-jeruk/",
+  "recorded_at": "2026-10-01"
+ },
+ {
+  "code": "ING-DAUN-SALAM",
+  "product": "Daun Salam 100 g",
+  "price": 5000,
+  "grams": 100,
+  "source": "Pasar Rakyat Bali",
+  "url": "https://pasarrakyatbali.com/products/daun-salam-bay-leaf-ikat",
+  "note": "Toko mengumumkan pengiriman dihentikan; harga historis listing, bukan ketersediaan saat ini.",
+  "recorded_at": "2026-10-01"
+ },
+ {
+  "code": "ING-KECAP-MANIS",
+  "product": "Bango Kecap Manis Pouch 60 ml",
+  "price": 5000,
+  "grams": 78,
+  "source": "Pasar Segar Grogol",
+  "url": "https://pasarsegar.co.id/product/bango-kecap-manis-pouch-60-ml-17/",
+  "note": "Asumsi massa 60 ml × 1,3 g/ml sesuai profil estimator, bukan bobot label.",
+  "recorded_at": "2026-10-01"
+ },
+ {
+  "code": "ING-KAYU-MANIS",
+  "product": "Beorganik Cinnamon Stick 50 g",
+  "price": 20000,
+  "grams": 50,
+  "source": "Beorganik Official Store",
+  "url": "https://beorganik.co.id/product/beorganik-cinnamon-stick-kayu-manis-batang-50gr/",
+  "recorded_at": "2026-10-01"
+ },
+ {
+  "code": "ING-THYME",
+  "product": "Beorganik Thyme Dried SLIM 30 g",
+  "price": 16000,
+  "grams": 30,
+  "source": "Beorganik Official Store",
+  "url": "https://beorganik.co.id/product/beorganik-thyme-dried-thyme-kering/",
+  "note": "Harga varian SLIM 30 g dari variasi produk; bukan varian BIG 105 g.",
+  "recorded_at": "2026-10-01"
+ },
+ {
+  "code": "ING-MINYAK-WIJEN",
+  "product": "Minyak Wijen 150 ml",
+  "price": 18000,
+  "grams": 136.25,
+  "source": "Bekawan Store",
+  "url": "https://bekawan.store/product/minyak-wijen-150ml/",
+  "note": "Massa diasumsikan dari profil minyak 218 g per 240 ml.",
+  "recorded_at": "2026-10-01"
+ },
+ {
+  "code": "ING-TEPUNG-PANIR",
+  "product": "Tepung Roti Le Chef Putih 250 g",
+  "price": 5688,
+  "grams": 250,
+  "source": "Titan Baking",
+  "url": "https://titanbaking.com/product/detail/tepung-roti-le-chef-putih-250-gr",
+  "note": "Listing saat dibuka berbeda dari cuplikan pencarian; memakai harga halaman produk.",
+  "recorded_at": "2026-10-01"
+ },
+ {
+  "code": "ING-TEPUNG-TAPIOKA",
+  "product": "Tepung Tapioka Bola Deli 500 g",
+  "price": 5174,
+  "grams": 500,
+  "source": "Titan Baking",
+  "url": "https://titanbaking.com/product/detail/tepung-tapioka-bola-deli-500-gr",
+  "note": "Menggunakan berat pada nama/deskripsi 500 g; metadata halaman keliru menulis 500 kg.",
+  "recorded_at": "2026-10-01"
+ },
+ {
+  "code": "ING-PASTA-KERING",
+  "product": "La Fonte Spaghetti 11 450 g (listing Hypermart September 2026)",
+  "price": 13900,
+  "grams": 450,
+  "recorded_at": "2026-10-25",
+  "source": "Hemat.id; listing retail Indonesia",
+  "url": "https://www.hemat.id/harga/la-fonte.spaghetti.00066028-11-450-gr/",
+  "note": "Listing diperbarui 9 Sep 2026; promo Hypermart Rp13.900 berlaku 28 Agu sampai 10 Sep 2026 dan sudah berakhir. Harga historis non-Garut, bukan harga aktif atau lokal yang dijamin."
+ },
+ {
+  "code": "ING-SELEDRI",
+  "product": "Daun Seledri 100 g",
+  "price": 5000,
+  "grams": 100,
+  "source": "Sayurbox (Jakarta JK01; harga tampil di halaman pencarian)",
+  "url": "https://www.sayurbox.com/p/daun-seledri-cioipmiq",
+  "note": "harga promo; harga normal Rp5.500",
+  "recorded_at": "2026-10-05"
+ },
+ {
+  "code": "ING-KUNYIT-BUBUK",
+  "product": "Koepoe Koepoe Kunyit Bubuk 25 g",
+  "price": 6500,
+  "grams": 25,
+  "source": "Sayurbox (Jakarta JK01; harga tampil di halaman pencarian)",
+  "url": "https://www.sayurbox.com/p/bubuk-kunyit-koepoe-koepoe-qomnsakm",
+  "recorded_at": "2026-10-05"
+ },
+ {
+  "code": "ING-TERASI",
+  "product": "MamaSuka Terasi Udang 80 g",
+  "price": 7200,
+  "grams": 80,
+  "source": "Sayurbox (Jakarta JK01; harga tampil di halaman pencarian)",
+  "url": "https://www.sayurbox.com/p/terasi-udang-mamasuka-glowivxo",
+  "recorded_at": "2026-10-05"
+ },
+ {
+  "code": "ING-EBI",
+  "product": "Saltee Udang Ebi Asin 250 g",
+  "price": 80500,
+  "grams": 250,
+  "source": "Sayurbox (Jakarta JK01; harga tampil di halaman pencarian)",
+  "url": "https://www.sayurbox.com/p/udang-ebi-asin-saltee-agdacvze",
+  "recorded_at": "2026-10-05"
+ },
+ {
+  "code": "ING-KACANG-PANJANG",
+  "product": "Kacang Panjang 250 g",
+  "price": 8500,
+  "grams": 250,
+  "source": "Sayurbox (Jakarta JK01; harga tampil di halaman pencarian)",
+  "url": "https://www.sayurbox.com/p/kacang-panjang-fpynfcqq",
+  "recorded_at": "2026-10-05"
+ },
+ {
+  "code": "ING-KENCUR",
+  "product": "Kencur 100 g",
+  "price": 9700,
+  "grams": 100,
+  "source": "Sayurbox (Jakarta JK01; harga tampil di halaman pencarian)",
+  "url": "https://www.sayurbox.com/p/kencur-naujwdcr",
+  "recorded_at": "2026-10-05"
+ },
+ {
+  "code": "ING-TAUGE",
+  "product": "Tauge 250 g",
+  "price": 12400,
+  "grams": 250,
+  "source": "Sayurbox (Jakarta JK01; harga tampil di halaman pencarian)",
+  "url": "https://www.sayurbox.com/p/tauge-xnxzntzp",
+  "recorded_at": "2026-10-05"
+ },
+ {
+  "code": "ING-LABU-SIAM",
+  "product": "Labu Siam 500 g",
+  "price": 10200,
+  "grams": 500,
+  "source": "Sayurbox (Jakarta JK01; harga tampil di halaman pencarian)",
+  "url": "https://www.sayurbox.com/p/labu-siam-ggdkmboo",
+  "recorded_at": "2026-10-05"
+ },
+ {
+  "code": "ING-IKAN-PATIN",
+  "product": "Ikan Patin Utuh 400-500 g",
+  "price": 28900,
+  "grams": 450,
+  "source": "Sayurbox (Jakarta JK01; harga tampil di halaman pencarian)",
+  "url": "https://www.sayurbox.com/p/ikan-patin-utuh-proteina-hrrggqeo",
+  "note": "ikan utuh belum dibersihkan; berat memakai titik tengah 450 g",
+  "recorded_at": "2026-10-05"
+ },
+ {
+  "code": "ING-IKAN-TENGGIRI",
+  "product": "Ikan Tenggiri Giling 500 g",
+  "price": 55000,
+  "grams": 500,
+  "source": "Sayurbox (Jakarta JK01; harga tampil di halaman pencarian)",
+  "url": "https://www.sayurbox.com/p/ikan-tenggiri-giling-golden-seafood-xoqvppfm",
+  "note": "tenggiri giling",
+  "recorded_at": "2026-10-05"
+ },
+ {
+  "code": "ING-PETAI",
+  "product": "Pete Kupas 100 g",
+  "price": 39900,
+  "grams": 277.7778,
+  "source": "Sayurbox (Jakarta JK01; harga tampil di halaman pencarian)",
+  "url": "https://www.sayurbox.com/p/pete-kupas-tltvydzd",
+  "note": "harga petai kupas dikonversi ke berat berkulit memakai BDD TKPI 36%",
+  "edible_yield": 2.777778,
+  "recorded_at": "2026-10-05"
+ },
+ {
+  "code": "ING-JENGKOL",
+  "product": "Jengkol 250 g",
+  "price": 38500,
+  "grams": 250,
+  "source": "Sayurbox (Jakarta JK01; harga tampil di halaman pencarian)",
+  "url": "https://www.sayurbox.com/p/jengkol-qsnbarrx",
+  "recorded_at": "2026-10-05"
+ },
+ {
+  "code": "ING-BIHUN",
+  "product": "Rose Brand Bihun Jagung 320 g",
+  "price": 9900,
+  "grams": 320,
+  "source": "Sayurbox (Jakarta JK01; harga tampil di halaman pencarian)",
+  "url": "https://www.sayurbox.com/p/bihun-jagung-rose-brand-nuxhlpuz",
+  "recorded_at": "2026-10-05"
+ },
+ {
+  "code": "ING-SOUN",
+  "product": "Longkou Sohun Vermicelli Cap Burung 100 g",
+  "price": 5000,
+  "grams": 100,
+  "source": "Sayurbox (Jakarta JK01; harga tampil di halaman pencarian)",
+  "url": "https://www.sayurbox.com/p/sohun-vermicelli-cap-burung-longkou-dmcuykfg",
+  "recorded_at": "2026-10-05"
+ },
+ {
+  "code": "ING-KELAPA",
+  "product": "Kelapa Parut Segar 250 g",
+  "price": 18000,
+  "grams": 250,
+  "source": "Tokopedia (Kios Sayur Mak Haji)",
+  "url": "https://www.tokopedia.com/kiossayurmakhaji/kelapa-parut-segar-250-gram",
+  "note": "kelapa parut segar; satu penjual marketplace",
+  "recorded_at": "2026-10-05"
+ },
+ {
+  "code": "ING-JAMUR-KUPING",
+  "product": "Jamur Kuping 150 g",
+  "price": 5900,
+  "grams": 150,
+  "source": "Sayurbox (Jakarta JK01; harga tampil di halaman pencarian)",
+  "url": "https://www.sayurbox.com/p/jamur-kuping-kghjxxzg",
+  "note": "kemungkinan segar; halaman tidak menyebut kering; harga promo, normal Rp6.500",
+  "recorded_at": "2026-10-05"
+ },
+ {
+  "code": "ING-ATI-AMPELA",
+  "product": "Sayurbox Selection Hati Ampela Ayam 500 g",
+  "price": 17000,
+  "grams": 500,
+  "source": "Sayurbox (Jakarta JK01; harga tampil di halaman pencarian)",
+  "url": "https://www.sayurbox.com/p/hati-ampela-ayam-sayurbox-selection-zbzghhru",
+  "recorded_at": "2026-10-05"
+ },
+ {
+  "code": "ING-LABU-KUNING",
+  "product": "Labu Parang/Labu Kuning per kg",
+  "price": 19900,
+  "grams": 1000,
+  "source": "Tokopedia (waroenklinda)",
+  "url": "https://www.tokopedia.com/waroenklinda/labu-parang-labu-kuning-per-kg-harga-untuk-1kg-barang-segar-setiap-hari-1729878105874007207",
+  "recorded_at": "2026-10-05"
+ },
+ {
+  "code": "ING-CENGKEH",
+  "product": "Cengkeh 20 g",
+  "price": 7900,
+  "grams": 20,
+  "source": "Sayurbox (Jakarta JK01; harga tampil di halaman pencarian)",
+  "url": "https://www.sayurbox.com/p/cengkeh-jywcmnfq",
+  "recorded_at": "2026-10-05"
+ },
+ {
+  "code": "ING-KALDU-JAMUR",
+  "product": "Totole Kaldu Rasa Jamur 200 g",
+  "price": 30900,
+  "grams": 200,
+  "source": "Sayurbox (Jakarta JK01; harga tampil di halaman pencarian)",
+  "url": "https://www.sayurbox.com/p/kaldu-rasa-jamur-totole-pxkflzjw",
+  "recorded_at": "2026-10-05"
+ }
+]

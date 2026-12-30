@@ -8,14 +8,14 @@ from pathlib import Path
 from urllib.parse import unquote, urlencode, urlparse
 
 MAPPING_PATH = Path(__file__).resolve().parents[2] / "data" / "mapping" / "recipe_image_mapping.csv"
-# Wikimedia menolak hotlink file asli yang beruntun (HTTP 429), jadi thumbnail 500px disimpan
-# di repo. CSV tetap memuat URL asli sebagai sumber dan atribusi.
+# Wikimedia menolak hotlink file asli yang beruntun (HTTP 429) dan situs tidak boleh bergantung
+# pada host lain, jadi thumbnail 500px disimpan di repo. CSV tetap memuat URL asli sebagai sumber dan atribusi.
 LOCAL_PHOTO_DIR = Path(__file__).resolve().parent / "static" / "catalog" / "recipe_photos"
 LOCAL_PHOTO_URL = "/static/catalog/recipe_photos/"
 
 
 def local_photo_name(url):
-    """Nama berkas thumbnail lokal untuk URL Wikimedia: 10 karakter sha1 URL + nama berkas asli.
+    """Nama berkas thumbnail lokal untuk URL foto asli: 10 karakter sha1 URL + nama berkas asli.
 
     Nama asli dipertahankan (hanya karakter aman) agar penyaring foto di aplikasi tetap bekerja.
     """
@@ -27,11 +27,8 @@ def local_photo_name(url):
 
 
 def _with_local_photo(row):
-    """Mengganti image_url Wikimedia dengan thumbnail lokal bila berkasnya ada; atribusi tetap."""
-    url = row["image_url"]
-    if urlparse(url).hostname != "upload.wikimedia.org":
-        return row
-    name = local_photo_name(url)
+    """Mengganti image_url dengan thumbnail lokal bila berkasnya ada; atribusi tetap."""
+    name = local_photo_name(row["image_url"])
     if not (LOCAL_PHOTO_DIR / name).is_file():
         return row
     return {**row, "image_url": LOCAL_PHOTO_URL + name}
