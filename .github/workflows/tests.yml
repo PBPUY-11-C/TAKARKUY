@@ -8,7 +8,8 @@ permissions:
   contents: read
 
 jobs:
-  test:
+  test-matrix:
+    name: test (${{ matrix.python-version }})
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
@@ -48,3 +49,17 @@ jobs:
       - run: python manage.py makemigrations --check --dry-run --settings=config.test_postgres
       - run: python manage.py test --settings=config.test_postgres --noinput
       - run: node --test tests/js/*/*.mjs
+
+  # Job agregat bernama tepat "test" agar required status check branch protection main terpenuhi.
+  test:
+    name: test
+    needs: test-matrix
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pastikan semua versi Python lulus
+        run: |
+          if [ "${{ needs.test-matrix.result }}" != "success" ]; then
+            echo "test-matrix berakhir dengan status: ${{ needs.test-matrix.result }}" >&2
+            exit 1
+          fi
