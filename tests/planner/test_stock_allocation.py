@@ -15,6 +15,7 @@ from apps.planner.planner import (
     build_plan,
     load_planner_catalog,
     money,
+    purchase_grams,
     quote_schedule,
     replacement_options,
     stock_used_by_schedule,
@@ -32,10 +33,20 @@ class StockAllocationTests(TestCase):
     def setUpTestData(cls):
         cls.catalog = load_planner_catalog(("sarapan",), 1, [])
         fruit = {"ING-PISANG", "ING-JERUK", "ING-MELON"}
+        # Urutkan menurut PK agar pilihan resep sama persis di SQLite maupun PostgreSQL,
+        # dan pilih resep dengan takaran bahan utama bulat agar kuota 1 hari tepat per gram.
+        candidates = sorted(
+            (
+                item
+                for item in cls.catalog.candidates["sarapan"]
+                if not {link.ingredient_id for link in item["ingredients"]} & fruit
+            ),
+            key=lambda item: item["recipe"].pk,
+        )
         cls.plain = next(
             item["recipe"].pk
-            for item in cls.catalog.candidates["sarapan"]
-            if not {link.ingredient_id for link in item["ingredients"]} & fruit
+            for item in candidates
+            if all((purchase_grams(link) * item["scale"]) % 1 == 0 for link in item["ingredients"])
         )
 
     def quote(self, code, days=1, **options):
@@ -148,7 +159,8 @@ class StockAllocationTests(TestCase):
     def test_frozen_day_keeps_the_stock_it_already_used(self):
         main = self.main_ingredient(self.quote(self.plain))
         code = main["ingredient_code"]
-        before = self.quote(self.plain, days=2, stock=[(code, Decimal(main["quantity"]), None)])
+        # Kedaluwarsa di hari pertama agar sisa pecahan pembulatan (< 1 g) tidak meluber ke hari ke-2.
+        before = self.quote(self.plain, days=2, stock=[(code, Decimal(main["quantity"]), TODAY)])
         after = self.quote(
             self.plain, days=2, frozen_days={1: before["stock_used_by_day"]["1"]}
         )
