@@ -803,7 +803,7 @@ def load_planner_catalog(
     matched_terms, excluded_names = set(), set()
     recipes = Recipe.objects.filter(is_active=True, is_plannable=True).prefetch_related(
         "recipeingredient_set__ingredient", "recipetag_set"
-    )
+    ).order_by("pk")  # PostgreSQL tidak menjamin urutan; menu bernilai sama harus terpilih konsisten.
     if recipe_codes is not None:
         recipes = recipes.filter(pk__in=recipe_codes)
     for recipe in recipes:

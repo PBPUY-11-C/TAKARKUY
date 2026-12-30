@@ -101,9 +101,11 @@ class CookMealTests(TestCase):
         body = self.cook().json()
         self.assertEqual(self.left(rice), 0)
         short = {row["ingredient_code"]: row for row in body["short"]}
-        # Bumbu dapur yang tidak dilacak pengguna tidak dianggap kurang.
+        # Bumbu dapur yang tidak dilacak pengguna dan selisih di bawah 1 g tidak dianggap kurang.
         untracked = ALL_STAPLE_CODES - tracked_staple_codes(self.user)
-        self.assertEqual(set(short), set(self.need) - untracked)
+        self.assertEqual(
+            set(short), {code for code, grams in self.need.items() if grams >= 1} - untracked
+        )
         self.assertEqual(short[RICE_CODE]["short_grams"], float(self.need[RICE_CODE] - 30))
         self.assertEqual({row["reason"] for row in short.values()}, {"not_enough"})
         self.assertFalse(PantryItem.objects.filter(user=self.user, quantity__lt=0).exists())

@@ -59,7 +59,7 @@ def lunch_codes():
     """A lunch lauk without carbohydrates, and a lunch that already has rice."""
     lunches = Recipe.objects.filter(
         meal_type="makan_siang", is_active=True, is_plannable=True
-    ).prefetch_related("recipeingredient_set__ingredient")
+    ).prefetch_related("recipeingredient_set__ingredient").order_by("pk")
     lauk = next(
         recipe.pk
         for recipe in lunches

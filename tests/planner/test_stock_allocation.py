@@ -264,7 +264,8 @@ class StockPreferenceTests(TestCase):
     def test_stock_score_weights_grams_by_expiry(self):
         catalog = load_planner_catalog(("sarapan",), 1, [])
         item = catalog.candidates["sarapan"][0]
-        code = item["ingredients"][0].ingredient_id
+        # Bahan terberat, sebab bumbu di bawah 1 g membulatkan skornya menjadi 0.
+        code = max(item["ingredients"], key=purchase_grams).ingredient_id
         soon = load_planner_catalog(("sarapan",), 1, [], stock=[(code, Decimal(10**6), TODAY)])
         later = load_planner_catalog(
             ("sarapan",), 1, [], stock=[(code, Decimal(10**6), TODAY + timedelta(days=30))]
