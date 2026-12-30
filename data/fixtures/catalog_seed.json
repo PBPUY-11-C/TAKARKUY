@@ -745,10 +745,12 @@
       "nutrition_verified": true,
       "calories_method": "Atwater 4-4-9; karbohidrat tersedia bila ada",
       "nutrition_source_url": "https://badanpangan.go.id/tabel-komposisi-pangan-segar-indonesia",
-      "allergens": [],
-      "allergen_status": "unknown",
-      "allergen_source_url": "https://www.food.gov.uk/business-guidance/allergen-guidance-for-food-businesses",
-      "allergen_note": "Komposisi produk belum diverifikasi; kelompok tercantum adalah potensi, bukan klaim komposisi aktual. Resep dikecualikan saat alergi aktif."
+      "allergens": [
+        "kedelai"
+      ],
+      "allergen_status": "reviewed",
+      "allergen_source_url": "https://pubmed.ncbi.nlm.nih.gov/16120087/",
+      "allergen_note": "Tauge kacang hijau; protein mirip kedelai bisa bereaksi silang dan tauge kedelai juga dijual, jadi ditandai kedelai. Bukan pemeriksaan label produk atau kontaminasi silang."
     }
   },
   {
@@ -1766,9 +1768,9 @@
       "calories_method": "Atwater 4-4-9; karbohidrat tersedia bila ada",
       "nutrition_source_url": "https://badanpangan.go.id/tabel-komposisi-pangan-segar-indonesia",
       "allergens": [],
-      "allergen_status": "unknown",
-      "allergen_source_url": "https://www.food.gov.uk/business-guidance/allergen-guidance-for-food-businesses",
-      "allergen_note": "Komposisi produk belum diverifikasi; kelompok tercantum adalah potensi, bukan klaim komposisi aktual. Resep dikecualikan saat alergi aktif."
+      "allergen_status": "reviewed",
+      "allergen_source_url": "https://www.food.gov.uk/sites/default/files/media/document/Allergy-rapid-risk-assessment-soybean-palm-coconut-oil-substitution-for-sunflower-oil.pdf",
+      "allergen_note": "Minyak sawit murni; FSA menilai frekuensi reaksi alergi terhadap minyak sawit yang dimurnikan penuh sangat rendah. Bukan pemeriksaan label produk atau kontaminasi silang."
     }
   },
   {
@@ -2230,9 +2232,9 @@
       "allergens": [
         "ikan"
       ],
-      "allergen_status": "unknown",
+      "allergen_status": "reviewed",
       "allergen_source_url": "https://www.food.gov.uk/business-guidance/allergen-guidance-for-food-businesses",
-      "allergen_note": "Komposisi produk belum diverifikasi; kelompok tercantum adalah potensi, bukan klaim komposisi aktual. Resep dikecualikan saat alergi aktif."
+      "allergen_note": "Teri dan garam. Bukan pemeriksaan label produk atau kontaminasi silang."
     }
   },
   {
@@ -3176,10 +3178,12 @@
       "nutrition_verified": false,
       "calories_method": "Energi terlapor sumber; proksi belum diverifikasi lokal",
       "nutrition_source_url": "https://alatpertanian.asia/tabel-komposisi-pangan-indonesia-tkpi-2019/",
-      "allergens": [],
-      "allergen_status": "unknown",
+      "allergens": [
+        "kacang_pohon"
+      ],
+      "allergen_status": "reviewed",
       "allergen_source_url": "https://www.food.gov.uk/business-guidance/allergen-guidance-for-food-businesses",
-      "allergen_note": "Komposisi produk belum diverifikasi; kelompok tercantum adalah potensi, bukan klaim komposisi aktual. Resep dikecualikan saat alergi aktif."
+      "allergen_note": "Biji pohon; dimasukkan ke kacang pohon sebagai kehati-hatian walau tidak ada di daftar wajib label. Bukan pemeriksaan label produk atau kontaminasi silang."
     }
   },
   {
@@ -3596,10 +3600,12 @@
       "nutrition_verified": false,
       "calories_method": "USDA reported energy; Proksi santan mentah USDA; bukan hasil ukur setiap merek/kekentalan.",
       "nutrition_source_url": "https://fdc.nal.usda.gov/food-details/170172/nutrients",
-      "allergens": [],
-      "allergen_status": "unknown",
-      "allergen_source_url": "https://www.food.gov.uk/business-guidance/allergen-guidance-for-food-businesses",
-      "allergen_note": "Komposisi produk belum diverifikasi; kelompok tercantum adalah potensi, bukan klaim komposisi aktual. Resep dikecualikan saat alergi aktif."
+      "allergens": [
+        "susu"
+      ],
+      "allergen_status": "reviewed",
+      "allergen_source_url": "https://www.cfs.gov.hk/english/whatsnew/whatsnew_fa/2017_177.html",
+      "allergen_note": "Santan segar tidak mengandung susu, tetapi santan kemasan bisa; ditandai susu sebagai kehati-hatian. Bukan pemeriksaan label produk atau kontaminasi silang."
     }
   },
   {
@@ -4294,9 +4300,9 @@
         "krustasea",
         "ikan"
       ],
-      "allergen_status": "unknown",
+      "allergen_status": "reviewed",
       "allergen_source_url": "https://www.food.gov.uk/business-guidance/allergen-guidance-for-food-businesses",
-      "allergen_note": "Komposisi produk belum diverifikasi; kelompok tercantum adalah potensi, bukan klaim komposisi aktual. Resep dikecualikan saat alergi aktif."
+      "allergen_note": "Fermentasi udang rebon atau ikan; keduanya ditandai. Bukan pemeriksaan label produk atau kontaminasi silang."
     }
   },
   {

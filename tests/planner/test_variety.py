@@ -5,6 +5,7 @@ from types import SimpleNamespace
 from django.test import TestCase
 
 from apps.catalog.models import Ingredient, RecipeTag
+from apps.login.choices import ALLERGEN_KEYS
 from apps.planner.planner import (
     HALAL_TAG,
     _balance_days,
@@ -141,6 +142,22 @@ class PlannerVarietyTests(TestCase):
         )
         self.assertLess(len(tight), len(options))
         self.assertTrue(all(o["delta"] <= 0 for o in tight))
+
+    def test_every_allergy_still_gets_a_varied_week(self):
+        # Satu bahan umum yang belum ditinjau (dulu minyak goreng) mengosongkan hampir semua menu.
+        for allergen in sorted(ALLERGEN_KEYS):
+            with self.subTest(allergen):
+                plan = build_plan(
+                    budget=Decimal(1500000),
+                    days=7,
+                    servings=2,
+                    meal_types=ALL_MEALS,
+                    targets=["seimbang"],
+                    exclude_ingredients=[],
+                    allergens=[allergen],
+                    seed=1,
+                )
+                self.assertGreaterEqual(len(set(plan_codes(plan))), 18)
 
 
 class CandidatePoolTests(TestCase):

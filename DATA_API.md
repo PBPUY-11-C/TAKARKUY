@@ -44,7 +44,7 @@ Fixture `fixtures/catalog_seed.json` berisi **7.701 objek**. Resep yang siap dih
 | [TheMealDB](https://www.themealdb.com/docs_api_guide.php) | 7 resep internasional yang diadaptasi | [Ketentuan API](https://themealdb.com/terms_of_use.php) |
 | [Open Food Facts](https://openfoodfacts.github.io/documentation/docs/Product-Opener/api/) | Kandidat produk kemasan | ODbL, wajib atribusi |
 | Kaggle Indonesian Food Recipes | 18 resep; langkahnya ditulis ulang tim | Arsip di `raw/` |
-| Openverse / Wikimedia Commons / Flickr | Foto resep di `mapping/recipe_image_mapping.csv` | CC0, CC BY, CC BY-SA; kredit tampil di halaman Resep |
+| Openverse / Wikimedia Commons / Flickr / WordPress Photo Directory | Foto resep di `mapping/recipe_image_mapping.csv` | CC0, CC BY, CC BY-SA; kredit tampil di halaman Resep |
 | Toko daring (UbiFresh, Hemat.id, Pasar Segar, dll.) | Harga pelengkap bahan yang tidak ada di Garut | URL, harga, kemasan, dan tanggal per baris di `harga/harga_terbaru.csv` |
 
 ## Memperbarui harga
