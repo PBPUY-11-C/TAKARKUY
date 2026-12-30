@@ -1,5 +1,5 @@
 """Endpoint REST Modul 5 (Dashboard, Resep Saya, Market Locator) untuk aplikasi mobile; logikanya
-memakai services, form, dan maps yang sama dengan web. Hanya GET dan POST karena pbp_django_auth."""
+memakai services, form, dan maps yang sama dengan web."""
 
 from functools import wraps
 

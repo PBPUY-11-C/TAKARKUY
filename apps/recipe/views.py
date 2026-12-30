@@ -8,13 +8,13 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import redirect_to_login
 from django.core.paginator import Paginator
 from django.db import transaction
-from django.db.models import Case, Count, IntegerField, Q, Value, When
+from django.db.models import Count, Q
 from django.http import FileResponse, JsonResponse
 from django.shortcuts import get_object_or_404, render
 from django.utils.cache import patch_cache_control
 from rest_framework.exceptions import NotAuthenticated
 
-from apps.catalog.models import Ingredient, IngredientAlias, Recipe
+from apps.catalog.models import Recipe
 from apps.catalog.recipe_images import recipe_images_for
 from apps.login.preferences import effective_allergens, preferences_for
 from apps.pantry.services import StockError, plan_consumption
@@ -27,10 +27,12 @@ from .services import (
     estimated_recipe_cost,
     get_recipe,
     guidance_condition,
+    in_code_order,
     recipe_costs,
     recipe_query,
     recipe_requirements,
     reserve_recipe_book_preview,
+    search_recipes,
     slot_staple,
     stock_matches,
     with_guidance,
@@ -172,165 +174,72 @@ def recipe_review_photo_file(request, review_id):
     return response
 
 
-@login_required
-def book_page(request):
-    """Halaman Buku Resep: daftar resep dengan filter cari, waktu makan, harga, stok, dan favorit,
-    plus detail resep terpilih atau slot rencana."""
-    profile = preferences_for(request.user)
-    groups = effective_allergens(request.user, preference=profile)
-    avoided_ingredient_ids = list(
-        profile.avoided_ingredients.values_list("pk", flat=True)
+MEAL_LABELS = {
+    "sarapan": "Sarapan",
+    "makan_siang": "Makan siang",
+    "makan_malam": "Makan malam",
+}
+STOCK_LABELS = {
+    "best": "Paling cocok stok",
+    "complete": "Stok lengkap",
+    "soon": "Hampir kedaluwarsa",
+}
+
+
+def _log_filter(name, candidate_count, matched_count, started):
+    """Mencatat durasi filter yang mahal; jadi WARNING bila mencapai FILTER_SLOW_MS."""
+    duration_ms = (perf_counter() - started) * 1000
+    logger.log(
+        logging.WARNING if duration_ms >= FILTER_SLOW_MS else logging.INFO,
+        "recipe_filter_completed filter=%s candidate_count=%d matched_count=%d duration_ms=%.1f",
+        name,
+        candidate_count,
+        matched_count,
+        duration_ms,
     )
-    baseline = Recipe.objects.filter(
-        is_active=True, is_plannable=True
-    ).distinct()
+
+
+def _allergy_counts(profile, groups):
+    """Jumlah resep yang disembunyikan karena data alergennya belum ditinjau dan karena alergi."""
+    if not groups:
+        return {"unknown": 0, "blocked": 0}
+    recipes = Recipe.objects.filter(is_active=True, is_plannable=True).distinct()
     if profile.halal_only:
-        baseline = baseline.filter(recipetag__tag="halal")
-    if groups:
-        allergen_counts = baseline.aggregate(
-            unknown=Count("pk", filter=Q(allergen_reviewed=False), distinct=True),
-            blocked=Count(
-                "pk",
-                filter=Q(allergen_reviewed=True, allergen_groups__group__in=groups),
-                distinct=True,
-            ),
-        )
-        unknown_count = allergen_counts["unknown"]
-        allergen_count = allergen_counts["blocked"]
-    else:
-        unknown_count = allergen_count = 0
-    query = recipe_query(
-        request.user,
-        allergens=groups,
-        preference=profile,
-        avoided_ingredient_ids=avoided_ingredient_ids,
+        recipes = recipes.filter(recipetag__tag="halal")
+    return recipes.aggregate(
+        unknown=Count("pk", filter=Q(allergen_reviewed=False), distinct=True),
+        blocked=Count(
+            "pk",
+            filter=Q(allergen_reviewed=True, allergen_groups__group__in=groups),
+            distinct=True,
+        ),
     )
-    available_recipe_count = query.count()
-    term = request.GET.get("q", "").strip()[:100]
+
+
+def _active_filters(filters, term, max_price, has_profile_limits):
+    """Label filter yang sedang aktif untuk ditampilkan di atas daftar resep."""
+    labels = []
     if term:
-        alias_ingredients = IngredientAlias.objects.filter(
-            raw_name__icontains=term,
-            mapping_status__in=["reviewed", "manual_curated"],
-        ).values("ingredient_id")
-        query = query.filter(
-            Q(name__icontains=term)
-            | Q(recipeingredient__ingredient__name__icontains=term)
-            | Q(recipeingredient__ingredient_id__in=alias_ingredients)
-        ).distinct()
-    meal = request.GET.get("meal", "")
-    if meal in {"sarapan", "makan_siang", "makan_malam"}:
-        query = query.filter(meal_type=meal)
-    if request.GET.get("favorites") == "1":
-        query = query.filter(recipefavorite__user=request.user)
-    guidance_counts = query.aggregate(
-        total=Count("pk", distinct=True),
-        guided=Count("pk", filter=guidance_condition(), distinct=True),
-    )
-    held_count = guidance_counts["total"] - guidance_counts["guided"]
-    if request.GET.get("guidance") == "1":
-        query = with_guidance(query)
-    try:
-        max_price = int(request.GET.get("max_price", ""))
-    except ValueError:
-        max_price = None
-    price_unavailable_count = 0
-    price_candidate_count = 0
-    price_filtered_candidate_count = None
-    costs = None  # diisi filter harga; dipakai ulang untuk harga kartu
-    if max_price in PRICE_LIMITS:
-        started = perf_counter()
-        codes = set(query.values_list("pk", flat=True))
-        costs = recipe_costs(profile.servings, codes)
-        price_candidate_count = len(codes)
-        price_unavailable_count = len(codes) - len(costs)
-        matched_codes = [code for code, cost in costs.items() if cost <= max_price]
-        price_filtered_candidate_count = len(matched_codes)
-        query = query.filter(pk__in=matched_codes)
-        duration_ms = (perf_counter() - started) * 1000
-        logger.log(
-            logging.WARNING if duration_ms >= FILTER_SLOW_MS else logging.INFO,
-            "recipe_filter_completed filter=price candidate_count=%d matched_count=%d duration_ms=%.1f",
-            len(codes),
-            price_filtered_candidate_count,
-            duration_ms,
-        )
-    else:
-        max_price = None
-    stock_filter = request.GET.get("stock", "")
-    stock_rows = {}
-    if stock_filter in {"complete", "soon", "best"}:
-        candidate_count = (
-            price_filtered_candidate_count
-            if price_filtered_candidate_count is not None
-            else query.count()
-        )
-        started = perf_counter()
-        rows = stock_matches(request.user, profile.servings, query=query)
-        duration_ms = (perf_counter() - started) * 1000
-        logger.log(
-            logging.WARNING if duration_ms >= FILTER_SLOW_MS else logging.INFO,
-            "recipe_filter_completed filter=stock_%s candidate_count=%d matched_count=%d duration_ms=%.1f",
-            stock_filter,
-            candidate_count,
-            len(rows),
-            duration_ms,
-        )
-        if stock_filter == "best":
-            stock_rows = {row["recipe_code"]: row for row in rows}
-            ranked_codes = list(stock_rows)
-            query = query.filter(pk__in=ranked_codes).order_by(
-                Case(
-                    *[When(pk=code, then=Value(rank)) for rank, code in enumerate(ranked_codes)],
-                    default=Value(len(ranked_codes)),
-                    output_field=IntegerField(),
-                )
-            )
-        else:
-            query = query.filter(pk__in=[row["recipe_code"] for row in rows if row[stock_filter]])
-    active_filters = []
-    if term:
-        active_filters.append(f"Pencarian: {term}")
-    meal_labels = {
-        "sarapan": "Sarapan",
-        "makan_siang": "Makan siang",
-        "makan_malam": "Makan malam",
-    }
-    if meal in meal_labels:
-        active_filters.append(f"Waktu makan: {meal_labels[meal]}")
-    stock_labels = {
-        "best": "Paling cocok stok",
-        "complete": "Stok lengkap",
-        "soon": "Hampir kedaluwarsa",
-    }
-    if stock_filter in stock_labels:
-        active_filters.append(f"Stok: {stock_labels[stock_filter]}")
+        labels.append(f"Pencarian: {term}")
+    if filters.get("meal") in MEAL_LABELS:
+        labels.append(f"Waktu makan: {MEAL_LABELS[filters['meal']]}")
+    if filters.get("stock") in STOCK_LABELS:
+        labels.append(f"Stok: {STOCK_LABELS[filters['stock']]}")
     if max_price is not None:
-        active_filters.append(f"Harga maksimal: Rp{max_price:,}".replace(",", "."))
-    if request.GET.get("favorites") == "1":
-        active_filters.append("Favorit saja")
-    if request.GET.get("guidance") == "1":
-        active_filters.append("Hanya resep dengan panduan")
-    if groups or avoided_ingredient_ids:
-        active_filters.append("Preferensi profil (alergi/pantangan)")
-    ordered_query = query if stock_filter == "best" else query.order_by("name")
-    page = Paginator(
-        ordered_query.prefetch_related("recipeingredient_set__ingredient"), 12
-    ).get_page(request.GET.get("page"))
-    photos = recipe_images_for([recipe.pk for recipe in page.object_list])
-    page_codes = [recipe.pk for recipe in page.object_list]
-    missing_codes = {
-        item["ingredient_code"]
-        for code in page_codes
-        for item in stock_rows.get(code, {}).get("missing", [])
-    }
-    missing_names = {
-        code: ingredient.name for code, ingredient in Ingredient.objects.in_bulk(missing_codes).items()
-    }
-    # Harga referensi kartu (porsi profil). Bila filter harga aktif, biaya sudah dihitung untuk
-    # semua kandidat; pakai ulang hasil itu. Selain itu hitung hanya untuk resep di halaman ini.
-    if costs is None:
-        costs = recipe_costs(profile.servings, set(page_codes)) if page_codes else {}
-    for recipe in page.object_list:
+        labels.append(f"Harga maksimal: Rp{max_price:,}".replace(",", "."))
+    if filters.get("favorites") == "1":
+        labels.append("Favorit saja")
+    if filters.get("guidance") == "1":
+        labels.append("Hanya resep dengan panduan")
+    if has_profile_limits:
+        labels.append("Preferensi profil (alergi/pantangan)")
+    return labels
+
+
+def _fill_cards(recipes, costs, stock_rows):
+    """Menempelkan foto, harga, dan kecocokan stok ke tiap resep yang tampil sebagai kartu."""
+    photos = recipe_images_for([recipe.pk for recipe in recipes])
+    for recipe in recipes:
         recipe.photo = photos.get(recipe.pk)
         recipe.card_cost = costs.get(recipe.pk)
         match = stock_rows.get(recipe.pk)
@@ -338,109 +247,191 @@ def book_page(request):
             recipe.stock_match = {
                 **match,
                 "coverage_percent": round(match["coverage"] * 100),
-                "missing_names": [
-                    missing_names.get(item["ingredient_code"], item["ingredient_code"])
-                    for item in match["missing"]
-                ],
+                "missing_names": [item["name"] for item in match["missing_ingredients"]],
             }
-    selection_error = None
-    selected = None
-    slot = None
-    code = request.GET.get("recipe")
-    if request.GET.get("slot"):
-        try:
-            slot = (
-                PlannedMeal.objects.select_related("plan")
-                .filter(pk=int(request.GET["slot"]), plan__user=request.user, plan__status="saved")
-                .first()
-            )
-        except (ValueError, OverflowError):
-            slot = None
-        if slot:
-            if slot.recipe_id:
-                code = slot.recipe_id
-            else:
-                selection_error = "Menu di rencana ini tidak memiliki resep yang tersedia."
-        else:
-            selection_error = "Menu rencana tidak ditemukan."
-    detail, stock = None, None
-    if code and not selection_error:
-        try:
-            selected = get_recipe(request.user, code, inputs=slot.plan.inputs if slot else None)
-            selected.photo = recipe_images_for([selected.pk]).get(selected.pk)
-            servings = slot.servings if slot else profile.servings
-            if not slot and "servings" in request.GET:
-                try:
-                    requested_servings = int(request.GET["servings"])
-                    if 1 <= requested_servings <= 10:
-                        servings = requested_servings
-                except (ValueError, TypeError):
-                    pass
-            needs, ingredients, nutrition = recipe_requirements(
-                selected,
-                servings,
-                tracked_staples=tracked_staple_codes(request.user),
-                staple=slot_staple(slot),
-            )
-            stock = plan_consumption(request.user, needs, allow_unknown_expiry=True)
-            detail = {
-                "unknown_expiry": any(
-                    row["batch"].estimated_expires_on is None
-                    or row["batch"].expiry_source == "unknown"
-                    for row in stock["allocations"]
-                ),
-                "ingredients": ingredients,
-                "nutrition": nutrition,
-                "servings": servings,
-                "cost": estimated_recipe_cost(selected, servings),
-                "source_url": selected.source_url
-                if selected.source_url.startswith(("https://", "http://"))
-                else "",
-                "guidance": with_guidance(Recipe.objects.filter(pk=selected.pk)).exists(),
-                "complete": not stock["missing"],
-                "favorite": RecipeFavorite.objects.filter(
-                    user=request.user, recipe=selected
-                ).exists(),
-                "steps": [
-                    line.strip() for line in selected.instructions.splitlines() if line.strip()
-                ],
-            }
-            for row in ingredients:
-                row["missing"] = str(stock["missing"].get(row["ingredient_code"], 0))
-        except StockError as exc:
-            selection_error = str(exc)
-    favorites = list(
-        RecipeFavorite.objects.filter(user=request.user)
-        .select_related("recipe")
-        .order_by("-created_at")[:20]
+
+
+def _requested_slot(user, slot_id):
+    """Slot rencana tersimpan milik user dari parameter `slot`, atau None bila tidak valid."""
+    try:
+        return (
+            PlannedMeal.objects.select_related("plan")
+            .filter(pk=int(slot_id), plan__user=user, plan__status="saved")
+            .first()
+        )
+    except (ValueError, OverflowError):
+        return None
+
+
+def _requested_servings(raw, default):
+    """Porsi 1 sampai 10 dari query string; nilai lain diganti `default`."""
+    try:
+        servings = int(raw)
+    except (ValueError, TypeError):
+        return default
+    return servings if 1 <= servings <= 10 else default
+
+
+def _recipe_detail(user, recipe, servings, slot):
+    """Isi panel detail: bahan dan kekurangan stok, gizi, biaya, panduan, dan status favorit."""
+    needs, ingredients, nutrition = recipe_requirements(
+        recipe,
+        servings,
+        tracked_staples=tracked_staple_codes(user),
+        staple=slot_staple(slot),
     )
-    available_favorites = set(
-        recipe_query(request.user)
-        .filter(pk__in=[favorite.recipe_id for favorite in favorites])
-        .values_list("pk", flat=True)
+    stock = plan_consumption(user, needs, allow_unknown_expiry=True)
+    for row in ingredients:
+        row["missing"] = str(stock["missing"].get(row["ingredient_code"], 0))
+    return {
+        "unknown_expiry": any(
+            row["batch"].estimated_expires_on is None or row["batch"].expiry_source == "unknown"
+            for row in stock["allocations"]
+        ),
+        "ingredients": ingredients,
+        "nutrition": nutrition,
+        "servings": servings,
+        "cost": estimated_recipe_cost(recipe, servings),
+        "source_url": recipe.source_url
+        if recipe.source_url.startswith(("https://", "http://"))
+        else "",
+        "guidance": with_guidance(Recipe.objects.filter(pk=recipe.pk)).exists(),
+        "complete": not stock["missing"],
+        "favorite": RecipeFavorite.objects.filter(user=user, recipe=recipe).exists(),
+        "steps": [line.strip() for line in recipe.instructions.splitlines() if line.strip()],
+    }
+
+
+def _selected_recipe(request, profile):
+    """Resep yang dibuka lewat `recipe` atau `slot`: dict selected, detail, slot, selection_error."""
+    selection = {"selected": None, "detail": None, "slot": None, "selection_error": None}
+    code = request.GET.get("recipe")
+    slot = None
+    if request.GET.get("slot"):
+        slot = selection["slot"] = _requested_slot(request.user, request.GET["slot"])
+        if slot is None:
+            selection["selection_error"] = "Menu rencana tidak ditemukan."
+            return selection
+        if not slot.recipe_id:
+            selection["selection_error"] = "Menu di rencana ini tidak memiliki resep yang tersedia."
+            return selection
+        code = slot.recipe_id
+    if not code:
+        return selection
+    try:
+        selected = get_recipe(request.user, code, inputs=slot.plan.inputs if slot else None)
+        selected.photo = recipe_images_for([selected.pk]).get(selected.pk)
+        selection["selected"] = selected
+        servings = (
+            slot.servings
+            if slot
+            else _requested_servings(request.GET.get("servings"), profile.servings)
+        )
+        selection["detail"] = _recipe_detail(request.user, selected, servings, slot)
+    except StockError as exc:
+        selection["selection_error"] = str(exc)
+    return selection
+
+
+def _favorites(user, allowed_recipes):
+    """20 favorit terbaru; `available` False bila resepnya tidak lagi lolos preferensi."""
+    favorites = list(
+        RecipeFavorite.objects.filter(user=user).select_related("recipe").order_by("-created_at")[:20]
+    )
+    available = set(
+        allowed_recipes.filter(pk__in=[favorite.recipe_id for favorite in favorites]).values_list(
+            "pk", flat=True
+        )
     )
     for favorite in favorites:
-        favorite.available = favorite.recipe_id in available_favorites
+        favorite.available = favorite.recipe_id in available
+    return favorites
+
+
+@login_required
+def book_page(request):
+    """Halaman Buku Resep: daftar resep dengan filter cari, waktu makan, harga, stok, dan favorit,
+    plus detail resep terpilih atau slot rencana."""
+    profile = preferences_for(request.user)
+    groups = effective_allergens(request.user, preference=profile)
+    avoided_ingredient_ids = list(profile.avoided_ingredients.values_list("pk", flat=True))
+    allergy_counts = _allergy_counts(profile, groups)
+    allowed_recipes = query = recipe_query(
+        request.user,
+        allergens=groups,
+        preference=profile,
+        avoided_ingredient_ids=avoided_ingredient_ids,
+    )
+    term = request.GET.get("q", "").strip()[:100]
+    if term:
+        query = search_recipes(query, term)
+    meal = request.GET.get("meal", "")
+    if meal in MEAL_LABELS:
+        query = query.filter(meal_type=meal)
+    if request.GET.get("favorites") == "1":
+        query = query.filter(recipefavorite__user=request.user)
+    guidance_counts = query.aggregate(
+        total=Count("pk", distinct=True),
+        guided=Count("pk", filter=guidance_condition(), distinct=True),
+    )
+    if request.GET.get("guidance") == "1":
+        query = with_guidance(query)
+    try:
+        max_price = int(request.GET.get("max_price", ""))
+    except ValueError:
+        max_price = None
+    if max_price not in PRICE_LIMITS:
+        max_price = None
+    price_candidate_count = price_unavailable_count = 0
+    costs = None  # diisi filter harga; dipakai ulang untuk harga kartu
+    if max_price is not None:
+        started = perf_counter()
+        codes = set(query.values_list("pk", flat=True))
+        costs = recipe_costs(profile.servings, codes)
+        price_candidate_count = len(codes)
+        price_unavailable_count = len(codes) - len(costs)
+        matched_codes = [code for code, cost in costs.items() if cost <= max_price]
+        query = query.filter(pk__in=matched_codes)
+        _log_filter("price", len(codes), len(matched_codes), started)
+    stock_filter = request.GET.get("stock", "")
+    stock_rows = {}
+    if stock_filter in STOCK_LABELS:
+        candidate_count = query.count()
+        started = perf_counter()
+        rows = stock_matches(request.user, profile.servings, query=query)
+        _log_filter(f"stock_{stock_filter}", candidate_count, len(rows), started)
+        if stock_filter == "best":
+            stock_rows = {row["recipe_code"]: row for row in rows}
+            query = in_code_order(query, stock_rows)
+        else:
+            query = query.filter(pk__in=[row["recipe_code"] for row in rows if row[stock_filter]])
+    if stock_filter != "best":
+        query = query.order_by("name")
+    page = Paginator(query.prefetch_related("recipeingredient_set__ingredient"), 12).get_page(
+        request.GET.get("page")
+    )
+    if costs is None:
+        page_codes = {recipe.pk for recipe in page.object_list}
+        costs = recipe_costs(profile.servings, page_codes) if page_codes else {}
+    _fill_cards(page.object_list, costs, stock_rows)
+    selection = _selected_recipe(request, profile)
     params = request.GET.copy()
-    params.pop("page", None)
-    params.pop("slot", None)
-    params.pop("recipe", None)
-    params.pop("held", None)
+    for name in ("page", "slot", "recipe", "held"):
+        params.pop(name, None)
     response = render(
         request,
         "recipe/recipe.html",
         {
+            **selection,
             "recipes": page,
-            "selected": selected,
-            "detail": detail,
-            "slot": slot,
-            "selection_error": selection_error,
-            "favorites": favorites,
-            "unknown_count": unknown_count,
-            "allergen_count": allergen_count,
-            "held_count": held_count,
-            "available_recipe_count": available_recipe_count,
-            "active_filters": active_filters,
+            "favorites": _favorites(request.user, allowed_recipes),
+            "unknown_count": allergy_counts["unknown"],
+            "allergen_count": allergy_counts["blocked"],
+            "held_count": guidance_counts["total"] - guidance_counts["guided"],
+            "available_recipe_count": allowed_recipes.count(),
+            "active_filters": _active_filters(
+                request.GET, term, max_price, bool(groups or avoided_ingredient_ids)
+            ),
             "price_unavailable_count": price_unavailable_count,
             "price_candidate_count": price_candidate_count,
             "guidance_only": request.GET.get("guidance") == "1",
@@ -449,7 +440,7 @@ def book_page(request):
             "max_price": max_price,
             "price_limits": PRICE_LIMITS,
             "profile_servings": profile.servings,
-            "staple": slot_staple(slot),
+            "staple": slot_staple(selection["slot"]),
             "filters": request.GET,
             "query_params": urlencode(params, doseq=True),
         },

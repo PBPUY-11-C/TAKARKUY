@@ -1,4 +1,4 @@
-"""Query Buku Resep dan pencatatan masak secara transaksional."""
+"""Query, biaya, dan kecocokan stok untuk Buku Resep."""
 
 from datetime import date, timedelta
 from decimal import ROUND_FLOOR, Decimal, InvalidOperation
@@ -7,19 +7,27 @@ from zoneinfo import ZoneInfo
 
 from django.contrib.auth import get_user_model
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import Case, IntegerField, Q, Value, When
 from django.utils import timezone
 
 from apps.catalog.allergens import recipe_allowed
-from apps.catalog.models import Ingredient, Recipe
+from apps.catalog.models import Ingredient, IngredientAlias, Recipe
 from apps.login.choices import ALLERGEN_KEYS
 from apps.login.preferences import effective_allergens, preferences_for
+from apps.pantry.serializers import SOON_DAYS
 from apps.pantry.services import (
     StockError,
     eligible_stock,
     plan_consumption,
 )
-from apps.planner.planner import RICE_CODE, meal_staple, purchase_grams
+from apps.planner.planner import (
+    MEALS,
+    RICE_CODE,
+    load_planner_catalog,
+    meal_staple,
+    purchase_grams,
+    quote_schedule,
+)
 
 from .models import RecipeBookPreviewQuota
 from .staples import ALL_STAPLE_CODES, tracked_staple_codes
@@ -57,38 +65,26 @@ def reserve_recipe_book_preview(user, *, now=None):
 
 
 def estimated_recipe_cost(recipe, servings):
-    """Estimasi biaya satu resep memakai kuotasi keranjang Planner, termasuk pembulatan buah utuh.
-    Mengembalikan None bila kuotasi gagal."""
-    from apps.planner.planner import _load_candidates, quote_schedule
-
-    try:
-        catalog = _load_candidates([recipe.meal_type], servings, [], halal_only=False)
-        quote = quote_schedule(
-            [{recipe.meal_type: recipe.pk}], servings=servings, targets=[], catalog=catalog
-        )
-        return quote["total"]
-    except ValueError:
-        return None
+    """Estimasi biaya satu resep, atau None bila data harga atau gizinya belum lengkap."""
+    return recipe_costs(servings, {recipe.pk}).get(recipe.pk)
 
 
 def recipe_costs(servings, codes):
-    """Kuotasi keranjang per resep untuk banyak resep sekaligus dengan satu kali memuat katalog."""
-    from apps.planner.planner import MEALS, _load_candidates, quote_schedule
-
+    """Biaya per kode resep memakai kuotasi keranjang Planner, termasuk pembulatan buah utuh.
+    Resep yang data harga atau gizinya belum lengkap tidak ada di hasil."""
     try:
-        catalog = _load_candidates(MEALS, servings, [], halal_only=False)
+        catalog = load_planner_catalog(MEALS, servings, [], halal_only=False, recipe_codes=codes)
     except ValueError:
         return {}
     costs = {}
-    for meal, items in catalog[5].items():
-        meal_catalog = catalog[:5] + ({meal: items},) + catalog[6:]
+    for meal, items in catalog.candidates.items():
+        meal_catalog = catalog._replace(candidates={meal: items})
         for item in items:
             code = item["recipe"].pk
-            if code in codes:
-                quote = quote_schedule(
-                    [{meal: code}], servings=servings, targets=[], catalog=meal_catalog
-                )
-                costs[code] = quote["total"]
+            quote = quote_schedule(
+                [{meal: code}], servings=servings, targets=[], catalog=meal_catalog
+            )
+            costs[code] = quote["total"]
     return costs
 
 
@@ -113,6 +109,30 @@ def recipe_query(user, *, allergens=None, preference=None, avoided_ingredient_id
     if avoided_ingredient_ids:
         query = query.exclude(recipeingredient__ingredient_id__in=avoided_ingredient_ids)
     return query
+
+
+def search_recipes(query, term):
+    """Menyaring resep yang nama, bahan, atau alias bahannya (yang sudah ditinjau) memuat `term`."""
+    alias_ingredients = IngredientAlias.objects.filter(
+        raw_name__icontains=term, mapping_status__in=["reviewed", "manual_curated"]
+    ).values("ingredient_id")
+    return query.filter(
+        Q(name__icontains=term)
+        | Q(recipeingredient__ingredient__name__icontains=term)
+        | Q(recipeingredient__ingredient_id__in=alias_ingredients)
+    ).distinct()
+
+
+def in_code_order(query, codes):
+    """Menyaring queryset ke `codes` dan mengurutkannya sesuai urutan list itu."""
+    codes = list(codes)
+    return query.filter(pk__in=codes).order_by(
+        Case(
+            *[When(pk=code, then=Value(rank)) for rank, code in enumerate(codes)],
+            default=Value(len(codes)),
+            output_field=IntegerField(),
+        )
+    )
 
 
 def with_guidance(query):
@@ -154,7 +174,7 @@ def stock_matches(user, servings, *, query=None):
             batch.ingredient_id, Decimal(0)
         ) + Decimal(batch.quantity) * Decimal(batch.grams_per_unit)
     query = with_guidance(recipe_query(user)) if query is None else query
-    soon = timezone.localdate(timezone=JAKARTA) + timedelta(days=2)
+    soon = timezone.localdate(timezone=JAKARTA) + timedelta(days=SOON_DAYS)
     rows = []
     for recipe in (
         query.filter(recipeingredient__ingredient_id__in={b.ingredient_id for b in inventory})

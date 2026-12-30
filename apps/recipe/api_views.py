@@ -1,16 +1,14 @@
-"""Endpoint REST Modul 4 untuk aplikasi mobile; aturan resep, kuota, dan validasi memakai kode web.
-Hanya GET dan POST karena pbp_django_auth di Flutter hanya mendukung dua method itu."""
+"""Endpoint REST Modul 4 untuk aplikasi mobile; aturan resep, kuota, dan validasi memakai kode web."""
 
 from functools import wraps
 
 from django.core.paginator import Paginator
-from django.db.models import Case, IntegerField, Q, Value, When
 from django.utils.cache import patch_cache_control
 from rest_framework import status
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 
-from apps.catalog.models import IngredientAlias, Recipe
+from apps.catalog.models import Recipe
 from apps.catalog.recipe_images import recipe_images_for
 from apps.login.preferences import preferences_for
 from apps.pantry.services import StockError, plan_consumption
@@ -26,9 +24,11 @@ from .services import (
     RecipeBookRateLimit,
     estimated_recipe_cost,
     get_recipe,
+    in_code_order,
     recipe_costs,
     recipe_query,
     recipe_requirements,
+    search_recipes,
     stock_matches,
     with_guidance,
 )
@@ -101,15 +101,7 @@ def recipe_list(request):
     query = recipe_query(request.user, preference=profile)
     term = params.get("q", "").strip()[:100]
     if term:
-        alias_ingredients = IngredientAlias.objects.filter(
-            raw_name__icontains=term,
-            mapping_status__in=["reviewed", "manual_curated"],
-        ).values("ingredient_id")
-        query = query.filter(
-            Q(name__icontains=term)
-            | Q(recipeingredient__ingredient__name__icontains=term)
-            | Q(recipeingredient__ingredient_id__in=alias_ingredients)
-        ).distinct()
+        query = search_recipes(query, term)
     meal = params.get("meal", "")
     if meal and meal not in MEALS:
         raise ValueError("Waktu makan tidak valid.")
@@ -132,13 +124,7 @@ def recipe_list(request):
         rows = stock_matches(request.user, profile.servings, query=query)
         if stock_filter == "best":
             stock_rows = {row["recipe_code"]: row for row in rows}
-            query = query.filter(pk__in=list(stock_rows)).order_by(
-                Case(
-                    *[When(pk=code, then=Value(rank)) for rank, code in enumerate(stock_rows)],
-                    default=Value(len(stock_rows)),
-                    output_field=IntegerField(),
-                )
-            )
+            query = in_code_order(query, stock_rows)
         else:
             stock_rows = {row["recipe_code"]: row for row in rows if row[stock_filter]}
             query = query.filter(pk__in=list(stock_rows))

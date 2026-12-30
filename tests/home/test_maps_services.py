@@ -9,8 +9,8 @@ from django.contrib.auth import get_user_model
 from django.test import SimpleTestCase, TestCase, override_settings
 from django.utils import timezone
 
-from . import map_transport, maps, services
-from .models import MapLookupCache, MapProviderGate, MapQuota
+from apps.home import map_transport, maps, services
+from apps.home.models import MapLookupCache, MapProviderGate, MapQuota
 
 User = get_user_model()
 

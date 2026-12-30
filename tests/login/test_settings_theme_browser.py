@@ -15,7 +15,6 @@ from django.urls import reverse
 from apps.catalog.models import Ingredient
 from apps.login.preferences import preferences_for, profile_for
 
-
 CONTRAST_AUDIT = (Path(__file__).parents[1] / "contrast_audit.js").read_text(encoding="utf-8")
 
 

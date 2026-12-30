@@ -1,5 +1,4 @@
-"""Endpoint REST Modul 1 untuk aplikasi mobile; logikanya memakai services yang sama dengan web.
-Hanya GET dan POST karena pbp_django_auth di Flutter hanya mendukung dua method itu."""
+"""Endpoint REST Modul 1 untuk aplikasi mobile; logikanya memakai services yang sama dengan web."""
 
 import secrets
 from functools import wraps

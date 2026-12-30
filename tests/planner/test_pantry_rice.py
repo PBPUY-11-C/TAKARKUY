@@ -25,6 +25,7 @@ from apps.planner.services import (
     clean_inputs,
     expiring_stock_codes,
     save_plan,
+    stock_context,
     stored_inputs,
     sync_children,
     write_draft,
@@ -265,6 +266,21 @@ class PlanPantryTests(TestCase):
         self.assertEqual(self.add([{"ingredient_code": RICE_CODE, "grams": 80}]).status_code, 201)
         self.assertEqual(self.add([{"ingredient_code": RICE_CODE, "grams": 90}]).status_code, 409)
         self.assertEqual(PantryItem.objects.filter(user=self.user).count(), 1)
+
+    def test_bought_items_stay_reserved_for_their_plan_until_its_day_passes(self):
+        def rice(plan=None):
+            return sum(g for code, g, _ in stock_context(self.user, plan)["stock"] if code == RICE_CODE)
+
+        self.batch(RICE_CODE, 20, 30)
+        self.assertEqual(self.add([{"ingredient_code": RICE_CODE, "grams": 80}]).status_code, 201)
+        self.assertEqual((rice(), rice(self.plan)), (20, 100))
+        # Snapshot lama belum mencatat kebutuhan per hari.
+        snapshot = dict(self.plan.snapshot)
+        del snapshot["needs_by_day"]
+        BudgetPlan.objects.filter(pk=self.plan.pk).update(snapshot=snapshot)
+        self.assertEqual(rice(), 20)
+        self.plan.meals.update(scheduled_on=TODAY - timedelta(days=1))
+        self.assertEqual(rice(), 100)
 
     def test_invalid_purchase_requests_are_rejected(self):
         self.assertEqual(

@@ -401,6 +401,16 @@ class SavedPlanTests(TestCase):
         released = {c: g for c, g, _ in stock_context(self.user)["stock"]}
         self.assertEqual(released, {c: g for c, g, _ in stock})
 
+    def test_requote_on_save_refreshes_the_reserved_grams_per_day(self):
+        draft, stock = self.stocked_draft()
+        self.add_pantry(stock)
+        result = thaw(draft.snapshot)
+        result["stock_used_by_day"] = {}
+        draft.snapshot = freeze(result)
+        draft.save()
+        saved = thaw(save_plan(self.user, draft.pk, draft.version, "Plan A").snapshot)
+        self.assertEqual(saved["stock_used_by_day"], {"1": saved["stock_used"]})
+
     def test_stock_saving_note_not_repeated_under_net_cost(self):
         draft, stock = self.stocked_draft()
         self.add_pantry(stock)

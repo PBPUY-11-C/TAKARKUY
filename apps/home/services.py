@@ -9,6 +9,7 @@ from django.db.models.functions import RowNumber
 from django.utils import timezone
 
 from apps.pantry.models import PantryItem
+from apps.pantry.serializers import SOON_DAYS
 from apps.planner.models import BudgetPlan, PlannedMeal
 from apps.planner.planner import meal_staple
 from apps.planner.services import draft_is_clean
@@ -74,7 +75,7 @@ def dashboard_data(user):
     stock = PantryItem.objects.filter(user=user, archived_at__isnull=True, quantity__gt=0)
     unknown = Q(estimated_expires_on__isnull=True) | Q(expiry_source="unknown")
     expired = Q(estimated_expires_on__lt=today) & ~unknown
-    soon = Q(estimated_expires_on__range=(today, today + timedelta(days=2))) & ~unknown
+    soon = Q(estimated_expires_on__range=(today, today + timedelta(days=SOON_DAYS))) & ~unknown
     stock_counts = stock.aggregate(
         total=Count("pk"),
         soon=Count("pk", filter=soon),

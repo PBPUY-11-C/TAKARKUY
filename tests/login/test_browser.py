@@ -23,7 +23,7 @@ class AccountBrowserTests(StaticLiveServerTestCase):
     def test_guest_account_preferences_and_responsive_pages(self):
         from playwright.sync_api import expect, sync_playwright
 
-        artifacts = Path(settings.BASE_DIR) / ".verification" / "login:show_profile"
+        artifacts = Path(settings.BASE_DIR) / ".verification" / "login-browser"
         artifacts.mkdir(parents=True, exist_ok=True)
         report = []
         errors = []
@@ -67,7 +67,7 @@ class AccountBrowserTests(StaticLiveServerTestCase):
                     (artifacts / "report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
                     self.assertLessEqual(metrics["content"], width + 1, f"Overflow: {name} at {width}: {metrics}")
                     self.assertEqual(metrics["duplicateIds"], [], f"Duplicate IDs: {name}")
-                    if name in {"login", "signup", "signup-error", "login-error", "profile", "avatar-picker", "unsaved-popup", "login:food_preferences", "preferences-ingredients", "login:change_password"}:
+                    if name in {"login", "signup", "signup-error", "login-error", "profile", "avatar-picker", "unsaved-popup", "food-preferences", "preferences-ingredients", "change-password"}:
                         self.assertEqual(metrics["background"], "rgb(242, 248, 244)")
                         self.assertIn("Plus Jakarta Sans", metrics["font"])
                     if name in {"login", "signup", "profile"}:
@@ -183,7 +183,7 @@ class AccountBrowserTests(StaticLiveServerTestCase):
             expect(page).to_have_url(self.live_server_url + "/profil/preferensi/")
             expect(page.locator('select[name="avoided_ingredients"]')).to_have_count(0)
             expect(settings_nav.locator('[aria-current="page"]')).to_have_text("Preferensi makanan")
-            capture("login:food_preferences")
+            capture("food-preferences")
             page.locator('[name="allergens"][value="telur"]').check()
             settings_nav.get_by_role("link", name="Akun", exact=True).click()
             expect(unsaved).to_be_visible()
@@ -271,7 +271,7 @@ class AccountBrowserTests(StaticLiveServerTestCase):
             page.get_by_role("navigation", name="Pengaturan profil", exact=True).get_by_role("link", name="Keamanan akun", exact=True).click()
             expect(page).to_have_url(self.live_server_url + "/profil/ganti-kata-sandi/")
             expect(settings_nav.locator('[aria-current="page"]')).to_have_text("Keamanan akun")
-            capture("login:change_password", widths=(1440, 390, 320))
+            capture("change-password", widths=(1440, 390, 320))
             page.locator('[name="old_password"]').fill("BelumDisimpan!123")
             page.locator('form[action="/logout/"] button').click()
             expect(unsaved).to_be_visible()

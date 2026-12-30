@@ -28,7 +28,7 @@ from apps.login.preferences import (
 
 from .forms import PlanMetadataForm, PlannerForm
 from .models import BudgetPlan, PlanPreview
-from .planner import MEALS, build_plan, replacement_options
+from .planner import MEALS, replacement_options, stock_used_by_schedule
 from .services import (
     JAKARTA,
     MAX_START_DAYS,
@@ -174,18 +174,9 @@ def pantry_annotations(user, plan, result, display_schedule):
             undated.add(code)
     if plan is not None and live:
         try:
-            quote = build_plan(
-                **clean_inputs(
-                    {**plan.inputs, **effective_preferences(user, plan.inputs)}
-                ).cleaned_data,
-                fixed_schedule=schedule_codes(result),
-                **context,
-            )
-            stock = {
-                row["ingredient_code"]: Decimal(row["from_stock"])
-                for group in quote["shopping_groups"]
-                for row in group["items"]
-            }
+            inputs = clean_inputs({**plan.inputs, **effective_preferences(user, plan.inputs)})
+            used = stock_used_by_schedule(schedule_codes(result), inputs.cleaned_data, **context)
+            stock = {code: Decimal(grams) for code, grams in used.items()}
         except ValueError:
             pass
     added = {
@@ -380,11 +371,12 @@ def account_page(request, builder):
     for day in display_schedule:
         for meal in day["meals"]:
             meal["photo"] = display_photos.get(meal["recipe_code"])
+    cooked_items = cooked_slots(plan) if plan else []
     if result and plan:
         for day in display_schedule:
             day["date"] = plan.starts_on + timedelta(days=day["number"] - 1)
         slots = {(item.day, item.meal_type): item for item in plan.meals.all()}
-        cooked = {(item.day, item.meal_type) for item in cooked_slots(plan)}
+        cooked = {(item.day, item.meal_type) for item in cooked_items}
         for day in display_schedule:
             for meal in day["meals"]:
                 item = slots.get((day["number"], meal["type"]))
@@ -429,7 +421,7 @@ def account_page(request, builder):
             if remembered
             else "",
             "start_max": today + timedelta(days=MAX_START_DAYS),
-            "date_locked": bool(plan and cooked_slots(plan)),
+            "date_locked": bool(cooked_items),
             "shopping_summary": shopping_summary(shopping_groups or ()),
             "pantry_items": [
                 item

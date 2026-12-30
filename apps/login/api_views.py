@@ -2,17 +2,19 @@
 
 from functools import wraps
 
-from django.contrib.auth import get_user_model, update_session_auth_hash
+from django.contrib.auth import HASH_SESSION_KEY, get_user_model, update_session_auth_hash
 from django.contrib.auth import logout as django_logout
 from django.contrib.auth.forms import PasswordChangeForm
 from django.db import IntegrityError, transaction
 from django.utils.cache import patch_cache_control
 from rest_framework import status
+from rest_framework.authtoken.models import Token
 from rest_framework.decorators import api_view, parser_classes, permission_classes
 from rest_framework.parsers import JSONParser
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
-from rest_framework.authtoken.models import Token
+
+from config.api_auth import create_mobile_token
 
 from .forms import AccountDetailsForm, EmailOrUsernameAuthenticationForm, PreferenceForm, SignUpForm
 from .models import UserProfile
@@ -67,7 +69,7 @@ def profile_response(user_pk):
 @parser_classes([JSONParser])
 @permission_classes([AllowAny])
 def login_view(request):
-    """Login email/username dan terbitkan token DRF untuk aplikasi mobile."""
+    """Login email/username dan terbitkan token khusus perangkat ini untuk aplikasi mobile."""
     if not isinstance(request.data, dict):
         return Response({"status": False, "message": INVALID_BODY}, status=status.HTTP_400_BAD_REQUEST)
     form = EmailOrUsernameAuthenticationForm(request, data=request.data)
@@ -78,18 +80,17 @@ def login_view(request):
             status=status.HTTP_400_BAD_REQUEST if incomplete else status.HTTP_401_UNAUTHORIZED,
         )
     user = form.get_user()
-    token, _ = Token.objects.get_or_create(user=user)
     return Response({
         "status": True,
         "username": user.username,
-        "token": token.key,
+        "token": create_mobile_token(user),
         "message": "Berhasil masuk.",
     })
 
 
 @api_view(["POST"])
 def logout_view(request):
-    """Cabut token mobile atau akhiri sesi web yang sedang digunakan."""
+    """Cabut token perangkat ini atau akhiri sesi web yang sedang digunakan."""
     if request.auth is not None:
         request.auth.delete()
     else:
@@ -223,7 +224,7 @@ def update_preferences(request):
 @private
 def password_change(request):
     """Ganti kata sandi (old_password, new_password1, new_password2) dengan baris user terkunci,
-    naikkan version profil, dan pertahankan session perangkat ini."""
+    naikkan version profil, dan keluarkan semua perangkat selain yang dipakai sekarang."""
     if getattr(request._request, "_auth_rate_limited_account", None) != request.user.pk:
         try:
             reserve_auth_attempt(request._request, "password", f"account:{request.user.pk}")
@@ -245,6 +246,10 @@ def password_change(request):
         profile = UserProfile.objects.select_for_update().get_or_create(user=locked)[0]
         profile.version += 1
         profile.save(update_fields=["version"])
+        Token.objects.filter(user=user).delete()
     if request.auth is None:
         update_session_auth_hash(request, user)
+    elif not isinstance(request.auth, Token):
+        request.auth[HASH_SESSION_KEY] = user.get_session_auth_hash()
+        request.auth.save()
     return Response({"status": True, "message": "Kata sandi berhasil diperbarui."})

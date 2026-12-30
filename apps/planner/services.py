@@ -82,7 +82,7 @@ def stock_context(user, plan=None):
 
 def reserved_stock(user, plan, today):
     """Gram per bahan yang masih dipakai rencana tersimpan lain pada hari yang belum lewat atau
-    belum dimasak."""
+    belum dimasak; bahan yang sudah dibeli untuk rencana itu dipesan sebanyak kebutuhannya."""
     exclude = [
         pk for pk in (getattr(plan, "pk", None), getattr(plan, "source_plan_id", None)) if pk
     ]
@@ -95,9 +95,22 @@ def reserved_stock(user, plan, today):
         .values_list("plan_id", "day")
     ):
         open_days[plan_id].add(day)
+    bought = defaultdict(dict)
+    for item in ShoppingListItem.objects.filter(
+        plan_id__in=open_days, added_to_pantry_at__isnull=False
+    ):
+        bought[item.plan_id][item.ingredient_id] = item.quantity_grams
     reserved = defaultdict(Decimal)
     for other in BudgetPlan.objects.filter(pk__in=open_days).only("pk", "snapshot"):
         snapshot = thaw(other.snapshot)
+        purchases, needs = bought[other.pk], snapshot.get("needs_by_day")
+        for code, total in purchases.items():
+            # Snapshot lama tidak punya kebutuhan per hari: pesan semuanya sampai rencana selesai.
+            reserved[code] += (
+                total
+                if needs is None
+                else sum(Decimal(needs[str(day)].get(code, 0)) for day in open_days[other.pk])
+            )
         by_day = snapshot.get("stock_used_by_day")
         rows = (
             [snapshot.get("stock_used", {})]
@@ -106,7 +119,8 @@ def reserved_stock(user, plan, today):
         )
         for row in rows:
             for code, grams in row.items():
-                reserved[code] += Decimal(grams)
+                if code not in purchases:
+                    reserved[code] += Decimal(grams)
     return reserved
 
 
@@ -620,6 +634,7 @@ def _requote_with_stock(user, plan, starts_on, saved=None):
     result.update(
         net_total=net,
         stock_used=quote["stock_used"],
+        stock_used_by_day=quote["stock_used_by_day"],
         within_budget=True,
         difference=max(0, (budget - net) // 100 * 100),
     )

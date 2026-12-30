@@ -13,6 +13,7 @@ from django.utils import timezone
 from apps.catalog.models import Ingredient, IngredientAlias, Recipe, RecipeIngredient, RecipeTag
 from apps.login.preferences import preferences_for
 from apps.pantry.models import PantryItem, PantryMovement
+from apps.pantry.serializers import SOON_DAYS
 from apps.pantry.services import StockError, plan_consumption
 from apps.planner.models import BudgetPlan, PlannedMeal
 from apps.recipe.models import RecipeFavorite
@@ -262,6 +263,7 @@ class CookingTests(TestCase):
         response = self.client.get(reverse("recipe:show_recipes"), {"stock": "best"})
         self.assertContains(response, "Belum ada resep yang cocok dengan Pantry")
         self.assertEqual(response.context["recipes"].paginator.count, 0)
+
     def test_stock_matches_counts_unknown_expiry_and_flags_it(self):
         self.batch(estimated_expires_on=None, expiry_source="unknown")
         [row] = stock_matches(self.user, 2)
@@ -285,6 +287,13 @@ class CookingTests(TestCase):
         [row] = stock_matches(self.user, 2)
         self.assertTrue(row["soon"])
         self.assertFalse(row["unknown_expiry"])
+
+    def test_stock_matches_soon_uses_shared_soon_days(self):
+        batch = self.batch(estimated_expires_on=timezone.localdate() + timedelta(days=SOON_DAYS))
+        self.assertTrue(stock_matches(self.user, 2)[0]["soon"])
+        batch.estimated_expires_on += timedelta(days=1)
+        batch.save()
+        self.assertFalse(stock_matches(self.user, 2)[0]["soon"])
 
     def test_stock_matches_rejects_servings_over_10(self):
         with self.assertRaises(StockError):

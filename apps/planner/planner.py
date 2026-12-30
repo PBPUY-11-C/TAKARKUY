@@ -3,6 +3,7 @@
 import json
 from bisect import bisect_left, bisect_right
 from collections import Counter, defaultdict
+from collections.abc import Callable
 from datetime import date, timedelta
 from decimal import ROUND_CEILING, ROUND_HALF_UP, Decimal, InvalidOperation
 from heapq import nsmallest
@@ -10,6 +11,7 @@ from itertools import combinations_with_replacement, product, repeat
 from math import ceil
 from operator import eq, ge
 from random import Random
+from typing import NamedTuple
 
 from django.utils import timezone
 
@@ -642,19 +644,14 @@ def _nutrition_plan(
             )
         )
         states = next_states[:NUTRITION_BEAM_WIDTH]
-    spent, selected, _ = min(
+    _, selected, _ = min(
         states,
         key=lambda state: (
             sum(max(0, count - 1) for count in state[2].values()),
             abs(state[0] - daily_target * days),
         ),
     )
-    return (
-        spent,
-        {meal: [day_items[index] for day_items in selected] for index, meal in enumerate(meals)},
-        protein_floor,
-        calorie_cap,
-    )
+    return {meal: [day_items[index] for day_items in selected] for index, meal in enumerate(meals)}
 
 
 STOCK_SWAP_COST_RATIO = Decimal("0.30")
@@ -714,7 +711,20 @@ def stock_weights(stock, today=None):
     return available, weights
 
 
-def _load_candidates(
+class PlannerCatalog(NamedTuple):
+    """Resep siap hitung beserta harga yang dipakai; hasil load_planner_catalog."""
+
+    price_date: date
+    prices: dict  # kode bahan -> harga per kg
+    price_records: dict  # kode bahan -> IngredientPrice
+    fruit_rules: dict
+    ingredient_purchase_cost: Callable
+    candidates: dict  # waktu makan -> list kandidat resep
+    matched_terms: set
+    excluded_names: set
+
+
+def load_planner_catalog(
     requested_meals,
     servings,
     exclude_ingredients,
@@ -723,23 +733,24 @@ def _load_candidates(
     staple=None,
     stock=(),
     halal_only=True,
+    recipe_codes=None,
 ):
     """Memuat resep yang data harga dan gizinya lengkap, sesuai filter halal, alergi, dan bahan
-    dihindari; biaya dan gizi dihitung per jumlah orang."""
+    dihindari; biaya dan gizi dihitung per jumlah orang. `recipe_codes` membatasi resep yang dimuat."""
     from apps.catalog.allergens import recipe_allowed
 
-    snapshot = (
+    price_date = (
         IngredientPrice.objects.filter(region=REGION, price_status="published", unit="kg")
         .order_by("-recorded_at")
         .values_list("recorded_at", flat=True)
         .first()
     )
-    if snapshot is None:
+    if price_date is None:
         raise ValueError("Data harga Kabupaten Garut belum tersedia. Impor katalog lebih dulu.")
 
     prices, price_records = {}, {}
     for price in IngredientPrice.objects.filter(
-        region=REGION, recorded_at=snapshot, price_status="published", unit="kg"
+        region=REGION, recorded_at=price_date, price_status="published", unit="kg"
     ):
         prices[price.ingredient_id] = Decimal(price.price_rupiah) / Decimal(str(price.quantity))
         price_records[price.ingredient_id] = price
@@ -775,6 +786,8 @@ def _load_candidates(
     recipes = Recipe.objects.filter(is_active=True, is_plannable=True).prefetch_related(
         "recipeingredient_set__ingredient", "recipetag_set"
     )
+    if recipe_codes is not None:
+        recipes = recipes.filter(pk__in=recipe_codes)
     for recipe in recipes:
         if not recipe.base_servings or recipe.meal_type not in requested_meals:
             continue
@@ -855,8 +868,8 @@ def _load_candidates(
             }
         )
 
-    return (
-        snapshot,
+    return PlannerCatalog(
+        price_date,
         prices,
         price_records,
         fruit_rules,
@@ -917,7 +930,8 @@ def quote_schedule(
 ):
     """Menghitung jadwal, daftar belanja, total, dan gizi untuk kode resep yang sudah ditetapkan,
     tanpa pencarian dan tanpa query database."""
-    _, prices, price_records, fruit_rules, _, candidates, _, _ = catalog
+    prices, price_records = catalog.prices, catalog.price_records
+    fruit_rules, candidates = catalog.fruit_rules, catalog.candidates
     meals_available = tuple(meal for meal in MEALS if candidates.get(meal))
     by_code = {
         meal: {item["recipe"].pk: item for item in candidates[meal]} for meal in meals_available
@@ -1056,6 +1070,10 @@ def quote_schedule(
                 str(day): {code: money(grams) for code, grams in used.items() if grams}
                 for day, used in by_day.items()
             },
+            "needs_by_day": {
+                str(day): {code: money(grams) for code, grams in needs.items()}
+                for day, needs in enumerate(day_needs, start=1)
+            },
             "schedule": output_schedule,
             "shopping_groups": [
                 {
@@ -1101,6 +1119,30 @@ def quote_schedule(
     )
 
 
+def stock_used_by_schedule(schedule, inputs, *, stock, starts_on, frozen_days):
+    """Gram per bahan yang diambil dari stok pantry untuk jadwal tersimpan; hanya memuat resep di
+    jadwal itu. `inputs` adalah cleaned_data PlannerForm."""
+    servings, targets = inputs["servings"], inputs["targets"]
+    catalog = load_planner_catalog(
+        inputs["meal_types"],
+        servings,
+        inputs["exclude_ingredients"],
+        inputs["allergens"],
+        halal_only=inputs["halal_only"],
+        staple=staple_choice(inputs["rice"], servings, targets),
+        recipe_codes={code for slots in schedule for code in slots.values()},
+    )
+    return quote_schedule(
+        schedule,
+        servings=servings,
+        targets=targets,
+        catalog=catalog,
+        stock=stock,
+        starts_on=starts_on,
+        frozen_days=frozen_days,
+    )["stock_used"]
+
+
 STOCK_VALUE_SHARE = 2
 
 
@@ -1111,7 +1153,7 @@ def build_plan(*, stock=(), starts_on=None, frozen_days=frozenset(), **inputs):
     requested = tuple(meal for meal in MEALS if meal in inputs.get("meal_types", ()))
     if not stock or inputs.get("fixed_schedule") is not None or not requested:
         return _build_plan(**inputs, **plain)[0]
-    catalog = _load_candidates(
+    catalog = load_planner_catalog(
         requested,
         inputs["servings"],
         inputs["exclude_ingredients"],
@@ -1123,12 +1165,14 @@ def build_plan(*, stock=(), starts_on=None, frozen_days=frozenset(), **inputs):
     budget = int(inputs["budget"])
     usable = {
         link.ingredient_id
-        for items in catalog[5].values()
+        for items in catalog.candidates.values()
         for item in items
         for link in item["ingredients"]
     }
     value = sum(
-        catalog[4](code, grams) for code, grams, _ in stock if code in usable and code in catalog[1]
+        catalog.ingredient_purchase_cost(code, grams)
+        for code, grams, _ in stock
+        if code in usable and code in catalog.prices
     )
     widen = min(int(value) // STOCK_VALUE_SHARE, budget)
 
@@ -1146,6 +1190,26 @@ def build_plan(*, stock=(), starts_on=None, frozen_days=frozenset(), **inputs):
     if widened["within_budget"]:
         return widened
     return safe if safe is not None else search()
+
+
+def _catalog_ceiling(candidates, meals, days):
+    """Biaya termahal yang bisa dicapai katalog untuk seluruh rencana dengan pengulangan merata."""
+    catalog_ceiling = 0
+    for meal in meals:
+        candidates_sorted = sorted(candidates[meal], key=lambda item: item["cost"], reverse=True)
+        if len(candidates_sorted) >= days:
+            catalog_ceiling += sum(item["cost"] for item in candidates_sorted[:days])
+        else:
+            catalog_ceiling += sum(item["cost"] for item in candidates_sorted)
+            repeat_cap = max(1, ceil(days / len(candidates_sorted)))
+            extra_uses = days - len(candidates_sorted)
+            for item in candidates_sorted:
+                take = min(repeat_cap - 1, extra_uses)
+                catalog_ceiling += take * item["cost"]
+                extra_uses -= take
+                if extra_uses == 0:
+                    break
+    return catalog_ceiling
 
 
 def _build_plan(
@@ -1181,7 +1245,7 @@ def _build_plan(
         raise ValueError("Seimbang tidak bisa digabung dengan target gizi lain.")
     recent_recipe_codes = set(recent_recipe_codes)
     prior_slot_recipes = prior_slot_recipes or {}
-    catalog = catalog or _load_candidates(
+    catalog = catalog or load_planner_catalog(
         requested_meals,
         servings,
         exclude_ingredients,
@@ -1190,16 +1254,7 @@ def _build_plan(
         halal_only=halal_only,
         stock=stock,
     )
-    (
-        snapshot,
-        prices,
-        price_records,
-        fruit_rules,
-        ingredient_purchase_cost,
-        candidates,
-        matched_terms,
-        excluded_names,
-    ) = catalog
+    candidates = catalog.candidates
 
     missing_meals = [meal for meal in requested_meals if not candidates[meal]]
     available_meals = tuple(meal for meal in requested_meals if candidates[meal])
@@ -1242,8 +1297,6 @@ def _build_plan(
             for meal in available_meals
         }
 
-    pools = search_pools(capped=True)
-
     def minimum_plan_cost(portions, plan_days):
         """Biaya termurah yang mungkin untuk jumlah porsi dan hari tertentu, dipakai untuk saran
         hari, orang, atau budget minimal."""
@@ -1254,7 +1307,7 @@ def _build_plan(
                 recipe_scale = Decimal(portions) / Decimal(item["recipe"].base_servings)
                 scaled_costs.append(
                     sum(
-                        ingredient_purchase_cost(
+                        catalog.ingredient_purchase_cost(
                             link.ingredient_id, purchase_grams(link) * recipe_scale
                         )
                         for link in item["ingredients"]
@@ -1268,42 +1321,38 @@ def _build_plan(
                 total += repeats * sum(scaled_costs) + sum(scaled_costs[:extras])
         return total
 
+    def codes_of(chosen):
+        """Mengubah resep terpilih per waktu makan jadi list per hari berisi kode resep."""
+        return [
+            {meal: chosen[meal][day]["recipe"].pk for meal in available_meals}
+            for day in range(days)
+        ]
+
+    def quote_codes(codes):
+        """Menghitung jadwal kode resep dengan katalog, stok, dan tanggal pencarian ini."""
+        return quote_schedule(
+            codes,
+            servings=servings,
+            targets=targets,
+            catalog=catalog,
+            stock=stock,
+            starts_on=starts_on,
+            frozen_days=frozen_days,
+        )
+
     budget_limit = int(Decimal(limit) // Decimal("500")) * 500
     preferred_path = False
-    protein_floor = calorie_cap = None
     if fixed_schedule is not None:
         if len(fixed_schedule) != days:
             raise ValueError("Jumlah hari pada susunan menu tidak cocok.")
+        quote = quote_codes(fixed_schedule)
         by_code = {
             meal: {item["recipe"].pk: item for item in candidates[meal]} for meal in available_meals
         }
-        chosen_by_meal = {meal: [] for meal in available_meals}
-        protein_floor, calorie_cap = daily_limits(targets, available_meals)
-        for slots in fixed_schedule:
-            if set(slots) != set(available_meals):
-                raise ValueError("Ketersediaan waktu makan berubah. Buat pratinjau susunan baru.")
-            items = []
-            for meal in available_meals:
-                item = by_code[meal].get(slots[meal])
-                if item is None:
-                    raise ValueError(
-                        "Menu tidak tersedia, melanggar pantangan, atau data harga/gizinya belum lengkap."
-                    )
-                chosen_by_meal[meal].append(item)
-                items.append(item)
-            protein = sum((item["nutrition"]["protein"] for item in items), Decimal(0)) / Decimal(
-                servings
-            )
-            calories = sum((item["nutrition"]["calories"] for item in items), Decimal(0)) / Decimal(
-                servings
-            )
-            if (protein_floor is not None and protein < protein_floor) or (
-                calorie_cap is not None and calories > calorie_cap
-            ):
-                raise ValueError(
-                    "Menu pengganti tidak memenuhi target gizi harian bersama menu lainnya. Pilih alternatif lain."
-                )
-        total = sum(item["cost"] for items in chosen_by_meal.values() for item in items)
+        chosen_by_meal = {
+            meal: [by_code[meal][slots[meal]] for slots in fixed_schedule]
+            for meal in available_meals
+        }
         feasible = True
     elif "tinggi_protein" in targets or "rendah_kalori" in targets:
         nutrition_args = (
@@ -1317,17 +1366,14 @@ def _build_plan(
             rng,
         )
         try:
-            total, chosen_by_meal, protein_floor, calorie_cap = _nutrition_plan(
-                pools, *nutrition_args
-            )
+            chosen_by_meal = _nutrition_plan(search_pools(capped=True), *nutrition_args)
         except ValueError:
-            total, chosen_by_meal, protein_floor, calorie_cap = _nutrition_plan(
-                search_pools(capped=False), *nutrition_args
-            )
+            chosen_by_meal = _nutrition_plan(search_pools(capped=False), *nutrition_args)
         feasible = True
     else:
         preferred_path = True
         preferred = {TARGET_TAGS[target] for target in targets}
+        pools = search_pools(capped=True)
         meal_patterns = {
             meal: _recipe_patterns(
                 pools[meal],
@@ -1351,7 +1397,6 @@ def _build_plan(
             if not reachable:
                 break
 
-        minimum_cost = sum(min(patterns) for patterns in meal_patterns.values())
         feasible = bool(reachable)
         if feasible:
             best_total = (reachable.bit_length() - 1) * 100
@@ -1378,7 +1423,6 @@ def _build_plan(
                 prior_slot_recipes,
             )
         else:
-            total = minimum_cost
             chosen_by_meal = {}
             for meal in available_meals:
                 cheapest = meal_patterns[meal][min(meal_patterns[meal])]["items"]
@@ -1386,47 +1430,12 @@ def _build_plan(
                     cheapest, recent_recipe_codes, prior_slot_recipes.get(meal, [])
                 )
 
-    catalog_ceiling = 0
-    for meal in available_meals:
-        candidates_sorted = sorted(candidates[meal], key=lambda item: item["cost"], reverse=True)
-        if len(candidates_sorted) >= days:
-            catalog_ceiling += sum(item["cost"] for item in candidates_sorted[:days])
-        else:
-            catalog_ceiling += sum(item["cost"] for item in candidates_sorted)
-            repeat_cap = max(1, ceil(days / len(candidates_sorted)))
-            extra_uses = days - len(candidates_sorted)
-            for item in candidates_sorted:
-                take = min(repeat_cap - 1, extra_uses)
-                catalog_ceiling += take * item["cost"]
-                extra_uses -= take
-                if extra_uses == 0:
-                    break
-
-    def codes_of(chosen):
-        """Mengubah resep terpilih per waktu makan jadi list per hari berisi kode resep."""
-        return [
-            {meal: chosen[meal][day]["recipe"].pk for meal in available_meals}
-            for day in range(days)
-        ]
-
-    def quote_codes(codes):
-        """Menghitung jadwal kode resep dengan katalog, stok, dan tanggal pencarian ini."""
-        return quote_schedule(
-            codes,
-            servings=servings,
-            targets=targets,
-            catalog=catalog,
-            stock=stock,
-            starts_on=starts_on,
-            frozen_days=frozen_days,
-        )
-
     if stock and fixed_schedule is None:
         chosen_by_meal = _order_days_by_expiry(
             chosen_by_meal, available_meals, stock, prior_slot_recipes
         )
-    selected_codes = codes_of(chosen_by_meal)
-    quote = quote_codes(selected_codes)
+    if fixed_schedule is None:
+        quote = quote_codes(codes_of(chosen_by_meal))
     if stock and fixed_schedule is None and preferred_path:
         swapped = _prefer_stock(chosen_by_meal, candidates, avoid=recent_recipe_codes)
         if swapped is not None:
@@ -1442,7 +1451,9 @@ def _build_plan(
                 chosen_by_meal, quote = swapped, swapped_quote
     schedule, rounded_total, net = quote["schedule"], quote["total"], quote["net_total"]
 
-    rounded_ceiling = round_up_price(catalog_ceiling, 500)
+    rounded_ceiling = round_up_price(
+        _catalog_ceiling(candidates, available_meals, days), 500
+    )
     if not feasible and net <= budget:
         feasible = True
     within_budget = feasible and net <= budget
@@ -1470,9 +1481,9 @@ def _build_plan(
             "meal_count": len(available_meals),
             "meal_labels": [MEAL_LABELS[meal] for meal in available_meals],
             "missing_meal_labels": [MEAL_LABELS[meal] for meal in missing_meals],
-            "excluded_ingredients": sorted(excluded_names),
+            "excluded_ingredients": sorted(catalog.excluded_names),
             "unmatched_exclusions": [
-                term for term in exclude_ingredients if term not in matched_terms
+                term for term in exclude_ingredients if term not in catalog.matched_terms
             ],
             "planned_recipe_codes": sorted(
                 {meal["recipe_code"] for day in schedule for meal in day["meals"]}
@@ -1502,7 +1513,7 @@ def _build_plan(
             )
             < sum(len(day["meals"]) for day in schedule),
             "region": REGION,
-            "snapshot": snapshot,
+            "snapshot": catalog.price_date,
         }
     )
     return result, catalog
@@ -1530,7 +1541,7 @@ def replacement_options(
     """Menghitung ulang seluruh jadwal untuk tiap resep pengganti satu slot dengan aturan belanja
     yang sama seperti preview; hanya yang masih dalam budget dikembalikan."""
     requested_meals = tuple(item for item in MEALS if item in meal_types)
-    catalog = _load_candidates(
+    catalog = load_planner_catalog(
         requested_meals,
         servings,
         exclude_ingredients,
@@ -1539,7 +1550,7 @@ def replacement_options(
         halal_only=halal_only,
         stock=stock,
     )
-    candidates = catalog[5]
+    candidates = catalog.candidates
     current_code = schedule[day - 1][meal]
     if stock:
         current_total = quote_schedule(
