@@ -9,7 +9,7 @@ from django.test import SimpleTestCase
 from apps.pantry.gemini import GeminiUnavailable, generate_json
 
 
-@patch.dict("os.environ", {"PANTRY_LLM_PROVIDER": "gemini", "GEMINI_API_KEY": "test-key"})
+@patch.dict("os.environ", {"GEMINI_API_KEY": "test-key"})
 class DeadlineTests(SimpleTestCase):
     @patch("apps.pantry.gemini.subprocess.Popen")
     def test_timeout_kills_and_reaps_child_without_sensitive_argv(self, popen):

@@ -1,7 +1,6 @@
 """Perkiraan masa simpan dari Gemini untuk bahan yang belum punya acuan resmi."""
 
 import json
-import os
 
 from django.db import IntegrityError
 
@@ -9,7 +8,7 @@ from apps.catalog.models import Ingredient
 
 from .catalog_context import normalize_name
 from .gemini import GeminiUnavailable, gemini_ready, generate_json
-from .gemini_transport import DEFAULT_MODEL
+from .gemini_transport import models_for
 from .models import ShelfLifeEstimate
 from .services import StockError, reserve_llm
 from .storage import AI_LOCATIONS
@@ -53,7 +52,7 @@ def estimate_shelf_life(user, entries):
     try:
         result = generate_json(
             [{"text": PROMPT + json.dumps(pending, ensure_ascii=False)}],
-            timeout=8,
+            timeout=16,
             generation_config={
                 "maxOutputTokens": 40 * len(pending) + 250,
                 "responseSchema": {
@@ -79,7 +78,7 @@ def estimate_shelf_life(user, entries):
     except GeminiUnavailable:
         return found
     rows = result.get("items") if isinstance(result, dict) else None
-    model = os.getenv("PANTRY_LLM_MODEL", "").strip() or DEFAULT_MODEL
+    model = models_for()[0]
     for row in rows if isinstance(rows, list) else []:
         index = row.get("i") if isinstance(row, dict) else None
         if type(index) is not int or not 0 <= index < len(missing):

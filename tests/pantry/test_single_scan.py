@@ -20,7 +20,7 @@ from apps.pantry.recommendations import _gemini_choices, resolve_names
 from tests.pantry.test_helpers import authenticate
 
 
-@patch.dict("os.environ", {"PANTRY_LLM_PROVIDER": "gemini", "GEMINI_API_KEY": "test-key"})
+@patch.dict("os.environ", {"GEMINI_API_KEY": "test-key"})
 class SingleScanTests(TestCase):
     def setUp(self):
         self.user = authenticate(self.client)
@@ -60,7 +60,7 @@ class SingleScanTests(TestCase):
         self.assertEqual(item["raw"], "bayam hj")
         self.assertEqual(item["ingredient_code"], self.ingredient.pk)
         self.assertEqual(item["method"], "ai_foto_perlu_periksa")
-        results, attempted = resolve_names(["bayam hj"], "next-day", user=self.user)
+        results, attempted = resolve_names(["bayam hj"], user=self.user)
         self.assertFalse(attempted)
         self.assertEqual(results[0]["method"], "ai_cache_perlu_periksa")
         self.assertEqual(results[0]["ingredient_code"], self.ingredient.pk)
@@ -189,7 +189,7 @@ class SingleScanTests(TestCase):
     def test_thirty_unresolved_names_are_one_call_and_one_quota_attempt(self, text_ai):
         text_ai.return_value = {str(i): self.ingredient.pk for i in range(30)}
         names = [f"bayam x{i:02d}" for i in range(30)]
-        results, attempted = resolve_names(names, "test", user=self.user)
+        results, attempted = resolve_names(names, user=self.user)
         self.assertTrue(attempted)
         self.assertEqual(len(text_ai.call_args.args[0]), 30)
         self.assertTrue(all(row["ingredient_code"] == self.ingredient.pk for row in results))
@@ -232,7 +232,7 @@ class SingleScanTests(TestCase):
         self.ingredient.name = "Bayam Merah"
         self.ingredient.save()
         self.assertNotEqual(catalog_snapshot()["version"], first["version"])
-        results, _ = resolve_names(["bayam hj"], "test", user=self.user, allow_llm=False)
+        results, _ = resolve_names(["bayam hj"], user=self.user, allow_llm=False)
         self.assertNotEqual(results[0]["method"], "ai_cache_perlu_periksa")
 
     @patch("apps.pantry.recommendations._gemini_choices", return_value={"0": "ING-BAYAM"})
@@ -242,7 +242,7 @@ class SingleScanTests(TestCase):
         )
         record, _ = claim("bayam hj", catalog_snapshot()["version"])
         finish(record, other.pk)
-        result, attempted = resolve_names(["bayam hj"], "test", user=self.user)
+        result, attempted = resolve_names(["bayam hj"], user=self.user)
         self.assertTrue(attempted)
         self.assertEqual(result[0]["ingredient_code"], self.ingredient.pk)
         self.assertEqual(NameResolution.objects.get().ingredient_id, self.ingredient.pk)

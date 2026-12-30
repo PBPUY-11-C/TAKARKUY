@@ -204,18 +204,10 @@ def plan_consumption(
     manual = manual if manual is not None else []
     if not isinstance(manual, list) or len(manual) > 100:
         raise StockError("Pilihan batch tidak valid.", 400)
-    query = PantryItem.objects.filter(
-        user=user, archived_at__isnull=True, quantity__gt=0, ingredient_id__in=needs
-    ).exclude(estimated_expires_on__lt=timezone.localdate(timezone=ZoneInfo("Asia/Jakarta")))
-    if not allow_unknown_expiry:
-        query = query.filter(estimated_expires_on__isnull=False).exclude(expiry_source="unknown")
-    query = query.order_by(F("estimated_expires_on").asc(nulls_last=True), "pk")
-    if lock:
-        query = query.select_for_update()
+    today = timezone.localdate(timezone=ZoneInfo("Asia/Jakarta"))
     if preview_batches is not None:
         if lock:
             raise ValueError("Eksekusi wajib membaca ulang stok terkunci.")
-        today = timezone.localdate(timezone=ZoneInfo("Asia/Jakarta"))
         batches = [
             b
             for b in preview_batches
@@ -232,7 +224,15 @@ def plan_consumption(
             )
         ]
     else:
-        batches = list(query)
+        query = PantryItem.objects.filter(
+            user=user, archived_at__isnull=True, quantity__gt=0, ingredient_id__in=needs
+        ).exclude(estimated_expires_on__lt=today)
+        if not allow_unknown_expiry:
+            query = query.filter(estimated_expires_on__isnull=False).exclude(
+                expiry_source="unknown"
+            )
+        query = query.order_by(F("estimated_expires_on").asc(nulls_last=True), "pk")
+        batches = list(query.select_for_update() if lock else query)
     by_id = {batch.pk: batch for batch in batches}
     allocations, selected = [], set()
     for row in manual:

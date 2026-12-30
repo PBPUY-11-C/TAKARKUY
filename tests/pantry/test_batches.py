@@ -344,13 +344,13 @@ class BatchTests(TestCase):
         finish(old, None)
         self.assertEqual(NameResolution.objects.get().ingredient_id, self.ingredient.pk)
 
-    @patch.dict("os.environ", {"PANTRY_LLM_PROVIDER": "gemini", "GEMINI_API_KEY": "test-key"})
+    @patch.dict("os.environ", {"GEMINI_API_KEY": "test-key"})
     @patch("apps.pantry.recommendations._gemini_choices", return_value={"0": "ING-TEST"})
     def test_ai_cache_reuses_guess_across_accounts_without_quota(self, llm):
-        first, attempted = resolve_names(["bayam hj"], "one", user=self.user)
+        first, attempted = resolve_names(["bayam hj"], user=self.user)
         self.assertTrue(attempted)
         other = get_user_model().objects.create_user("other")
-        second, attempted = resolve_names(["bayam hj"], "two", user=other)
+        second, attempted = resolve_names(["bayam hj"], user=other)
         self.assertFalse(attempted)
         self.assertEqual(first[0]["ingredient_code"], second[0]["ingredient_code"])
         self.assertEqual(second[0]["method"], "ai_cache_perlu_periksa")
@@ -370,29 +370,29 @@ class BatchTests(TestCase):
                 ingredient=self.ingredient,
                 confirmed_by_user=True,
             )
-        results, _ = resolve_names(["BXYM"], "test", user=self.user, allow_llm=False)
+        results, _ = resolve_names(["BXYM"], user=self.user, allow_llm=False)
         self.assertNotEqual(results[0]["method"], "koreksi_bersama")
 
-    @patch.dict("os.environ", {"PANTRY_LLM_PROVIDER": "gemini", "GEMINI_API_KEY": "test-key"})
+    @patch.dict("os.environ", {"GEMINI_API_KEY": "test-key"})
     @patch("apps.pantry.recommendations._gemini_choices", return_value={"0": "ING-TEST"})
     def test_duplicate_names_share_one_prompt_and_apply_to_both_rows(self, llm):
-        results, attempted = resolve_names(["bayam hj", "bayam hj"], "test", user=self.user)
+        results, attempted = resolve_names(["bayam hj", "bayam hj"], user=self.user)
         self.assertTrue(attempted)
         self.assertEqual(
             [row["ingredient_code"] for row in results], [self.ingredient.pk, self.ingredient.pk]
         )
         self.assertEqual(len(llm.call_args.args[0]), 1)
 
-    @patch.dict("os.environ", {"PANTRY_LLM_PROVIDER": "gemini", "GEMINI_API_KEY": "test-key"})
+    @patch.dict("os.environ", {"GEMINI_API_KEY": "test-key"})
     @patch("apps.pantry.recommendations._gemini_choices", return_value={"0": "ING-TEST"})
     def test_account_quota_cannot_poison_shared_cache(self, llm):
         for _ in range(10):
             reserve_llm(self.user, "names")
-        _, attempted = resolve_names(["bayam hj"], "test", user=self.user)
+        _, attempted = resolve_names(["bayam hj"], user=self.user)
         self.assertFalse(attempted)
         llm.assert_not_called()
         other = get_user_model().objects.create_user("other")
-        results, attempted = resolve_names(["bayam hj"], "other", user=other)
+        results, attempted = resolve_names(["bayam hj"], user=other)
         self.assertTrue(attempted)
         self.assertEqual(results[0]["ingredient_code"], self.ingredient.pk)
 

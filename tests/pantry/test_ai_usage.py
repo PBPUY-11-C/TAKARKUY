@@ -7,7 +7,7 @@ from apps.pantry.ai_usage import collect_usage, safe_usage
 from apps.pantry.gemini import GeminiUnavailable, generate_json
 
 
-@patch.dict("os.environ", {"PANTRY_LLM_PROVIDER": "gemini", "GEMINI_API_KEY": "private-key"})
+@patch.dict("os.environ", {"GEMINI_API_KEY": "private-key"})
 class UsageTests(SimpleTestCase):
     @patch("apps.pantry.gemini.subprocess.Popen")
     def test_transport_metadata_reaches_collector_without_content(self, popen):

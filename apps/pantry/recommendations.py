@@ -14,7 +14,7 @@ from .catalog_context import catalog_snapshot, everyday_ingredient_name, normali
 from .gemini import GeminiUnavailable, gemini_ready, generate_json
 from .models import PantryNameCorrection
 from .services import StockError, reserve_llm
-from .storage import DEFAULT_LOCATION, storage_options
+from .storage import DEFAULT_LOCATION, shelf_key, storage_options_by_key
 
 
 def _catalog_entries():
@@ -76,7 +76,7 @@ def _gemini_choices(pending):
     try:
         result = generate_json(
             [{"text": prompt}],
-            timeout=5,
+            timeout=10,
             generation_config={
                 "maxOutputTokens": 40 * len(pending) + 250,
                 "responseSchema": {
@@ -124,12 +124,7 @@ def _gemini_choices(pending):
         return {}
 
 
-def _storage(ingredient_code):
-    """Acuan masa simpan bahan untuk lokasi default (suhu ruang), atau None."""
-    return storage_options(ingredient_code).get(DEFAULT_LOCATION)
-
-
-def resolve_names(names, session_id, *, user=None, allow_llm=True):
+def resolve_names(names, *, user=None, allow_llm=True):
     """Mencocokkan nama struk ke katalog: koreksi user, nama persis, koreksi bersama, cache, ejaan.
 
     Sisanya ke LLM (hanya user login, memakai kuota harian); mengembalikan (hasil, llm_dicoba).
@@ -259,6 +254,7 @@ def resolve_names(names, session_id, *, user=None, allow_llm=True):
                 codes[index], methods[index] = choice, "ai_perlu_periksa"
 
     ingredients = Ingredient.objects.in_bulk(set(codes.values()))
+    references = storage_options_by_key((code, None) for code in ingredients)
     results = []
     for index, raw in enumerate(names):
         ingredient = ingredients.get(codes.get(index))
@@ -268,7 +264,9 @@ def resolve_names(names, session_id, *, user=None, allow_llm=True):
                 "ingredient_code": ingredient.ingredient_code if ingredient else None,
                 "suggested_name": everyday_ingredient_name(ingredient.name) if ingredient else None,
                 "method": methods.get(index, "tidak_cocok"),
-                "storage": _storage(ingredient.ingredient_code) if ingredient else None,
+                "storage": references[shelf_key(ingredient.pk, None)].get(DEFAULT_LOCATION)
+                if ingredient
+                else None,
             }
         )
     return results, llm_attempted

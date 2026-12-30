@@ -100,7 +100,7 @@ class AuditRegressionTests(TestCase):
                 normalized_name="bxym",
                 ingredient=self.ingredient,
             )
-        result, _ = resolve_names(["BXYM"], "test", user=self.user, allow_llm=False)
+        result, _ = resolve_names(["BXYM"], user=self.user, allow_llm=False)
         self.assertNotIn(result[0]["method"], {"koreksi_anda", "koreksi_bersama"})
 
     def test_nested_json_returns_json_400_on_all_input_endpoints(self):
@@ -255,7 +255,7 @@ class AuditRegressionTests(TestCase):
             self.assertEqual(self.today, date(2026, 10, 6))
             self.assert_capped_freezer_date_and_duration()
 
-    @patch.dict("os.environ", {"PANTRY_LLM_PROVIDER": "gemini", "GEMINI_API_KEY": "test-key"})
+    @patch.dict("os.environ", {"GEMINI_API_KEY": "test-key"})
     @patch(
         "apps.pantry.recommendations._gemini_choices",
         side_effect=RuntimeError("Unexpected provider failure"),
@@ -265,7 +265,7 @@ class AuditRegressionTests(TestCase):
             ingredient_code="ING-SAWI", name="Sawi", category="sayur", base_unit="g"
         )
         with self.assertRaises(RuntimeError):
-            resolve_names(["bayam hj", "sawi hj"], "test", user=self.user)
+            resolve_names(["bayam hj", "sawi hj"], user=self.user)
         self.assertEqual(NameResolution.objects.count(), 2)
         self.assertFalse(NameResolution.objects.filter(lease__isnull=False).exists())
         self.assertFalse(NameResolution.objects.filter(expires_at__gt=timezone.now()).exists())

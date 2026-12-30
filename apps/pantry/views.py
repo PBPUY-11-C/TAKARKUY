@@ -34,6 +34,7 @@ from .recommendations import (
     normalize_name,
     resolve_names,
 )
+from .serializers import SOON_DAYS
 from .services import (
     StockError,
     check_version,
@@ -51,29 +52,22 @@ from .storage import (
     shelf_key,
     shelf_life_duration,
     storage_options,
+    storage_options_by_key,
     transfer_estimate,
 )
 
 
-def _local_codes(names, session_id, user):
+def _local_codes(names, user):
     """Mencocokkan nama ke kode bahan katalog tanpa LLM; urutan hasil sama dengan names."""
     if not names:
         return []
-    suggestions, _ = resolve_names(names, session_id, user=user, allow_llm=False)
+    suggestions, _ = resolve_names(names, user=user, allow_llm=False)
     return [suggestion["ingredient_code"] for suggestion in suggestions]
 
 
 def _starting_on(item):
     """Tanggal mulai simpan item; bila kosong memakai tanggal item ditambahkan (WIB)."""
     return item.starting_on or timezone.localdate(item.added_at, timezone=ZoneInfo("Asia/Jakarta"))
-
-
-def _session_id(request):
-    """Mengambil session_id pantry turunan user dan menyimpannya ke session bila berbeda."""
-    scope = session_scope(request.user)
-    if request.session.get("pantry_session_id") != scope:
-        request.session["pantry_session_id"] = scope
-    return scope
 
 
 @login_required
@@ -84,7 +78,6 @@ def pantry_page(request):
     """
     profile = profile_for(request.user)
     preferences = preferences_for(request.user)
-    session_id = _session_id(request)
     items = list(
         PantryItem.objects.filter(user=request.user, archived_at__isnull=True, quantity__gt=0)
     )
@@ -92,17 +85,16 @@ def pantry_page(request):
     legacy_codes = dict(
         zip(
             (item.pk for item in unmatched),
-            _local_codes([item.name for item in unmatched], session_id, request.user),
+            _local_codes([item.name for item in unmatched], request.user),
         )
     )
-    references = {}
+    shelf_items = {
+        item.pk: (item.ingredient_id or legacy_codes.get(item.pk), item.name) for item in items
+    }
+    references = storage_options_by_key(shelf_items.values())
     estimates = {}
     for item in items:
-        code = item.ingredient_id or legacy_codes.get(item.pk)
-        reference_key = code or shelf_key(None, item.name)
-        if reference_key not in references:
-            references[reference_key] = storage_options(code, item.name)
-        options = references[reference_key]
+        options = references.get(shelf_key(*shelf_items[item.pk]), {})
         location = item.location or DEFAULT_LOCATION
         item.display_location = location
         state = transfer_estimate(item, options, location, _starting_on(item))
@@ -117,7 +109,7 @@ def pantry_page(request):
             "Kedaluwarsa"
             if remaining is not None and remaining < 0
             else "Hampir kedaluwarsa"
-            if remaining is not None and remaining <= 2
+            if remaining is not None and remaining <= SOON_DAYS
             else ""
         )
         estimates[str(item.pk)] = {
@@ -218,7 +210,7 @@ def fallback_receipt_ocr(request):
         reserve_llm(request.user, "photo")
         with collect_usage() as calls:
             items = gemini_read_receipt(image, mime)
-        items = complete_photo_items(items, request.user, _session_id(request))
+        items = complete_photo_items(items, request.user)
     except StockError as exc:
         return JsonResponse({"error": str(exc)}, status=exc.status)
     except ReceiptOCRUnavailable:
@@ -259,7 +251,7 @@ def suggest_receipt_items(request):
         return JsonResponse({"error": "Ada yang nggak beres. Muat ulang halaman lalu coba lagi, ya."}, status=400)
     with collect_usage() as calls:
         suggestions, _ = resolve_names(
-            names, _session_id(request), user=request.user, allow_llm=allow_llm
+            names, user=request.user, allow_llm=allow_llm
         )
     return JsonResponse({"suggestions": suggestions, "ai_usage": calls})
 
@@ -325,24 +317,23 @@ def save_pantry_items(request):
                 accepted.append((raw, exact_ingredient_code(form.cleaned_data["name"]), confirmed))
             else:
                 accepted.append(("", None, False))
-    session_id = _session_id(request)
     today = timezone.localdate(timezone=ZoneInfo("Asia/Jakarta"))
-    local_codes = _local_codes(
-        [form.cleaned_data["name"] for form in forms], session_id, request.user
-    )
+    local_codes = _local_codes([form.cleaned_data["name"] for form in forms], request.user)
     codes = [
         (accepted[index][1] if source == "ocr" else None) or local_codes[index]
         for index in range(len(forms))
     ]
-    estimate_shelf_life(
-        request.user,
-        [
-            (shelf_key(code, form.cleaned_data["name"]), form.cleaned_data["name"], code)
-            for code, form in zip(codes, forms)
-            if not storage_options(code, form.cleaned_data["name"])
-        ],
-    )
-    references = {}
+    shelf_items = [(code, form.cleaned_data["name"]) for code, form in zip(codes, forms)]
+    references = storage_options_by_key(shelf_items)
+    missing = [
+        (shelf_key(code, name), name, code)
+        for code, name in shelf_items
+        if not references.get(shelf_key(code, name))
+    ]
+    if missing:
+        estimate_shelf_life(request.user, missing)
+        references = storage_options_by_key(shelf_items)
+    session_id = session_scope(request.user)
     try:
         with transaction.atomic():
             event, replay = operation(request.user, payload.get("operation_key"), "create", payload)
@@ -354,11 +345,10 @@ def save_pantry_items(request):
                 starting_on = fields.pop("starting_on") or today
                 fields["location"] = fields["location"] or DEFAULT_LOCATION
                 code = codes[index]
-                reference_key = code or shelf_key(None, fields["name"])
-                if reference_key not in references:
-                    references[reference_key] = storage_options(code, fields["name"])
                 estimate = expiry_estimate(
-                    references[reference_key], fields["location"], starting_on
+                    references.get(shelf_key(code, fields["name"]), {}),
+                    fields["location"],
+                    starting_on,
                 )
                 explicit_date = fields.pop("estimated_expires_on")
                 expiry_source = fields.pop("expiry_source")
@@ -464,10 +454,8 @@ def update_pantry_details(request, item_id):
             code = fields.pop("ingredient_code")
             if code and not Ingredient.objects.filter(pk=code).exists():
                 raise StockError("Bahan katalog tidak ditemukan.", 400)
-            if item.name != fields["name"] and "ingredient_code" not in payload:
-                code = _local_codes([fields["name"]], item.session_id, request.user)[0]
-            if not code and "ingredient_code" not in payload:
-                code = _local_codes([fields["name"]], item.session_id, request.user)[0]
+            if "ingredient_code" not in payload and (item.name != fields["name"] or not code):
+                code = _local_codes([fields["name"]], request.user)[0]
             item.ingredient_id = code or None
             mode = fields.pop("expiry_mode")
             expiry_source = fields.pop("expiry_source") or item.expiry_source

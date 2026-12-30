@@ -164,7 +164,8 @@ def gemini_read_receipt(image, mime_type):
                     }
                 },
             ],
-            timeout=25,
+            # 45 detik per model; totalnya di bawah batas APK (100 detik) dan gunicorn (120 detik).
+            timeout=90,
             generation_config={
                 "responseSchema": {
                     "type": "OBJECT",
@@ -195,7 +196,7 @@ def gemini_read_receipt(image, mime_type):
         raise ReceiptOCRUnavailable("Gemini receipt OCR failed") from exc
 
 
-def complete_photo_items(items, user, session_id):
+def complete_photo_items(items, user):
     """Melengkapi kode bahan hasil foto secara lokal, tanpa panggilan provider kedua.
 
     Hanya kecocokan dari model vision yang dicache; sisanya dicocokkan via raw lalu nama, tanpa LLM.
@@ -215,14 +216,14 @@ def complete_photo_items(items, user, session_id):
     missing = [item for item in items if not item["ingredient_code"]]
     if missing:
         matches, _ = resolve_names(
-            [item["raw"] for item in missing], session_id, user=user, allow_llm=False
+            [item["raw"] for item in missing], user=user, allow_llm=False
         )
         for item, match in zip(missing, matches):
             item["ingredient_code"] = match["ingredient_code"]
         still_missing = [item for item in missing if not item["ingredient_code"]]
         if still_missing:
             matches, _ = resolve_names(
-                [item["name"] for item in still_missing], session_id, user=user, allow_llm=False
+                [item["name"] for item in still_missing], user=user, allow_llm=False
             )
             for item, match in zip(still_missing, matches):
                 item["ingredient_code"] = match["ingredient_code"]

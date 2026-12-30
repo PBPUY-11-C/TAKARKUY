@@ -307,7 +307,7 @@ fileInput.addEventListener("change", async () => {
     let photoAttempted = false;
     let fallbackEmpty = false;
     let fallbackError = null;
-    // AI (GATER/Gemini) dipakai lebih dulu karena merapikan nama dan membuang baris non-barang;
+    // AI Gemini dipakai lebih dulu karena merapikan nama dan membuang baris non-barang;
     // Tesseract.js menjadi cadangan saat AI mati, gagal, kosong, atau kuotanya habis.
     if (geminiFallbackEnabled) {
       photoAttempted = true;
