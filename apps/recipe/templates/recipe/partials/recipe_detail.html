@@ -25,10 +25,10 @@
       </div>
 
       <div class="rb-stats metrics">
-        <div><span>Kalori</span><b><strong>{{ detail.nutrition.calories|default_if_none:'—' }}</strong> kkal</b></div>
-        <div><span>Protein</span><b><strong>{{ detail.nutrition.protein|default_if_none:'—' }}</strong> g</b></div>
-        <div><span>Karbohidrat</span><b><strong>{{ detail.nutrition.carbs|default_if_none:'—' }}</strong> g</b></div>
-        <div><span>Lemak</span><b><strong>{{ detail.nutrition.fat|default_if_none:'—' }}</strong> g</b></div>
+        <div><span>Kalori</span><b><strong data-base="{{ detail.nutrition.calories|default_if_none:'' }}">{{ detail.nutrition.calories|floatformat:1|default:'—' }}</strong> kkal</b></div>
+        <div><span>Protein</span><b><strong data-base="{{ detail.nutrition.protein|default_if_none:'' }}">{{ detail.nutrition.protein|floatformat:1|default:'—' }}</strong> g</b></div>
+        <div><span>Karbohidrat</span><b><strong data-base="{{ detail.nutrition.carbs|default_if_none:'' }}">{{ detail.nutrition.carbs|floatformat:1|default:'—' }}</strong> g</b></div>
+        <div><span>Lemak</span><b><strong data-base="{{ detail.nutrition.fat|default_if_none:'' }}">{{ detail.nutrition.fat|floatformat:1|default:'—' }}</strong> g</b></div>
       </div>
 
       <div class="rb-serve">
@@ -66,7 +66,7 @@
           {% for item in detail.ingredients %}
           <li data-stock="{% if not item.tracked %}{% if item.optional %}optional{% else %}untracked{% endif %}{% elif item.missing != '0' %}short{% else %}ok{% endif %}">
             <div class="rb-ing__name">{{ item.name }}{% if item.estimated %}<small>Takaran estimasi</small>{% endif %}</div>
-            <span class="rb-ing__amount">{{ item.grams|floatformat:1 }} g</span>
+            <span class="rb-ing__amount" data-base="{{ item.grams }}">{{ item.grams|floatformat:1 }} g</span>
             {% if not item.tracked %}
             <small class="ingredient-status">{% if item.optional %}Opsional{% elif item.common_staple %}Bumbu dapur · stok tidak dilacak{% else %}Stok tidak dilacak{% endif %}</small>
             {% elif item.missing != '0' %}

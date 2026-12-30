@@ -4,6 +4,7 @@ from functools import wraps
 
 from django.core.paginator import Paginator
 from django.utils.cache import patch_cache_control
+from drf_spectacular.utils import OpenApiParameter
 from rest_framework import status
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
@@ -12,12 +13,18 @@ from apps.catalog.models import Recipe
 from apps.catalog.recipe_images import recipe_images_for
 from apps.login.preferences import preferences_for
 from apps.pantry.services import StockError, plan_consumption
+from config.api_schema import api_schema
 
 from . import views as web
 from .models import RecipeFavorite
 from .serializers import (
+    FavoriteStateSerializer,
     RecipeCardSerializer,
+    RecipeDetailSerializer,
     RecipeFavoriteSerializer,
+    RecipePageSerializer,
+    RecipeSearchSerializer,
+    SetFavoriteSerializer,
     photo_data,
 )
 from .services import (
@@ -91,6 +98,9 @@ def paginate(request, query, default_limit):
     return page, {"count": page.paginator.count, "page": page.number, "has_next": page.has_next()}
 
 
+@api_schema(
+    {200: RecipePageSerializer}, 400, operation_id="recipes_search", parameters=[RecipeSearchSerializer]
+)
 @api_view(["GET"])
 @recipe_errors
 def recipe_list(request):
@@ -145,6 +155,13 @@ def recipe_list(request):
     return Response({**meta, "servings": profile.servings, "results": results})
 
 
+@api_schema(
+    {200: RecipeDetailSerializer},
+    400,
+    404,
+    409,
+    parameters=[OpenApiParameter("servings", int, description="1 sampai 10, bawaan porsi profil.")],
+)
 @api_view(["GET"])
 @recipe_errors
 def recipe_detail(request, code):
@@ -186,6 +203,7 @@ def recipe_detail(request, code):
     )
 
 
+@api_schema({200: FavoriteStateSerializer}, 404, 409, request=None)
 @api_view(["PUT", "DELETE"])
 @recipe_errors
 def favorite_detail(request, code):
@@ -195,6 +213,10 @@ def favorite_detail(request, code):
     )
 
 
+@api_schema({200: RecipeFavoriteSerializer(many=True)}, methods=["GET"])
+@api_schema(
+    {200: FavoriteStateSerializer}, 400, 404, 409, methods=["POST"], request=SetFavoriteSerializer
+)
 @api_view(["GET", "POST"])
 @recipe_errors
 def favorites(request):

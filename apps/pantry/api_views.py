@@ -6,13 +6,24 @@ from rest_framework.decorators import api_view, parser_classes
 from rest_framework.parsers import FormParser, MultiPartParser
 from rest_framework.response import Response
 
+from config.api_schema import api_schema
+
 from . import views as web
 from .models import PantryItem
 from .serializers import (
     SOON_DAYS,
+    DiscardedItemSerializer,
+    DiscardItemSerializer,
+    EditedItemSerializer,
+    EditItemSerializer,
     ItemListQuerySerializer,
+    MovementListSerializer,
+    NewItemsSerializer,
     PantryItemSerializer,
     PantryMovementSerializer,
+    ReceiptPhotoSerializer,
+    ReceiptScanSerializer,
+    SavedItemsSerializer,
     today,
 )
 
@@ -50,6 +61,13 @@ def delegate(web_view, request, *args, method=None, **kwargs):
         raw.method = original
         raw.user = original_user
 
+
+@api_schema(
+    {200: PantryItemSerializer(many=True)}, 400, methods=["GET"], parameters=[ItemListQuerySerializer]
+)
+@api_schema(
+    {201: SavedItemsSerializer}, 400, 409, 413, 415, methods=["POST"], request=NewItemsSerializer
+)
 @api_view(["GET", "POST"])
 @no_store
 def item_list(request):
@@ -72,6 +90,12 @@ def item_list(request):
         items = items.filter(estimated_expires_on__isnull=True)
     return Response(PantryItemSerializer(items, many=True).data)
 
+
+@api_schema({200: PantryItemSerializer}, 404, methods=["GET"])
+@api_schema(
+    {200: EditedItemSerializer}, 400, 404, 409, 413, 415, methods=["PATCH"], request=EditItemSerializer
+)
+@api_schema({200: DiscardedItemSerializer}, 400, 404, 409, 413, methods=["DELETE"])
 @api_view(["GET", "PATCH", "DELETE"])
 @no_store
 def item_detail(request, item_id):
@@ -86,18 +110,28 @@ def item_detail(request, item_id):
         return Response({"error": "Stok tidak ditemukan."}, status=404)
     return Response(PantryItemSerializer(item).data)
 
+
+@api_schema(
+    {200: EditedItemSerializer}, 400, 404, 409, 413, 415, request=EditItemSerializer, deprecated=True
+)
 @api_view(["POST"])
 @no_store
 def item_update(request, item_id):
     """Rute lama (deprecated) untuk APK versi awal: setara `PATCH /api/pantry/items/<id>/`."""
     return delegate(web.update_pantry_details, request, item_id, method="PATCH")
 
+
+@api_schema(
+    {200: DiscardedItemSerializer}, 400, 404, 409, 413, request=DiscardItemSerializer, deprecated=True
+)
 @api_view(["POST"])
 @no_store
 def item_delete(request, item_id):
     """Rute lama (deprecated) untuk APK versi awal: setara `DELETE /api/pantry/items/<id>/`."""
     return delegate(web.delete_pantry_item, request, item_id, method="DELETE")
 
+
+@api_schema({200: MovementListSerializer}, 404)
 @api_view(["GET"])
 @no_store
 def item_movements(request, item_id):
@@ -108,6 +142,16 @@ def item_movements(request, item_id):
     rows = item.movements.order_by("-pk")[:100]
     return Response({"movements": PantryMovementSerializer(rows, many=True).data})
 
+
+@api_schema(
+    {200: ReceiptScanSerializer},
+    400,
+    413,
+    429,
+    502,
+    503,
+    request={"multipart/form-data": ReceiptPhotoSerializer},
+)
 @api_view(["POST"])
 @parser_classes([MultiPartParser, FormParser])
 @no_store

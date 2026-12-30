@@ -85,10 +85,12 @@ class PlannerRefinementTests(TestCase):
     def test_every_dropdown_delta_matches_full_preview_and_excludes_over_budget(self):
         slots = schedule_codes(self.result)
         catalog = load_planner_catalog(("sarapan",), 1, [])
+        # Nasi Kuning hanya ditawarkan kalau pengguna memilih makan nasi.
+        args = {**self.args, "rice": "nasi"}
         with patch("apps.planner.planner.load_planner_catalog", return_value=catalog):
             with self.assertNumQueries(0):
                 options = replacement_options(
-                    **self.args,
+                    **args,
                     schedule=slots,
                     day=1,
                     meal="sarapan",
@@ -98,10 +100,10 @@ class PlannerRefinementTests(TestCase):
             for option in options:
                 changed = deepcopy(slots)
                 changed[0]["sarapan"] = option["recipe_code"]
-                result = build_plan(**self.args, fixed_schedule=changed)
+                result = build_plan(**args, fixed_schedule=changed)
                 self.assertEqual(option["delta"], result["total"] - self.result["total"])
             constrained = replacement_options(
-                **{**self.args, "budget": self.result["total"]},
+                **{**args, "budget": self.result["total"]},
                 schedule=slots,
                 day=1,
                 meal="sarapan",

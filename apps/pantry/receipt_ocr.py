@@ -15,6 +15,9 @@ MAX_IMAGE_BYTES = 10 * 1024 * 1024
 # 1800 px sudah cukup untuk membaca teks struk.
 AI_MAX_SIDE = 1800
 AI_SHRINK_ABOVE_BYTES = 1_000_000
+# Ukuran berkas tidak membatasi memori: PNG 230 KB bisa berisi 81 megapiksel (4 byte per piksel).
+MAX_PIXELS = 64_000_000
+MAX_DECODED_PIXELS = 16_000_000
 ALLOWED_UNITS = {"g", "kg", "ml", "liter", "buah", "butir", "ikat", "pack", "botol"}
 NON_ITEM = re.compile(
     r"\b(?:sub\s*total|total|diskon|potongan|voucher|pajak|ppn|dpp|pembayaran|tunai|kembali|"
@@ -125,6 +128,25 @@ def clean_items(payload, catalog=None):
     return items
 
 
+def too_many_pixels(image):
+    """True bila mendekode foto ini bisa menghabiskan memori server; hanya header yang dibaca.
+
+    Foto JPEG kamera dikecilkan saat didekode, jadi 50 megapiksel tetap boleh. PNG, WebP, dan JPEG
+    progresif harus dimuat penuh sehingga batasnya lebih rendah.
+    """
+    try:
+        with Image.open(BytesIO(image)) as source:
+            if source.width * source.height > MAX_PIXELS:
+                return True
+            if not source.info.get("progressive"):
+                source.draft("RGB", (AI_MAX_SIDE, AI_MAX_SIDE))
+            return source.width * source.height > MAX_DECODED_PIXELS
+    except Image.DecompressionBombError:
+        return True
+    except (UnidentifiedImageError, OSError, ValueError):
+        return False
+
+
 def shrink_for_ai(image, mime_type):
     """Memperkecil foto besar (> 1 MB atau sisi > 1800 px) menjadi JPEG 1800 px sebelum dikirim ke AI.
 
@@ -136,8 +158,10 @@ def shrink_for_ai(image, mime_type):
                 return image, mime_type
             # draft() membuat JPEG didekode langsung di skala kecil sehingga hemat memori.
             source.draft("RGB", (AI_MAX_SIDE, AI_MAX_SIDE))
-            photo = ImageOps.exif_transpose(source).convert("RGB")
+            # Dikecilkan dulu: exif_transpose dan convert masing-masing membuat salinan seukuran foto.
+            photo = source if source.mode in {"L", "RGB", "RGBA"} else source.convert("RGB")
             photo.thumbnail((AI_MAX_SIDE, AI_MAX_SIDE))
+            photo = ImageOps.exif_transpose(photo).convert("RGB")
             output = BytesIO()
             photo.save(output, "JPEG", quality=85, optimize=True)
     except (UnidentifiedImageError, OSError, ValueError, Image.DecompressionBombError):

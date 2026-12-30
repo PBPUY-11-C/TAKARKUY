@@ -93,22 +93,25 @@ def shopping_list_pdf(plan, result, groups, schedule):
         ]
         story += [table, Spacer(0, 5 * mm)]
 
-    total = Table(
-        [["Total belanja", rupiah(result.get("net_total", result["total"]))]],
-        colWidths=[width - 40 * mm, 40 * mm],
-    )
+    net_total = result.get("net_total", result["total"])
+    rows = [["Total belanja", rupiah(net_total)]]
+    from_pantry = sum(group["subtotal"] for group in groups) - net_total
+    if from_pantry > 0:
+        # Harga per bahan di atas adalah nilai penuh; tanpa baris ini jumlahnya tampak tidak cocok.
+        rows.insert(0, ["Sudah ada di Pantry", f"-{rupiah(from_pantry)}"])
+    total = Table(rows, colWidths=[width - 40 * mm, 40 * mm])
     total.setStyle(
         TableStyle(
             [
                 ("FONT", (0, 0), (-1, -1), "Helvetica-Bold", 12),
                 ("TEXTCOLOR", (0, 0), (-1, -1), GREEN),
-                ("ALIGN", (1, 0), (1, 0), "RIGHT"),
+                ("ALIGN", (1, 0), (1, -1), "RIGHT"),
                 ("LINEABOVE", (0, 0), (-1, 0), 1, INK),
                 ("TOPPADDING", (0, 0), (-1, -1), 6),
             ]
         )
     )
-    story += [total, Paragraph("Total sudah dibulatkan ke ukuran kemasan beli.", NOTE), Spacer(0, 8 * mm)]
+    story += [total, Paragraph("Harga tiap bahan dibulatkan ke atas per Rp100.", NOTE), Spacer(0, 8 * mm)]
 
     story += [Paragraph("Jadwal menu", HEADING), Spacer(0, 2 * mm)]
     menu = [

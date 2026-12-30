@@ -46,14 +46,16 @@ export function initAvoidChips() {
       count.hidden = !terms().length;
     };
     // Menambahkan isi kotak input ke field; boleh beberapa dipisah koma, duplikat (abaikan huruf besar) dilewati.
-    const push = () => {
+    const commit = () => {
       const known = new Set(terms().map((term) => term.toLowerCase()));
       const added = input.value.split(",").map((term) => term.trim()).filter((term) => term && !known.has(term.toLowerCase()));
       if (added.length) field.value = [...terms(), ...added].join(", ");
       input.value = "";
       render();
-      input.focus();
     };
+    const push = () => { commit(); input.focus(); };
+    // Teks yang sudah diketik tetapi belum ditambahkan tetap ikut terkirim; capture agar jalan sebelum form dibaca.
+    field.form?.addEventListener("submit", commit, true);
     add.addEventListener("click", push);
     input.addEventListener("keydown", (event) => {
       if (event.key === "Enter") { event.preventDefault(); push(); }

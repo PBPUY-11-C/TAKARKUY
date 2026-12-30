@@ -213,13 +213,21 @@ class AccountDetailsForm(forms.Form):
         return clean_username(self.cleaned_data["username"], user=self.user)
 
     def clean_email(self):
-        """Validasi email; mengganti email mewajibkan kata sandi saat ini yang benar."""
-        email = clean_email(self.cleaned_data["email"], user=self.user)
-        if email != self.user.email and not self.user.check_password(
-            self.data.get("current_password", "")
-        ):
-            raise forms.ValidationError("Masukkan kata sandi saat ini untuk mengganti email.")
-        return email
+        """Validasi email; email lama milik user sendiri tetap diterima."""
+        return clean_email(self.cleaned_data["email"], user=self.user)
+
+    def clean(self):
+        """Mengganti email mewajibkan kata sandi saat ini; kesalahannya menempel di field sandi."""
+        data = super().clean()
+        if data.get("email", self.user.email) != self.user.email:
+            password = data.get("current_password", "")
+            if not password:
+                self.add_error(
+                    "current_password", "Masukkan kata sandi saat ini untuk mengganti email."
+                )
+            elif not self.user.check_password(password):
+                self.add_error("current_password", "Kata sandi saat ini salah.")
+        return data
 
 
 class IngredientChoiceField(forms.ModelMultipleChoiceField):

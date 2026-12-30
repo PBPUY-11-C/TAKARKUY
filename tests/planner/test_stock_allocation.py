@@ -90,7 +90,7 @@ class StockAllocationTests(TestCase):
         result = self.quote(self.plain, days=3, stock=stock)
         self.assertEqual(self.item(result, main["ingredient_code"])["from_stock"], int(per_day))
 
-    def test_net_total_subtracts_stock_value_and_rounds_up_500(self):
+    def test_net_total_subtracts_stock_value(self):
         base = self.quote(self.plain)
         main = self.main_ingredient(base)
         stock = [(main["ingredient_code"], Decimal(main["quantity"]), None)]
@@ -102,7 +102,7 @@ class StockAllocationTests(TestCase):
             if row["ingredient_code"] != main["ingredient_code"]
         )
         self.assertEqual(self.item(result, main["ingredient_code"])["net_cost"], 0)
-        self.assertEqual(result["net_total"], -(-expected // 500) * 500)
+        self.assertEqual(result["net_total"], expected)
         self.assertEqual(result["stock_used"], {main["ingredient_code"]: int(main["quantity"])})
         self.assertEqual(result["total"], base["total"])
 
@@ -115,7 +115,7 @@ class StockAllocationTests(TestCase):
         )
         self.assertEqual(covered["net_cost"], 0)
         partial = self.item(
-            self.quote(FRUIT_RECIPE, stock=[("ING-PISANG", whole - 1, None)]), "ING-PISANG"
+            self.quote(FRUIT_RECIPE, stock=[("ING-PISANG", whole - 5, None)]), "ING-PISANG"
         )
         self.assertGreater(partial["net_cost"], 0)
         self.assertLess(partial["net_cost"], base["cost"])
@@ -126,6 +126,34 @@ class StockAllocationTests(TestCase):
         row = self.item(self.quote(FRUIT_RECIPE, stock=[("ING-PISANG", need, None)]), "ING-PISANG")
         self.assertEqual(row["from_stock"], int(need * rule["edible_grams"] / rule["gross_grams"]))
         self.assertGreater(row["net_cost"], 0)
+
+    def test_items_groups_and_totals_agree_in_whole_hundreds(self):
+        main = self.main_ingredient(self.quote(self.plain))
+        part = Decimal(main["quantity"]) * Decimal("0.37")
+        for stock in ([], [(main["ingredient_code"], part, None)]):
+            result = self.quote(self.plain, days=2, stock=stock)
+            rows = [row for group in result["shopping_groups"] for row in group["items"]]
+            for row in rows:
+                self.assertEqual((row["cost"] % 100, row["net_cost"] % 100), (0, 0), row["name"])
+                self.assertLessEqual(row["net_cost"], row["cost"])
+            self.assertEqual(result["total"], sum(row["cost"] for row in rows))
+            self.assertEqual(result["net_total"], sum(row["net_cost"] for row in rows))
+
+    def test_leftover_below_one_gram_is_not_billed(self):
+        main = self.main_ingredient(self.quote(self.plain))
+        stock = [(main["ingredient_code"], Decimal(main["quantity"]) - Decimal("0.9"), None)]
+        row = self.item(self.quote(self.plain, stock=stock), main["ingredient_code"])
+        self.assertEqual(row["net_cost"], 0)
+
+    def test_frozen_day_keeps_the_stock_it_already_used(self):
+        main = self.main_ingredient(self.quote(self.plain))
+        code = main["ingredient_code"]
+        before = self.quote(self.plain, days=2, stock=[(code, Decimal(main["quantity"]), None)])
+        after = self.quote(
+            self.plain, days=2, frozen_days={1: before["stock_used_by_day"]["1"]}
+        )
+        for key in ("net_total", "stock_used", "stock_used_by_day"):
+            self.assertEqual(after[key], before[key], key)
 
     def test_frozen_days_do_not_use_stock(self):
         main = self.main_ingredient(self.quote(self.plain))

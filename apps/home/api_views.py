@@ -6,14 +6,23 @@ from functools import wraps
 from django.http import Http404
 from django.shortcuts import get_object_or_404
 from django.utils.cache import patch_cache_control
+from drf_spectacular.types import OpenApiTypes
 from rest_framework import status
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 
+from config.api_schema import api_schema
+
 from .forms import MyRecipeForm
 from .maps import MapLimited, lookup_places
 from .models import MyRecipe
-from .serializers import DashboardSerializer, MyRecipeSerializer
+from .serializers import (
+    DashboardSerializer,
+    DeletedSerializer,
+    MarketListSerializer,
+    MarketQuerySerializer,
+    MyRecipeSerializer,
+)
 from .services import dashboard_data
 
 NOT_FOUND_MESSAGE = "Resep tidak ditemukan."
@@ -76,6 +85,7 @@ def save_recipe(request, instance=None, created=False):
     )
 
 
+@api_schema({200: DashboardSerializer})
 @api_view(["GET"])
 @home_errors
 def dashboard_summary(request):
@@ -85,9 +95,11 @@ def dashboard_summary(request):
         **dashboard_data(request.user),
         "my_recipe_count": MyRecipe.objects.filter(user=request.user).count(),
     }
-    return Response(DashboardSerializer(data).data)
+    return Response(DashboardSerializer(data, context={"request": request}).data)
 
 
+@api_schema({200: MyRecipeSerializer(many=True)}, methods=["GET"])
+@api_schema({201: MyRecipeSerializer}, 400, methods=["POST"], request=MyRecipeSerializer)
 @api_view(["GET", "POST"])
 @home_errors
 def recipe_list(request):
@@ -98,6 +110,9 @@ def recipe_list(request):
     return save_recipe(request, created=True)
 
 
+@api_schema({200: MyRecipeSerializer}, 404, methods=["GET"])
+@api_schema({200: MyRecipeSerializer}, 400, 404, methods=["PUT"], request=MyRecipeSerializer)
+@api_schema({200: DeletedSerializer}, 404, methods=["DELETE"])
 @api_view(["GET", "PUT", "DELETE"])
 @home_errors
 def recipe_detail(request, pk):
@@ -110,6 +125,7 @@ def recipe_detail(request, pk):
     return Response(MyRecipeSerializer(owned_recipe(request, pk)).data)
 
 
+@api_schema({200: MyRecipeSerializer}, 400, 404, request=MyRecipeSerializer, deprecated=True)
 @api_view(["POST"])
 @home_errors
 def recipe_update(request, pk):
@@ -117,6 +133,7 @@ def recipe_update(request, pk):
     return save_recipe(request, owned_recipe(request, pk))
 
 
+@api_schema({200: DeletedSerializer}, 400, 404, request=OpenApiTypes.OBJECT, deprecated=True)
 @api_view(["POST"])
 @home_errors
 def recipe_delete(request, pk):
@@ -127,6 +144,7 @@ def recipe_delete(request, pk):
     return Response({"deleted": True})
 
 
+@api_schema({200: MarketListSerializer}, 400, 429, parameters=[MarketQuerySerializer])
 @api_view(["GET"])
 @home_errors
 def market_list(request):

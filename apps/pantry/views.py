@@ -18,7 +18,13 @@ from apps.login.models import UserProfile
 from apps.login.preferences import preferences_for, profile_for
 
 from .ai_usage import collect_usage
-from .forms import PantryDetailsForm, PantryItemForm, PantryOCRItemForm, StaplePreferenceForm
+from .forms import (
+    PantryDetailsForm,
+    PantryItemForm,
+    PantryOCRItemForm,
+    StaplePreferenceForm,
+    describe_errors,
+)
 from .gemini import gemini_ready
 from .json_input import load_payload
 from .models import PantryItem, PantryMovement, PantryNameCorrection
@@ -28,6 +34,7 @@ from .receipt_ocr import (
     complete_photo_items,
     gemini_read_receipt,
     image_mime,
+    too_many_pixels,
 )
 from .recommendations import (
     exact_ingredient_code,
@@ -49,6 +56,7 @@ from .shelf_life_ai import estimate_shelf_life
 from .storage import (
     DEFAULT_LOCATION,
     expiry_estimate,
+    initial_location,
     shelf_key,
     shelf_life_duration,
     storage_options,
@@ -79,7 +87,9 @@ def pantry_page(request):
     profile = profile_for(request.user)
     preferences = preferences_for(request.user)
     items = list(
-        PantryItem.objects.filter(user=request.user, archived_at__isnull=True, quantity__gt=0)
+        PantryItem.objects.filter(
+            user=request.user, archived_at__isnull=True, quantity__gt=0
+        ).select_related("ingredient")
     )
     unmatched = [item for item in items if not item.ingredient_id]
     legacy_codes = dict(
@@ -92,11 +102,12 @@ def pantry_page(request):
         item.pk: (item.ingredient_id or legacy_codes.get(item.pk), item.name) for item in items
     }
     references = storage_options_by_key(shelf_items.values())
-    estimates = {}
+    estimates, locations = {}, dict(PantryItem.LOCATION_CHOICES)
     for item in items:
         options = references.get(shelf_key(*shelf_items[item.pk]), {})
         location = item.location or DEFAULT_LOCATION
         item.display_location = location
+        item.location_label = locations[location]
         state = transfer_estimate(item, options, location, _starting_on(item))
         item.storage_message = state["message"]
         expiry = item.estimated_expires_on
@@ -110,6 +121,8 @@ def pantry_page(request):
             if remaining is not None and remaining < 0
             else "Hampir kedaluwarsa"
             if remaining is not None and remaining <= SOON_DAYS
+            else "Segar"
+            if expiry
             else ""
         )
         estimates[str(item.pk)] = {
@@ -206,6 +219,11 @@ def fallback_receipt_ocr(request):
     mime = image_mime(image)
     if len(image) > MAX_IMAGE_BYTES or not mime:
         return JsonResponse({"error": "Foto struk tidak valid."}, status=400)
+    if too_many_pixels(image):
+        return JsonResponse(
+            {"error": "Resolusi foto terlalu besar. Kecilkan dulu atau foto ulang struknya, ya."},
+            status=400,
+        )
     try:
         reserve_llm(request.user, "photo")
         with collect_usage() as calls:
@@ -289,7 +307,7 @@ def save_pantry_items(request):
         if not form.is_valid()
     }
     if errors:
-        return JsonResponse({"error": "Periksa kembali data bahan.", "rows": errors}, status=400)
+        return JsonResponse({"error": describe_errors(forms), "rows": errors}, status=400)
 
     accepted = []
     if source == "ocr":
@@ -331,9 +349,12 @@ def save_pantry_items(request):
         if not references.get(shelf_key(code, name))
     ]
     if missing:
-        estimate_shelf_life(request.user, missing)
+        estimate_shelf_life(request.user, missing, waiting=True)
         references = storage_options_by_key(shelf_items)
     session_id = session_scope(request.user)
+    catalog_names = dict(
+        Ingredient.objects.filter(pk__in=[code for code in codes if code]).values_list("pk", "name")
+    )
     try:
         with transaction.atomic():
             event, replay = operation(request.user, payload.get("operation_key"), "create", payload)
@@ -343,8 +364,10 @@ def save_pantry_items(request):
             for index, form in enumerate(forms):
                 fields = form.cleaned_data.copy()
                 starting_on = fields.pop("starting_on") or today
-                fields["location"] = fields["location"] or DEFAULT_LOCATION
                 code = codes[index]
+                fields["location"] = fields["location"] or initial_location(
+                    catalog_names.get(code) or fields["name"], fields["category"]
+                )
                 estimate = expiry_estimate(
                     references.get(shelf_key(code, fields["name"]), {}),
                     fields["location"],
@@ -423,10 +446,18 @@ def update_pantry_details(request, item_id):
     current = PantryItem.objects.filter(pk=item_id, user=request.user).first()
     if current is None:
         return JsonResponse({"error": "Stok tidak ditemukan."}, status=404)
-    if not storage_options(current.ingredient_id, current.name):
+    # Perkiraan AI bisa makan 4 detik, jadi hanya diminta saat lokasi, nama, atau tanggal otomatis
+    # berubah; tombol +/- jumlah tidak ikut menunggu.
+    needs_estimate = (
+        payload.get("expiry_mode") == "auto"
+        or payload.get("name", current.name) != current.name
+        or payload.get("location", current.location) != (current.location or DEFAULT_LOCATION)
+    )
+    if needs_estimate and not storage_options(current.ingredient_id, current.name):
         estimate_shelf_life(
             request.user,
             [(shelf_key(current.ingredient_id, current.name), current.name, current.ingredient_id)],
+            waiting=True,
         )
     try:
         with transaction.atomic():
@@ -449,7 +480,7 @@ def update_pantry_details(request, item_id):
             initial["ingredient_code"] = item.ingredient_id or ""
             form = PantryDetailsForm({**initial, **payload})
             if not form.is_valid():
-                raise StockError("Periksa kembali data bahan.", 400)
+                raise StockError(describe_errors([form]), 400)
             fields = form.cleaned_data
             code = fields.pop("ingredient_code")
             if code and not Ingredient.objects.filter(pk=code).exists():

@@ -3,15 +3,19 @@ from datetime import timedelta
 from decimal import Decimal
 from random import Random
 from types import SimpleNamespace
+from unittest.mock import patch
 from zoneinfo import ZoneInfo
 
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
+from reportlab.platypus import Table
 
-from apps.catalog.models import Recipe
+from apps.catalog.categories import food_category
+from apps.catalog.models import Ingredient, Recipe
 from apps.pantry.models import PantryItem, PantryMovement
+from apps.pantry.services import purchase_category
 from apps.planner.models import BudgetPlan, ShoppingListItem
 from apps.planner.planner import (
     RICE_CODE,
@@ -19,6 +23,7 @@ from apps.planner.planner import (
     _candidate_pool,
     build_plan,
     meal_staple,
+    replacement_options,
     staple_choice,
 )
 from apps.planner.services import (
@@ -30,6 +35,7 @@ from apps.planner.services import (
     sync_children,
     write_draft,
 )
+from apps.planner.shopping_pdf import shopping_list_pdf
 from apps.planner.snapshots import freeze, thaw
 
 TODAY = timezone.localdate(timezone=ZoneInfo("Asia/Jakarta"))
@@ -155,6 +161,45 @@ class StapleTests(TestCase):
                 self.assertEqual(meal_staple(meal(result))["label"], rule["label"])
                 self.assertEqual("with_rice" in meal(result), key == "nasi")
                 self.assertEqual("staple" in meal(result), key != "nasi")
+
+    def test_small_potato_portion_in_a_dish_still_gets_rice(self):
+        # Semur Ayam Kentang: 170 g kentang untuk 4 porsi.
+        _, result = lunch("RCP-MDL-0422", rice="nasi")
+        self.assertTrue(meal(result)["with_rice"])
+        # Lauknya sudah berisi kentang, jadi kentang tidak ditambahkan dua kali.
+        _, result = lunch("RCP-MDL-0422", rice="kentang")
+        self.assertNotIn("staple", meal(result))
+
+    def test_other_staple_choices_do_not_pick_or_offer_rice_dishes(self):
+        for rice in ("no", "kentang", "singkong"):
+            form = clean_inputs(
+                {
+                    "budget": "400000",
+                    "days": 3,
+                    "servings": 2,
+                    "meal_types": ["sarapan", "makan_siang", "makan_malam"],
+                    "targets": ["seimbang"],
+                    "exclude_ingredients": "",
+                    "rice": rice,
+                }
+            )
+            with self.subTest(rice=rice):
+                result = build_plan(**form.cleaned_data)
+                self.assertNotIn(RICE_CODE, shopping_codes(result))
+        form, plain = lunch(self.lauk, rice="no")
+        offered = {
+            option["recipe_code"]
+            for option in replacement_options(
+                **form.cleaned_data,
+                schedule=[{"makan_siang": self.lauk}],
+                day=1,
+                meal="makan_siang",
+                current_total=plain["total"],
+            )
+        }
+        with_rice = Recipe.objects.filter(recipeingredient__ingredient_id=RICE_CODE)
+        self.assertTrue(offered)
+        self.assertFalse(offered & set(with_rice.values_list("pk", flat=True)))
 
     def test_staple_skips_carb_recipes_and_avoided_staples(self):
         _, carbs = lunch(self.with_carbs, rice="kentang")
@@ -374,6 +419,20 @@ class PlanPantryTests(TestCase):
         other = get_user_model().objects.create_user("bukan-pemilik-pdf")
         self.client.force_login(other)
         self.assertEqual(self.client.get(url).status_code, 404)
+
+    def test_pdf_total_equals_subtotals_minus_pantry_stock(self):
+        groups = [{"name": "Sayur", "subtotal": Decimal(9000), "items": []}]
+        result = {"total": Decimal(9000), "net_total": Decimal(6500)}
+        with patch("apps.planner.shopping_pdf.Table", wraps=Table) as table:
+            shopping_list_pdf(self.plan, result, groups, self.plan.snapshot["schedule"])
+        self.assertEqual(
+            table.call_args_list[1].args[0],
+            [["Sudah ada di Pantry", "-Rp 2.500"], ["Total belanja", "Rp 6.500"]],
+        )
+
+    def test_long_beans_are_a_vegetable_in_shopping_list_and_pantry(self):
+        beans = Ingredient.objects.get(pk="ING-KACANG-PANJANG")
+        self.assertEqual((food_category(beans), purchase_category(beans)), ("sayur", "sayur_buah"))
 
     def test_item_fully_covered_by_pantry_cannot_be_added_again(self):
         self.batch(RICE_CODE, 500, 30)

@@ -5,14 +5,19 @@ from copy import deepcopy
 from datetime import timedelta
 from decimal import Decimal
 from threading import Barrier, Event
+from uuid import uuid4
 
 from django.contrib.auth import get_user_model
 from django.db import close_old_connections, connection, connections, transaction
 from django.test import TransactionTestCase, skipUnlessDBFeature
 from django.utils import timezone
 
-from apps.planner.models import BudgetPlan, PlanPreview, PlanPreviewQuota
+from apps.catalog.models import Ingredient, Recipe, RecipeIngredient
+from apps.pantry.models import PantryItem
+from apps.planner.cooking import cook_meal
+from apps.planner.models import BudgetPlan, PlannedMeal, PlanPreview, PlanPreviewQuota
 from apps.planner.services import (
+    JAKARTA,
     PlanConflict,
     PreviewRateLimit,
     apply_preview,
@@ -154,6 +159,49 @@ class PlanConcurrencyTests(TransactionTestCase):
         self.assertIsNotNone(preview.used_at)
         draft.refresh_from_db()
         self.assertEqual(draft.version, 2)
+
+    def test_two_devices_marking_the_same_meal_cooked_deduct_stock_once(self):
+        ingredient = Ingredient.objects.create(
+            ingredient_code="ING-UJI", name="Bahan uji", category="sayur"
+        )
+        recipe = Recipe.objects.create(recipe_code="RCP-UJI", name="Resep uji", base_servings=1)
+        RecipeIngredient.objects.create(
+            recipe_ingredient_code="RI-UJI",
+            recipe=recipe,
+            ingredient=ingredient,
+            quantity=40,
+            unit="g",
+            quantity_status="terukur",
+        )
+        today = timezone.localdate(timezone=JAKARTA)
+        plan = BudgetPlan.objects.create(
+            user=self.user, status="saved", starts_on=today, inputs=self.inputs, snapshot={}
+        )
+        meal = PlannedMeal.objects.create(
+            plan=plan,
+            day=1,
+            meal_type="sarapan",
+            scheduled_on=today,
+            recipe=recipe,
+            servings=1,
+            snapshot={"name": "Resep uji"},
+        )
+        batch = PantryItem.objects.create(
+            user=self.user,
+            session_id="t",
+            name="Bahan uji",
+            quantity=100,
+            unit="g",
+            grams_per_unit=1,
+            ingredient=ingredient,
+            expiry_source="estimate",
+            estimated_expires_on=today + timedelta(days=5),
+        )
+        outcomes = self.race(lambda: cook_meal(self.user, meal.pk, uuid4(), recipe.pk))
+        self.assertEqual([x[0] for x in outcomes], ["ok", "ok"])
+        self.assertEqual(outcomes[0][1], outcomes[1][1])
+        batch.refresh_from_db()
+        self.assertEqual(batch.quantity, 60)
 
     def test_user_row_lock_really_blocks_writes_until_commit(self):
         started = Event()

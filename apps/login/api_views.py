@@ -9,18 +9,28 @@ from django.db import IntegrityError, transaction
 from django.utils.cache import patch_cache_control
 from rest_framework import status
 from rest_framework.authtoken.models import Token
-from rest_framework.decorators import api_view, parser_classes, permission_classes
-from rest_framework.parsers import JSONParser
+from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 
 from config.api_auth import create_mobile_token
+from config.api_schema import api_schema
 
 from .forms import AccountDetailsForm, EmailOrUsernameAuthenticationForm, PreferenceForm, SignUpForm
 from .models import UserProfile
 from .preferences import preferences_for, profile_for
 from .rate_limits import AuthLimited, reserve_auth_attempt
-from .serializers import ProfileSerializer
+from .serializers import (
+    LoggedInSerializer,
+    LoginSerializer,
+    PasswordChangeSerializer,
+    PreferencesUpdateSerializer,
+    ProfileSerializer,
+    ProfileUpdateSerializer,
+    RegisteredSerializer,
+    RegisterSerializer,
+    StatusMessageSerializer,
+)
 
 CONFLICT_MESSAGE = "Profil berubah di perangkat lain. Muat ulang sebelum menyimpan."
 INVALID_BODY = "Format data tidak valid."
@@ -65,8 +75,8 @@ def profile_response(user_pk):
     return Response(ProfileSerializer(user).data)
 
 
+@api_schema({200: LoggedInSerializer}, 400, 401, 429, public=True, request=LoginSerializer)
 @api_view(["POST"])
-@parser_classes([JSONParser])
 @permission_classes([AllowAny])
 def login_view(request):
     """Login email/username dan terbitkan token khusus perangkat ini untuk aplikasi mobile."""
@@ -88,6 +98,7 @@ def login_view(request):
     })
 
 
+@api_schema({204: None}, request=None)
 @api_view(["POST"])
 def logout_view(request):
     """Cabut token perangkat ini atau akhiri sesi web yang sedang digunakan."""
@@ -98,6 +109,7 @@ def logout_view(request):
     return Response(status=status.HTTP_204_NO_CONTENT)
 
 
+@api_schema({201: RegisteredSerializer}, 400, 429, public=True, request=RegisterSerializer)
 @api_view(["POST"])
 @permission_classes([AllowAny])
 def register_view(request):
@@ -125,6 +137,8 @@ def register_view(request):
     )
 
 
+@api_schema({200: ProfileSerializer}, methods=["GET"])
+@api_schema({200: ProfileSerializer}, 400, 409, methods=["PATCH"], request=ProfileUpdateSerializer)
 @api_view(["GET", "PATCH"])
 @private
 def profile_view(request):
@@ -134,6 +148,7 @@ def profile_view(request):
     return profile_response(request.user.pk)
 
 
+@api_schema({200: ProfileSerializer}, 400, 409, request=ProfileUpdateSerializer, deprecated=True)
 @api_view(["POST"])
 @private
 def profile_update(request):
@@ -141,6 +156,7 @@ def profile_update(request):
     return update_profile(request)
 
 
+@api_schema({200: ProfileSerializer}, 400, 409, request=PreferencesUpdateSerializer)
 @api_view(["PATCH"])
 @private
 def preferences_view(request):
@@ -182,6 +198,9 @@ def update_profile(request):
     return profile_response(request.user.pk)
 
 
+@api_schema(
+    {200: ProfileSerializer}, 400, 409, request=PreferencesUpdateSerializer, deprecated=True
+)
 @api_view(["POST"])
 @private
 def preferences_update(request):
@@ -220,6 +239,7 @@ def update_preferences(request):
     return profile_response(request.user.pk)
 
 
+@api_schema({200: StatusMessageSerializer}, 400, 429, request=PasswordChangeSerializer)
 @api_view(["POST"])
 @private
 def password_change(request):

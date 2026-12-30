@@ -15,6 +15,7 @@ from django.utils import timezone
 
 from apps.catalog.models import Ingredient, UnitConversion
 from apps.pantry.ai_cache import claim, finish
+from apps.pantry.gemini_transport import GeminiUnavailable
 from apps.pantry.models import (
     NameResolution,
     PantryItem,
@@ -154,6 +155,74 @@ class BatchTests(TestCase):
         self.assertEqual(item.grams_per_unit, 250)
         self.assertEqual(item.movements.count(), 2)
         self.assertEqual(item.movements.last().snapshot["before"]["quantity"], "100.000000")
+
+    def test_quantity_change_never_waits_for_the_ai_estimate(self):
+        response, _ = self.create(name="Sosis Kanzler")
+        item = PantryItem.objects.get(pk=response.json()["ids"][0])
+        with patch("apps.pantry.views.estimate_shelf_life", return_value=None) as estimate:
+            self.assertEqual(self.edit(item, quantity="90").status_code, 200)
+            estimate.assert_not_called()
+            item.refresh_from_db()
+            self.edit(item, location="freezer", expiry_mode="auto")
+            estimate.assert_called_once()
+
+    @patch("apps.pantry.shelf_life_ai.gemini_ready", return_value=True)
+    @patch("apps.pantry.shelf_life_ai.generate_json", side_effect=GeminiUnavailable)
+    def test_save_waits_briefly_for_ai_and_still_stores_the_item(self, ask, ready):
+        response, _ = self.create(name="Sosis Kanzler")
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual((ask.call_args.kwargs["timeout"], ask.call_args.kwargs["backup"]), (4, False))
+        item = PantryItem.objects.get(pk=response.json()["ids"][0])
+        self.assertEqual((item.estimated_expires_on, item.expiry_source), (None, "unknown"))
+
+    def test_fresh_meat_and_milk_start_in_the_fridge_without_an_invented_date(self):
+        for name, location in (
+            ("Ayam Fillet", "chiller"),
+            ("Ikan Nila", "chiller"),
+            ("Susu Segar", "chiller"),
+            ("Pop Mie Ayam", "suhu_ruang"),
+            ("Kaldu Sapi Bubuk", "suhu_ruang"),
+            ("Susu Kental Manis", "suhu_ruang"),
+            ("Telur Ayam", "suhu_ruang"),
+            ("Le Minerale", "suhu_ruang"),
+        ):
+            with self.subTest(name=name):
+                response, _ = self.create(name=name, category="lainnya")
+                item = PantryItem.objects.get(pk=response.json()["ids"][0])
+                self.assertEqual((item.location, item.estimated_expires_on), (location, None))
+        response, _ = self.create(name="Ayam Fillet", location="freezer")
+        self.assertEqual(PantryItem.objects.get(pk=response.json()["ids"][0]).location, "freezer")
+
+    def test_rejected_rows_name_the_row_and_column(self):
+        good = {"name": "Bayam", "category": "sayur_buah", "quantity": "1", "unit": "ikat"}
+        rows = [good, {**good, "quantity": "0"}, {**good, "unit": "karung"}]
+        payload = {"operation_key": str(uuid4()), "source": "manual", "items": rows}
+        response = self.client.post(
+            reverse("pantry:save_items"), data=json.dumps(payload), content_type="application/json"
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertRegex(
+            response.json()["error"],
+            r"^Periksa kembali data bahan\. Baris 2, Jumlah: .+ Baris 3, Satuan: .+",
+        )
+        self.assertEqual(set(response.json()["rows"]), {"2", "3"})
+        self.assertFalse(PantryItem.objects.exists())
+
+    def test_rejected_edit_names_the_problem(self):
+        response, _ = self.create()
+        item = PantryItem.objects.get(pk=response.json()["ids"][0])
+        error = self.edit(item, quantity="-5")
+        self.assertEqual(error.status_code, 400)
+        self.assertRegex(error.json()["error"], r"^Periksa kembali data bahan\. Jumlah: .+")
+
+    def test_page_sends_shared_option_lists_once_not_per_row(self):
+        options = []
+        for _ in range(2):
+            self.create()
+            html = self.client.get(reverse("pantry:show_pantry")).content.decode()
+            options.append(html.count("<option"))
+        # Satu opsi terpilih untuk satuan, kategori, lokasi, sumber tanggal, dan bahan katalog.
+        self.assertEqual(options[1] - options[0], 5)
 
     def test_stock_for_planning_orders_fefo_and_keeps_unknown_last(self):
         later = self.batch()

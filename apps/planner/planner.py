@@ -15,6 +15,7 @@ from typing import NamedTuple
 
 from django.utils import timezone
 
+from apps.catalog.categories import food_category
 from apps.catalog.content_policy import protect_plan_instructions
 from apps.catalog.models import Ingredient, IngredientPrice, Recipe
 
@@ -57,6 +58,7 @@ STAPLES = {
     "jagung": {"label": "Jagung", "ingredient_code": "ING-JAGUNG-MANIS", "grams": 350},
 }
 RICE_MEALS = ("makan_siang", "makan_malam")
+STAPLE_CARBS_PER_SERVING = 25
 PANTRY_POOL_SLOTS = 8
 
 
@@ -98,10 +100,26 @@ class StapleLink:
         self.quantity = grams * recipe.base_servings
 
 
-def needs_rice(meal_type, ingredients):
-    """True untuk menu siang/malam yang belum punya bahan berkategori karbohidrat."""
-    return meal_type in RICE_MEALS and not any(
-        link.ingredient.category == "karbohidrat" for link in ingredients
+def needs_staple(recipe, ingredients, staple_code):
+    """True untuk menu siang/malam yang karbohidratnya belum cukup sebagai makanan pokok.
+
+    Sedikit tepung pelapis atau kentang di dalam lauk tidak menggantikan nasi."""
+    if recipe.meal_type not in RICE_MEALS or any(
+        link.ingredient_id == staple_code for link in ingredients
+    ):
+        return False
+    carbs = sum(
+        Decimal(str(link.quantity)) * Decimal(str(link.ingredient.carbs_per_100g)) / 100
+        for link in ingredients
+        if link.ingredient.category == "karbohidrat"
+    )
+    return carbs / recipe.base_servings < STAPLE_CARBS_PER_SERVING
+
+
+def rice_unwanted(rice, item):
+    """True bila pengguna memilih selain nasi, tetapi resep ini sudah berisi beras."""
+    return rice not in ("nasi", "yes", "auto") and any(
+        link.ingredient_id == RICE_CODE for link in item["ingredients"]
     )
 
 
@@ -819,7 +837,9 @@ def load_planner_catalog(
             for link in ingredients
         ):
             continue
-        added_staple = staple_ingredient is not None and needs_rice(recipe.meal_type, ingredients)
+        added_staple = staple_ingredient is not None and needs_staple(
+            recipe, ingredients, staple_ingredient.pk
+        )
         if added_staple:
             ingredients = [
                 *ingredients,
@@ -901,12 +921,20 @@ def budget_preference_notes(schedule, total, budget):
 
 
 def allocate_stock(day_needs, stock, starts_on, frozen_days=frozenset(), by_day=None):
-    """Gram per bahan yang diambil dari stok pantry untuk seluruh rencana; hari beku dilewati dan
-    batch yang kedaluwarsa sebelum tanggal makan tidak dipakai."""
+    """Gram per bahan yang diambil dari stok pantry untuk seluruh rencana; batch yang kedaluwarsa
+    sebelum tanggal makan tidak dipakai. Hari beku tidak mengambil stok lagi: bila `frozen_days`
+    berupa dict {hari: {kode: gram}}, stok yang dulu dipakai hari itu tetap dihitung."""
     remaining = [[code, Decimal(grams), expires] for code, grams, expires in stock]
     used = defaultdict(Decimal)
     for day, needs in enumerate(day_needs, start=1):
         if day in frozen_days:
+            past = frozen_days[day] if isinstance(frozen_days, dict) else {}
+            for code, grams in past.items():
+                take = min(needs.get(code, 0), Decimal(grams))
+                if take:
+                    used[code] += take
+                    if by_day is not None:
+                        by_day.setdefault(day, defaultdict(Decimal))[code] += take
             continue
         meal_date = starts_on + timedelta(days=day - 1)
         for code, need in needs.items():
@@ -975,7 +1003,7 @@ def quote_schedule(
                 if code not in shopping:
                     shopping[code] = {
                         "name": link.ingredient.name,
-                        "category": "sayur" if code == "ING-KUBIS" else link.ingredient.category,
+                        "category": food_category(link.ingredient),
                         "quantity": Decimal("0"),
                         "cost": 0,
                     }
@@ -1014,7 +1042,7 @@ def quote_schedule(
         day_needs,
         edible_stock(stock, fruit_rules),
         starts_on or timezone.localdate(),
-        frozenset(frozen_days),
+        frozen_days,
         by_day=by_day,
     )
     groups = defaultdict(list)
@@ -1024,23 +1052,21 @@ def quote_schedule(
             fruit_purchase = whole_fruit_quote(item["quantity"], prices[code], fruit_rules[code])
             item["cost"] = fruit_purchase["cost"]
         used = from_stock.get(code, Decimal(0))
+        left = item["quantity"] - used
         if not used:
             item["net_cost"] = item["cost"]
+        elif left < 1:  # Stok dicatat per gram utuh; sisa di bawah 1 g bukan belanjaan.
+            item["net_cost"] = 0
         elif code in fruit_rules:
-            item["net_cost"] = whole_fruit_quote(
-                item["quantity"] - used, prices[code], fruit_rules[code]
-            )["cost"]
+            item["net_cost"] = whole_fruit_quote(left, prices[code], fruit_rules[code])["cost"]
         else:
-            item["net_cost"] = int(
-                (item["cost"] * (item["quantity"] - used) / item["quantity"]).to_integral_value(
-                    rounding=ROUND_CEILING
-                )
-            )
+            item["net_cost"] = round_up_price(item["cost"] * left / item["quantity"], 100)
         groups[item["category"]].append(
             {
                 "ingredient_code": code,
                 "name": item["name"],
-                "quantity": money(item["quantity"]),
+                # Bumbu di bawah setengah gram tetap harus dibeli, jangan tertulis 0 g.
+                "quantity": max(1, money(item["quantity"])),
                 "cost": item["cost"],
                 "from_stock": money(used),
                 "net_cost": item["net_cost"],
@@ -1060,11 +1086,9 @@ def quote_schedule(
                 else "",
             }
         )
-    purchase_total = sum(item["cost"] for item in shopping.values())
-    rounded_total = round_up_price(purchase_total, 500)
     return protect_plan_instructions(
         {
-            "net_total": round_up_price(sum(item["net_cost"] for item in shopping.values()), 500),
+            "net_total": sum(item["net_cost"] for item in shopping.values()),
             "stock_used": {code: money(grams) for code, grams in from_stock.items() if grams},
             "stock_used_by_day": {
                 str(day): {code: money(grams) for code, grams in used.items() if grams}
@@ -1082,8 +1106,9 @@ def quote_schedule(
                 }
                 for category, items in sorted(groups.items())
             ],
-            "total": rounded_total,
-            "rounding_adjustment": rounded_total - purchase_total,
+            "total": sum(item["cost"] for item in shopping.values()),
+            # Total = jumlah harga item (tiap item sudah per Rp100); field tetap ada untuk APK lama.
+            "rounding_adjustment": 0,
             "fruit_purchase_estimates": any(code in fruit_rules for code in shopping),
             "estimated_quantities": any(
                 meal["estimated_quantities"] for day in output_schedule for meal in day["meals"]
@@ -1272,6 +1297,9 @@ def _build_plan(
             meals_only = [item for item in candidates[meal] if not fruit_only(item)]
             if meals_only:
                 candidates[meal] = meals_only
+            without_rice = [item for item in candidates[meal] if not rice_unwanted(rice, item)]
+            if without_rice:
+                candidates[meal] = without_rice
         prior_codes = prior_slot_recipes.get(meal, [])
         if fixed_schedule is None and days == 1 and prior_codes and prior_codes[0]:
             alternatives = [
@@ -1565,7 +1593,7 @@ def replacement_options(
     options = []
     fit = _target_fit(candidates.get(meal, []), targets)
     for item in candidates.get(meal, []):
-        if item["recipe"].pk == current_code:
+        if item["recipe"].pk == current_code or rice_unwanted(rice, item):
             continue
         slots = [dict(slots) for slots in schedule]
         slots[day - 1][meal] = item["recipe"].pk

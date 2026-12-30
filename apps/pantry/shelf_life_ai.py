@@ -27,10 +27,12 @@ def _days(value):
     return value if type(value) is int and 1 <= value <= 3650 else None
 
 
-def estimate_shelf_life(user, entries):
+def estimate_shelf_life(user, entries, *, waiting=False):
     """Mengambil perkiraan masa simpan per lokasi untuk entries [(key, name, ingredient_code)].
 
     Maksimal 30 key yang belum ada ditanyakan ke Gemini (memakai kuota LLM user), lalu disimpan.
+    waiting=True bila pengguna sedang menunggu simpan: 4 detik tanpa model cadangan, lalu bahan
+    disimpan tanpa tanggal (perintah fill_shelf_life dapat mengisinya nanti).
     """
     entries = list({key: (key, name, code) for key, name, code in entries if key}.values())
     found = {e.pk: e for e in ShelfLifeEstimate.objects.filter(pk__in=[k for k, _, _ in entries])}
@@ -52,7 +54,8 @@ def estimate_shelf_life(user, entries):
     try:
         result = generate_json(
             [{"text": PROMPT + json.dumps(pending, ensure_ascii=False)}],
-            timeout=16,
+            timeout=4 if waiting else 16,
+            backup=not waiting,
             generation_config={
                 "maxOutputTokens": 40 * len(pending) + 250,
                 "responseSchema": {

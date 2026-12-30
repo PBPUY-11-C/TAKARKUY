@@ -89,6 +89,7 @@
     .shortcut-new, .recipe-tile-new { border-style: dashed; }
     .recipe-tile { flex-direction: column; gap: 4px; padding: 16px; }
     .recipe-tile strong { font-size: 1.05rem; margin-bottom: 4px; }
+    .recipe-tile strong, .dashboard-list strong, .today-plan h3, .dashboard-heading h1 { overflow-wrap: anywhere; }
     .recipe-tile .row-action { margin-top: auto; padding-top: 8px; }
     .recipe-tile-new { align-items: center; justify-content: center; min-height: 128px; }
 
@@ -114,7 +115,7 @@
   </style>
 {% endblock %}
 {% block content %}
-    <main class="dashboard-shell">
+    <main id="main" class="dashboard-shell">
             <div class="dashboard-heading"><div><p class="muted">{{ today|date:'l, d F Y' }}</p><h1>Hai, {{ user.first_name|default:user.username }} <span aria-hidden="true">👋</span></h1></div><button id="open-market" type="button" class="secondary">Pasar Terdekat</button></div>
       <section class="summary-cards" aria-label="Ringkasan dapur">
         <a class="summary-card" href="{% url 'planner:show_planner' %}#rencana-saya"><span class="summary-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span><span>Rencana aktif hari ini</span><strong>{{ plans|length }}</strong></a>

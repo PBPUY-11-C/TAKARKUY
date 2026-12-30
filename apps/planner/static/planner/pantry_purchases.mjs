@@ -1,4 +1,4 @@
-import { csrfToken } from "./dom.mjs";
+import { request } from "./api.mjs";
 import { visit } from "./navigation.mjs";
 
 // Memasukkan item daftar belanja yang dicentang ke Pantry setelah user membelinya.
@@ -19,18 +19,7 @@ export function initPantryPurchases() {
     button.disabled = true;
     feedback.textContent = "Memasukkan belanjaan ke Pantry…";
     try {
-      const response = await fetch(button.dataset.url, {
-        method: "POST",
-        credentials: "same-origin",
-        headers: {
-          Accept: "application/json",
-          "Content-Type": "application/json",
-          "X-CSRFToken": csrfToken(),
-        },
-        body: JSON.stringify({ version: Number(button.dataset.version), items }),
-      });
-      const body = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(body.error || `Request belum berhasil (kode ${response.status}).`);
+      const body = await request(button.dataset.url, { version: Number(button.dataset.version), items });
       button.closest("dialog")?.close();
       await visit(window.location.href, `${body.saved} bahan masuk ke Pantry. Atur lokasi/tanggal di Pantry bila perlu.`);
     } catch (error) {

@@ -235,7 +235,7 @@ class AuthApiTests(TestCase):
         self.client.force_login(self.user)
         response = self.post("/api/auth/profile/update/", self.details(email="baru@example.com"))
         self.assertEqual(response.status_code, 400)
-        self.assertIn("email", response.json()["fields"])
+        self.assertEqual(list(response.json()["fields"]), ["current_password"])
         response = self.post(
             "/api/auth/profile/update/",
             self.details(email="baru@example.com", current_password=PASSWORD),

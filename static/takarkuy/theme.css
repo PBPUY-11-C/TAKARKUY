@@ -320,7 +320,7 @@ body:has(> .theme-switch-floating) { padding-top: 64px; }
 :root[data-theme="dark"] body.page-home .stock-detail { border-top: 1px solid #373b41; }
 :root[data-theme="dark"] body.page-home .stock-detail summary { color: #b8c1be; }
 :root[data-theme="dark"] body.page-home .stock-detail summary.danger { color: #d98c8c; }
-:root[data-theme="dark"] body.page-home .dashboard-empty { color: #b8c1be; }
+:root[data-theme="dark"] body.page-home .dashboard-empty, :root[data-theme="dark"] body.page-home .dashboard-empty>span { color: #b8c1be; }
 :root[data-theme="dark"] body.page-home .secondary { background: #1e2723; color: #88ddc4; border: 1px solid #3d4843; }
 :root[data-theme="dark"] body.page-home .secondary:hover { background: #121915; }
 :root[data-theme="dark"] body.page-home dialog { border: 1px solid #373b41; color: #d8dbe0; }

@@ -10,6 +10,8 @@ class UsernameOrEmailBackend(ModelBackend):
         agar waktu respons tidak membocorkan apakah akun terdaftar."""
         if not isinstance(username, str) or not isinstance(password, str):
             return None
+        if len(username) > 254:  # Batas panjang email; LIKE SQLite gagal pada teks puluhan ribu karakter.
+            return None
         identifier = username.strip()
         users = get_user_model().objects
         try:

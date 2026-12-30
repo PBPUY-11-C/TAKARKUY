@@ -97,7 +97,7 @@ if (dialog) {
       renderList(); drawMap(current);
     } catch (error) {
       if (current !== sequence || !dialog.open) return;
-      if ('region' in payload) localSearch(); message.textContent = error.name === 'AbortError' ? 'Pencarian terlalu lama. Coba lagi, ya.' : error.message;
+      if ('region' in payload) localSearch(); message.textContent = error.name === 'AbortError' ? 'Pencarian terlalu lama. Coba lagi, ya.' : error instanceof TypeError ? 'Koneksi terputus. Periksa internetmu lalu coba lagi, ya.' : error.message;
     } finally { clearTimeout(timer); if (current === sequence || !dialog.open) button.disabled = false; }
   }
   // Meminta lokasi perangkat (akurasi rendah) lalu mencari pasar di sekitar titik yang dibulatkan.

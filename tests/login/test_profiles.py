@@ -234,6 +234,19 @@ class ProfileTests(TestCase):
             authenticate(username="new@example.com", password="Password!827"), self.user
         )
 
+    def test_wrong_password_for_email_change_is_shown_on_the_password_field(self):
+        for password, message in (
+            ("", "Masukkan kata sandi saat ini untuk mengganti email."),
+            ("Salah!827", "Kata sandi saat ini salah."),
+        ):
+            with self.subTest(password=password):
+                data = self.details(email="new@example.com", current_password=password)
+                response = self.client.post(reverse("login:show_profile"), data)
+                self.assertEqual(response.status_code, 400)
+                self.assertEqual(
+                    response.context["account_form"].errors, {"current_password": [message]}
+                )
+
     def test_account_edit_is_scoped_and_requires_fresh_version(self):
         data = self.details(username="PENAKAR_BARU", user_id=self.other.pk)
         self.assertEqual(self.client.post(reverse("login:show_profile"), data).status_code, 302)

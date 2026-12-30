@@ -38,6 +38,13 @@ class SharedBaseTemplateTests(TestCase):
                 self.assertEqual(html.count("takarkuy/base.css"), 1)
                 self.assertEqual(html.count('name="viewport"'), 1)
 
+    def test_skip_link_has_a_target_on_every_page(self):
+        for name, response in self.pages():
+            with self.subTest(page=name):
+                html = response.content.decode()
+                if 'href="#main"' in html:
+                    self.assertEqual(html.count('id="main"'), 1)
+
     def test_every_page_offers_theme_switch_and_applies_theme_before_paint(self):
         for name, response in self.pages():
             with self.subTest(page=name):
@@ -50,6 +57,15 @@ class SharedBaseTemplateTests(TestCase):
 
 
 class ThemeTokenTests(TestCase):
+    def test_phone_header_never_traps_the_fixed_bottom_nav(self):
+        # backdrop-filter membuat header jadi acuan posisi navigasi bawah, sehingga menutupi logo.
+        css = open(finders.find("takarkuy/aurora.css"), encoding="utf-8").read()
+        head, _, wide = css.partition("@media (min-width: 961px)")
+        self.assertIn("backdrop-filter", wide)
+        for rule in head.split("}"):
+            if "header" in rule.partition("{")[0]:
+                self.assertNotIn("backdrop-filter", rule)
+
     def test_dark_theme_redefines_shared_tokens(self):
         css = open(finders.find("takarkuy/theme.css"), encoding="utf-8").read()
         self.assertIn(':root[data-theme="dark"]', css)

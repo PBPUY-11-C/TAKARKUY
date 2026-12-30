@@ -72,6 +72,24 @@ class PlannerCatalogTests(TestCase):
         }
         self.assertIn(chicken.ingredient.name, names)
 
+    def test_tiny_purchase_is_never_listed_as_zero_grams(self):
+        recipe = Recipe.objects.get(pk="RCP-KAGGLE-4473027")
+        Recipe.objects.exclude(pk=recipe.pk).update(is_active=False)
+        link = recipe.recipeingredient_set.exclude(ingredient_id="ING-DAGING-AYAM-KAMPUNG").first()
+        link.quantity, link.quantity_status = Decimal("0.1") * recipe.base_servings, "curated"
+        link.save()
+        result = build_plan(
+            budget=Decimal("200000"),
+            days=1,
+            servings=1,
+            meal_types=[recipe.meal_type],
+            targets=["seimbang"],
+            exclude_ingredients=[],
+        )
+        items = [item for group in result["shopping_groups"] for item in group["items"]]
+        self.assertIn(link.ingredient_id, [item["ingredient_code"] for item in items])
+        self.assertGreaterEqual(min(item["quantity"] for item in items), 1)
+
     def test_legacy_estimates_without_purchase_metadata_keep_original_quantity(self):
         link = SimpleNamespace(
             quantity=150, quantity_status="estimated", raw_text='[{"quantity_g": 150}]'

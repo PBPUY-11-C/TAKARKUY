@@ -143,6 +143,13 @@ class BackupModelTests(SimpleTestCase):
             self.assertEqual((result, result.usage), ({"items": []}, {"totalTokenCount": 15}))
             self.assertEqual(self.models(urlopen), [model])
 
+    def test_backup_can_be_skipped_when_a_user_is_waiting(self, urlopen):
+        urlopen.side_effect = _http_error(503)
+        with self.assertRaises(GeminiUnavailable):
+            generate_json([{"text": "x"}], timeout=4, backup=False)
+        self.assertEqual(self.models(urlopen), [DEFAULT_MODEL])
+        self.assertAlmostEqual(urlopen.call_args.kwargs["timeout"], 4, places=1)
+
     def test_temporary_failures_and_bad_answers_use_backup_once(self, urlopen):
         failures = [_http_error(code) for code in (404, 429, 500, 503)]
         failures += [TimeoutError(), URLError("down"), _answer("bukan json"), _answer("[1]")]

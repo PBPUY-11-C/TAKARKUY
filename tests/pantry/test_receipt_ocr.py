@@ -9,7 +9,7 @@ from django.urls import reverse
 from PIL import Image
 
 from apps.pantry.gemini_transport import generate_json
-from apps.pantry.models import PantryItem
+from apps.pantry.models import PantryItem, PantryLLMUsage
 from apps.pantry.receipt_ocr import (
     clean_items,
     complete_photo_items,
@@ -174,6 +174,32 @@ class ReceiptOCRFallbackTests(TestCase):
         self.assertEqual(response.json()["items"][0]["name"], "Bayam")
         gemini.assert_called_once_with(b"\xff\xd8\xfftest", "image/jpeg")
         self.assertEqual(PantryItem.objects.count(), 0)
+
+    @patch.dict(os.environ, {"GEMINI_API_KEY": "test-key"})
+    @patch("apps.pantry.views.gemini_read_receipt", return_value=[])
+    def test_pixel_bomb_is_refused_before_decoding_but_phone_photo_passes(self, gemini):
+        def photo(size, kind, **options):
+            data = io.BytesIO()
+            Image.new("L", size, 255).save(data, kind, **options)
+            return data.getvalue()
+
+        def scan(data):
+            upload = SimpleUploadedFile("struk", data)
+            return self.client.post(reverse("pantry:ocr_fallback"), {"image": upload})
+
+        for data in (
+            photo((9000, 9000), "PNG"),
+            photo((9000, 9000), "JPEG"),
+            photo((8000, 6000), "JPEG", progressive=True),
+        ):
+            self.assertLess(len(data), 2_000_000)
+            response = scan(data)
+            self.assertEqual(response.status_code, 400)
+            self.assertIn("Resolusi foto terlalu besar", response.json()["error"])
+        gemini.assert_not_called()
+        self.assertFalse(PantryLLMUsage.objects.exists())
+        for data in (photo((8160, 6144), "JPEG"), photo((4000, 3000), "PNG")):
+            self.assertEqual(scan(data).status_code, 200)
 
     @patch.dict(os.environ, {"GEMINI_API_KEY": "test-key"})
     @patch("apps.pantry.views.gemini_read_receipt")

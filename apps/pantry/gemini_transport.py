@@ -42,14 +42,17 @@ def _worth_backup(exc):
     return not isinstance(exc, HTTPError) or exc.code in {404, 408, 429} or exc.code >= 500
 
 
-def generate_json(parts, *, timeout, generation_config=None):
+def generate_json(parts, *, timeout, generation_config=None, backup=True):
     """Mengirim parts ke Gemini dan mem-parse jawabannya sebagai objek JSON.
 
     Tiap model dicoba sekali; timeout adalah batas total yang dibagi rata untuk model tersisa.
+    backup=False hanya memakai model utama, untuk permintaan yang ditunggu pengguna.
     """
     if not gemini_ready():
         raise GeminiUnavailable("Gemini is not configured")
     models = models_for(parts)
+    if not backup:
+        models = models[:1]
     if not all(MODEL_PATTERN.fullmatch(model) for model in models):
         raise GeminiUnavailable("Invalid Gemini model")
     # shortcut: responseSchema sudah ditandai usang tetapi masih diterima; pindah ke responseFormat
@@ -109,7 +112,10 @@ if __name__ == "__main__":
     try:
         data = json.loads(sys.stdin.buffer.read(15000000))
         result = generate_json(
-            data["parts"], timeout=data["timeout"], generation_config=data.get("config")
+            data["parts"],
+            timeout=data["timeout"],
+            generation_config=data.get("config"),
+            backup=data.get("backup", True),
         )
         sys.stdout.write(
             json.dumps({"_pantry_transport_v": 1, "payload": result, "usage": result.usage})

@@ -1,5 +1,6 @@
 """Estimasi kedaluwarsa per lokasi simpan; pindah lokasi tidak pernah mereset umur item."""
 
+import re
 from datetime import date, timedelta
 from zoneinfo import ZoneInfo
 
@@ -19,6 +20,30 @@ LOCATION_MAP = {
 
 
 AI_LOCATIONS = ("suhu_ruang", "chiller", "freezer")
+FRESH_CATEGORIES = {"daging_seafood", "protein_hewani"}
+FRESH_NAME = re.compile(
+    r"\b(?:ayam|daging|sapi|kambing|bebek|ikan|udang|cumi|kerang|kepiting|salmon|tuna|dori|lele|"
+    r"nila|gurame|bandeng|tongkol|fillet|filet|susu)\b",
+    re.I,
+)
+# Produk olahan yang namanya memuat kata di atas tetapi tahan di suhu ruang, mis. "Pop Mie Ayam".
+SHELF_STABLE_NAME = re.compile(
+    r"\b(?:mi|mie|bihun|kaldu|bumbu|saus|saos|kecap|sambal|telur|telor|kental|bubuk|formula|uht|"
+    r"steril|kaleng|sarden|abon|kerupuk|krupuk|keripik|kripik|dendeng|asin|kering|asap|instan|rasa|"
+    r"minyak|tepung|sabun|biskuit|permen|kopi|teh|roti|cokelat|coklat|sereal|snack|pakan)\b",
+    re.I,
+)
+
+
+def initial_location(name, category):
+    """Lokasi awal bila pengguna tidak memilih: kulkas untuk daging, ayam, ikan, dan susu segar.
+
+    AI struk tidak memberi kategori, jadi hasil pindai dikenali dari namanya.
+    """
+    if SHELF_STABLE_NAME.search(name):
+        return DEFAULT_LOCATION
+    fresh = category in FRESH_CATEGORIES or FRESH_NAME.search(name)
+    return "chiller" if fresh else DEFAULT_LOCATION
 
 
 def shelf_key(ingredient_code, name):

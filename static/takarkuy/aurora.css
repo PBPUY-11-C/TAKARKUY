@@ -59,13 +59,14 @@ body.profile-page,
 /* 2. Sticky Header Refinement — True Center Grid on Desktop */
 .app-header {
   background: rgba(15, 61, 46, 0.92) !important;
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
   border-bottom: 1px solid rgba(212, 244, 90, 0.12);
 }
 
 @media (min-width: 961px) {
+  /* Blur hanya di desktop: di ponsel ia mengurung .app-nav (position: fixed) sehingga menu menutupi header. */
   .app-header {
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
     display: grid !important;
     grid-template-columns: 1fr auto 1fr;
     align-items: center;

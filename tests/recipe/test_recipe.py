@@ -144,6 +144,14 @@ class CookingTests(TestCase):
                 400,
             )
 
+    def test_detail_keeps_machine_readable_amounts_beside_decimal_commas(self):
+        self.link.quantity = Decimal("62.5")
+        self.link.save()
+        html = self.client.get(
+            reverse("recipe:show_recipes"), {"recipe": self.recipe.pk}
+        ).content.decode()
+        self.assertRegex(html, r'data-base="62\.50*">62,5 g<')
+
     def test_favorites_are_idempotent_personal_and_inactive_visible(self):
         data = {"recipe_code": self.recipe.pk, "favorite": True}
         self.assertEqual(self.post("recipe:set_favorite", data).status_code, 200)
