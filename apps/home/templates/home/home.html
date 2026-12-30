@@ -34,49 +34,33 @@
       .nav-links { font-size: 12px; gap: 7px; }
     }
 
-    /* Dashboard: Botanical Aurora + kartu ringkasan dan panel */
-    body {
-      background-color: var(--canvas);
-      background-image:
-        radial-gradient(circle at 92% 6%, rgba(190, 235, 210, .55), transparent 42%),
-        radial-gradient(circle at 8% 12%, rgba(224, 247, 154, .38), transparent 38%),
-        radial-gradient(circle at 55% 88%, rgba(210, 240, 229, .45), transparent 45%);
-      background-attachment: fixed;
-    }
-    :root[data-theme="dark"] body {
-      background-image:
-        radial-gradient(circle at 92% 6%, rgba(23, 74, 55, .62), transparent 42%),
-        radial-gradient(circle at 8% 12%, rgba(45, 67, 20, .48), transparent 38%),
-        radial-gradient(circle at 55% 88%, rgba(17, 53, 45, .52), transparent 45%);
-    }
+    /* Dashboard: Kue Lapis Modern (tokens controlled in aurora.css) */
     .dashboard-eyebrow { margin: 0 0 4px; font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
     .summary-cards { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
     .summary-card { position: relative; transition: transform .18s ease, box-shadow .18s ease; }
     .summary-card:hover { transform: translateY(-2px); }
     .summary-icon, .shortcut-icon {
-      display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; flex: none;
-      background: color-mix(in srgb, currentColor 8%, transparent);
+      display: grid; place-items: center; width: 42px; height: 42px; border-radius: 14px; flex: none;
+      background: var(--pink-soft, #FFF1F7); color: var(--pink-text, #B9266B);
     }
     .summary-icon { position: absolute; top: 20px; right: 20px; }
     .summary-icon svg, .shortcut-icon svg { width: 20px; height: 20px; }
-    .hero-menu-panel {
-      background: linear-gradient(135deg, #0f3d2e 0%, #15503c 100%) !important;
-      color: #f4fbf7 !important;
-      border-color: rgba(212, 244, 90, .28) !important;
-      box-shadow: 0 14px 32px rgba(15, 61, 46, .16);
-    }
-    .hero-menu-panel .section-title h2,
-    .hero-menu-panel h3,
-    .hero-menu-panel strong { color: #ffffff !important; }
-    .hero-menu-panel a { color: #d4f45a !important; }
-    .hero-menu-panel .budget-caption,
-    .hero-menu-panel small,
-    .hero-menu-panel .small-note { color: rgba(244, 251, 247, .78) !important; }
-    .hero-menu-panel .dashboard-list li { border-color: rgba(255, 255, 255, .14); }
     .hero-badge {
-      display: inline-block; margin-bottom: 6px; padding: 3px 10px; border-radius: 999px;
-      background: #d4f45a; color: #0f3d2e; font-size: 11px; font-weight: 800; letter-spacing: .06em;
+      display: inline-block; margin-bottom: 8px; padding: 5px 12px; border-radius: 999px;
+      background: #FFD633; color: #0E291D; font-size: 12px; font-weight: 800; letter-spacing: .04em;
     }
+    .meal-row-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+    .cook-toggle-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      min-height: 38px; padding: 6px 14px; border-radius: 12px;
+      border: 1.5px solid rgba(14, 41, 29, .22); background: #FFFFFF; color: #0E291D;
+      font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .cook-toggle-btn:hover { background: #F3F7F4; }
+    :root[data-theme="dark"] .cook-toggle-btn {
+      background: rgba(255, 255, 255, .09); color: #FAF4F7; border-color: rgba(255, 255, 255, .24);
+    }
+    :root[data-theme="dark"] .cook-toggle-btn:hover { background: rgba(255, 255, 255, .16); }
     .module-panel { margin-block: 24px; }
     .shortcut-grid, .recipe-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
     .shortcut, .recipe-tile {
@@ -127,7 +111,7 @@
       <div class="dashboard-grid">
         <section class="dashboard-panel hero-menu-panel"><span class="hero-badge">MENU HARI INI</span><div class="section-title"><h2>Menu Hari Ini</h2><a href="{% url 'planner:show_planner' %}">Lihat Jadwal</a></div>
           {% for plan in plans %}<article class="today-plan"><div class="plan-title"><h3>{{ plan.title }}</h3><a href="{% url 'planner:show_planner' %}?plan={{ plan.pk }}#hasil">Buka</a></div><p class="budget-caption">{% if plan.remaining is None %}Estimasi budget belum tersedia{% elif plan.over_budget %}Estimasi melebihi budget - {{ plan.remaining|rupiah }}{% else %}Estimasi sisa budget - {{ plan.remaining|rupiah }}{% endif %}</p>
-            <ul class="dashboard-list">{% for meal in plan.today_meals %}<li><div><small>{{ meal.display_time }} - {{ meal.servings }} porsi</small><strong>{{ meal.display_name }}</strong></div>{% if meal.status == 'cooked' %}<span class="status-chip">Sudah masak</span>{% elif meal.status == 'skipped' %}<span class="status-chip">Dilewati</span>{% else %}<a class="row-action" href="{% url 'recipe:show_recipes' %}?slot={{ meal.pk }}#recipe-detail">Lihat Resep</a>{% endif %}</li>{% empty %}<li class="empty">Tidak ada jadwal hari ini.</li>{% endfor %}</ul>
+            <ul class="dashboard-list">{% for meal in plan.today_meals %}<li><div><small>{{ meal.display_time }} - {{ meal.servings }} porsi</small><strong>{{ meal.display_name }}</strong></div><div class="meal-row-actions">{% if meal.status == 'cooked' %}<span class="status-chip">✓ Sudah dimasak</span>{% if meal.can_undo %}<button type="button" class="cook-toggle-btn" data-meal-cook="{{ meal.pk }}" data-cook-action="undo">Batalkan</button>{% endif %}{% elif meal.status == 'skipped' %}<span class="status-chip">Dilewati</span>{% else %}<a class="row-action" href="{% url 'recipe:show_recipes' %}?slot={{ meal.pk }}#recipe-detail">Lihat Resep</a>{% if meal.can_cook %}<button type="button" class="cook-toggle-btn" data-meal-cook="{{ meal.pk }}" data-cook-action="cook">Sudah dimasak</button>{% endif %}{% endif %}</div></li>{% empty %}<li class="empty">Tidak ada jadwal hari ini.</li>{% endfor %}</ul>
           </article>{% empty %}<div class="dashboard-empty"><span aria-hidden="true">◷</span><p>Belum ada jadwal makan hari ini.</p><a class="primary" href="{% url 'planner:show_planner' %}">Buat Rencana</a></div>{% endfor %}
           {% if plans %}<p class="small-note">Harga referensi, bukan saldo atau penghematan aktual.</p>{% endif %}
         </section>
@@ -205,6 +189,33 @@
         });
         dialog.querySelectorAll("[data-close-recipe]").forEach((el) => el.addEventListener("click", () => dialog.close()));
         dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); });
+      })();
+      (() => {
+        const csrf = document.querySelector("[name=csrfmiddlewaretoken]")?.value || "";
+        document.querySelectorAll("[data-meal-cook]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const id = btn.dataset.mealCook;
+            const isUndo = btn.dataset.cookAction === "undo";
+            btn.disabled = true;
+            btn.setAttribute("aria-busy", "true");
+            try {
+              const res = await fetch(`/api/planner/meals/${id}/cook/`, {
+                method: isUndo ? "DELETE" : "POST",
+                headers: { "X-CSRFToken": csrf, "Content-Type": "application/json", "Accept": "application/json" },
+                body: isUndo ? undefined : JSON.stringify({}),
+              });
+              if (res.ok) {
+                location.reload();
+              } else {
+                const err = await res.json().catch(() => ({}));
+                window.takarkuy?.toast?.(err.detail || err.error || "Gagal memperbarui status masak.", { type: "error" });
+              }
+            } finally {
+              btn.disabled = false;
+              btn.removeAttribute("aria-busy");
+            }
+          });
+        });
       })();
     </script>
 {% endblock %}
