@@ -1,0 +1,58 @@
+name: Harga mingguan
+
+# Mengambil harga terbaru lalu membuka pull request untuk diperiksa orang; tidak pernah mendorong ke main.
+on:
+  schedule:
+    - cron: "17 2 * * 1" # Senin 09.17 WIB
+  workflow_dispatch:
+
+permissions:
+  contents: write # mendorong branch harga-mingguan
+  pull-requests: write
+
+concurrency:
+  group: harga-mingguan
+
+defaults:
+  run:
+    shell: bash # memakai pipefail, jadi skrip harga yang gagal menghentikan job
+
+jobs:
+  perbarui:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Ambil harga terbaru
+        id: harga
+        run: |
+          python data/harga/perbarui_harga.py | tee "$RUNNER_TEMP/laporan.md"
+          if git diff --quiet -- data/harga/harga_terbaru.csv; then
+            echo "Tidak ada perubahan; pull request tidak dibuat."
+          else
+            echo "berubah=ya" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Bangun ulang dan validasi katalog
+        if: steps.harga.outputs.berubah
+        run: |
+          python data/build_candidate_indexes.py
+          python data/build_final.py
+          python data/validate_candidates.py
+          python data/validate_catalog.py
+          python data/validate_docs.py
+      - name: Tes katalog dan planner
+        if: steps.harga.outputs.berubah
+        run: |
+          pip install -r requirements.txt
+          python manage.py test tests.catalog tests.planner
+      - name: Buka atau perbarui pull request
+        if: steps.harga.outputs.berubah
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/harga_pr.sh "$RUNNER_TEMP/laporan.md"

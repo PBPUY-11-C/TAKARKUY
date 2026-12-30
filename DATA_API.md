@@ -9,7 +9,8 @@ Dokumen ini menjelaskan dataset yang dipakai aplikasi, asal dan lisensinya, cara
 | `fixtures/catalog_seed.json` | Katalog lengkap (bahan, harga, resep, tag, alergen) untuk `import_catalog` | Ya |
 | `mapping/recipe_image_mapping.csv` | Foto resep berlisensi terbuka beserta kredit | Ya |
 | `mapping/fruit_purchase_units.json` | Berat dan bagian termakan per buah utuh | Ya |
-| `authored_instructions.json` | Langkah masak yang ditulis dan ditinjau tim | Ya, saat impor |
+| `authored_instructions.json` | Langkah masak semua resep yang dipakai planner; satu-satunya sumber langkah | Ya, saat impor |
+| `mapping/recipe_corrections.json` | Koreksi takaran, porsi, dan bahan dari audit resep 30 Desember 2026, beserta alasannya. Perkiraan juru masak, belum diuji masak. | Tidak; dibaca `build_final.py` |
 | `harga/harga_terbaru.csv` | **Satu-satunya sumber harga** (164 harga, sumber dan tanggal per baris); harga lama ada di `harga/arsip/` | Tidak langsung (sumber build) |
 | `processed/`, `mapping/` | Tabel hasil olahan yang membentuk fixture | Tidak (sumber build) |
 | `staging/`, `scratch/` | Kandidat dan audit kurasi | Tidak |
@@ -22,15 +23,15 @@ Dokumen ini menjelaskan dataset yang dipakai aplikasi, asal dan lisensinya, cara
 |---|---:|---|
 | `processed/ingredients.csv` | 202 | Bahan; 164 punya empat makro. Sumber Bapanas, USDA, TKPI (lewat mirror/Mendeley), label produk, Open Food Facts. |
 | `processed/ingredient_allergens.csv` | 202 | 9 kelompok alergen ([FSA](https://www.food.gov.uk/business-guidance/allergen-guidance-for-food-businesses)); bukan sertifikasi. |
-| `processed/ingredient_prices.csv` | 164 | 79 harga Kabupaten Garut + 21 PIHPS + 64 referensi toko daring non-Garut, dibangun dari `harga/harga_terbaru.csv`. 158 harga per 30 Desember 2026, 6 masih harga Oktober 2026. Harga Garut diutamakan. |
+| `processed/ingredient_prices.csv` | 164 | 79 harga Kabupaten Garut + 21 PIHPS + 64 referensi toko daring non-Garut, dibangun dari `harga/harga_terbaru.csv`. Tanggal tiap harga ada di kolom `recorded_at`. Harga Garut diutamakan. |
 | `processed/ingredient_shelf_life.csv` | 149 | Rentang lama simpan berbasis [USDA FoodKeeper](https://catalog.data.gov/dataset/fsis-foodkeeper-data); bukan tanggal kedaluwarsa kemasan. |
 | `processed/recipes.csv` | 516 | **303 siap dihitung**: 87 internal, 18 adaptasi Kaggle, 7 TheMealDB, 191 Mendeley. 213 lainnya masih diblokir. |
-| `processed/recipe_ingredients.csv` | 3.046 | Bahan dan gram per resep; takaran perkiraan ditandai `quantity_status=estimated`. |
-| `processed/recipe_tags.csv` | 2.418 | Tag resep; label diet/halal bukan sertifikasi. |
+| `processed/recipe_ingredients.csv` | 3.296 | Bahan dan gram per resep; takaran perkiraan ditandai `quantity_status=estimated`. |
+| `processed/recipe_tags.csv` | 2.378 | Tag resep; label diet/halal bukan sertifikasi. |
 | `mapping/ingredient_aliases.csv` | 381 | Alias nama bahan untuk pencocokan stok dan OCR. |
 | `mapping/unit_conversions.csv` | 615 | Konversi satuan dan massa standar. |
 
-Fixture `fixtures/catalog_seed.json` berisi **7.491 objek**. Resep yang siap dihitung punya gram, empat makro, dan harga untuk semua bahannya. Angka gizi yang tidak diketahui tidak diisi nol, dan semua estimasi atau proksi diberi label.
+Fixture `fixtures/catalog_seed.json` berisi **7.701 objek**. Resep yang siap dihitung punya gram, empat makro, dan harga untuk semua bahannya. Angka gizi yang tidak diketahui tidak diisi nol, dan semua estimasi atau proksi diberi label.
 
 ## Sumber dan lisensi
 
@@ -38,7 +39,7 @@ Fixture `fixtures/catalog_seed.json` berisi **7.491 objek**. Resep yang siap dih
 |---|---|---|
 | [Purwanto, Wibawa & Devi — Mendeley Data v3](https://data.mendeley.com/datasets/8b4ztns76h/3) (DOI `10.17632/8b4ztns76h.3`) | 191 resep siap dihitung | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Teks langkah asli ditahan; aplikasi hanya memakai langkah yang ditulis tim. |
 | [Bapanas — Tabel Komposisi Pangan Segar](https://badanpangan.go.id/tabel-komposisi-pangan-segar-indonesia) | Gizi bahan segar | Data pemerintah |
-| [Bapokting Kabupaten Garut](https://bapokting.disperindag.garutkab.go.id/Bapokting/) dan PIHPS Bank Indonesia | Harga bahan (30 Desember 2026) | Data pemerintah; bukan harga real-time |
+| [Bapokting Kabupaten Garut](https://bapokting.disperindag.garutkab.go.id/Bapokting/) dan PIHPS Bank Indonesia | Harga bahan | Data pemerintah; bukan harga real-time |
 | [USDA FoodData Central](https://fdc.nal.usda.gov/download-datasets/) dan [FoodKeeper](https://catalog.data.gov/dataset/fsis-foodkeeper-data) | Gizi cadangan, konversi ukuran, lama simpan | CC0 / domain publik |
 | [TheMealDB](https://www.themealdb.com/docs_api_guide.php) | 7 resep internasional yang diadaptasi | [Ketentuan API](https://themealdb.com/terms_of_use.php) |
 | [Open Food Facts](https://openfoodfacts.github.io/documentation/docs/Product-Opener/api/) | Kandidat produk kemasan | ODbL, wajib atribusi |
@@ -50,8 +51,9 @@ Fixture `fixtures/catalog_seed.json` berisi **7.491 objek**. Resep yang siap dih
 
 `python data/harga/perbarui_harga.py` mengambil harga hari ini dari situs aslinya dan menulisnya ke `data/harga/harga_terbaru.csv`. Setelah itu jalankan langkah di bagian berikutnya supaya fixture dan database ikut berubah.
 
+- **Otomatis tiap Senin** (`.github/workflows/harga.yml`, bisa juga dijalankan lewat tab *Actions*): workflow mengambil harga, membangun ulang dan memvalidasi katalog, menjalankan tes katalog dan planner, lalu membuka pull request `harga-mingguan`. Jika situs sumber mati atau pemeriksaan gagal, job gagal dan tidak ada pull request. Harga baru dipakai setelah pull request di-merge oleh anggota tim.
 - Harga yang berubah lebih dari 3 kali lipat tidak ditulis dan dilaporkan untuk dicek manual. Jika ada harga Garut yang tidak bisa diperbarui, seluruh pembaruan dibatalkan.
-- Baris `kind=manual` tidak punya halaman yang bisa dibaca otomatis, jadi tanggalnya masih lama: paprika bubuk dan tepung tapioka (1 Oktober 2026), serta petai, bihun, kelapa parut, dan ati ampela (5 Oktober 2026). Ubah harga dan tanggalnya langsung di CSV bila ada data baru.
+- Baris `kind=manual` tidak punya halaman yang bisa dibaca otomatis, jadi tanggalnya tidak ikut maju: paprika bubuk, petai, bihun, kelapa parut, dan ati ampela. Ubah harga dan tanggalnya langsung di CSV bila ada data baru.
 - Bahan baru cukup ditambah sebagai baris baru. `search_text` diisi hanya bila teks di halaman berbeda dari nama produk, dan `quantity` adalah berat terpakai dalam satuan `unit`.
 
 ## Memperbarui data
@@ -67,7 +69,9 @@ python data/validate_docs.py
 python manage.py import_catalog data/fixtures/catalog_seed.json --sync-generated-relations
 ```
 
-`build_final.py` membangun ulang `processed/` dan fixture dari snapshot lokal tanpa mengakses internet. `import_catalog` memperbarui katalog dengan `update_or_create` dalam satu transaksi; data pengguna (stok, rencana, riwayat masak) tidak ikut terhapus. Setelah mengubah tabel aktif, perbarui angka di dokumen ini supaya `validate_docs.py` lolos.
+`build_final.py` membangun ulang `processed/` dan fixture dari snapshot lokal tanpa mengakses internet. `import_catalog` memperbarui katalog dalam satu transaksi; data pengguna (stok, rencana, riwayat masak) tidak ikut terhapus. Dengan `--sync-generated-relations`, harga yang sudah tidak ada di fixture dibuang, sehingga membatalkan perubahan harga di Git juga mengembalikan harga di aplikasi. Setelah mengubah tabel aktif, perbarui angka di dokumen ini supaya `validate_docs.py` lolos.
+
+**Di server produksi (PWS) perintah impor tidak perlu dijalankan manual.** Setiap kali server menyala, `gunicorn.conf.py` memulai `python manage.py startup_tasks` di proses terpisah: katalog diimpor hanya bila isi fixture berbeda dari impor terakhir (tabel `CatalogImport`), lalu sesi login dan pratinjau rencana yang kedaluwarsa dibersihkan. Hasilnya ada di log server; bila impor gagal, situs tetap jalan dengan katalog lama dan dicoba lagi saat server menyala berikutnya.
 
 ## API eksternal saat aplikasi berjalan
 

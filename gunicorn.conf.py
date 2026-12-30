@@ -5,6 +5,9 @@ dibunuh saat OCR struk lewat Gemini (sampai 90 detik) masih berjalan. Nilai di s
 perintah gunicorn yang dipakai PWS; batas OCR foto di kode (90 detik) harus tetap di bawahnya.
 """
 
+import subprocess
+import sys
+
 timeout = 120
 graceful_timeout = 30
 
@@ -30,3 +33,13 @@ def on_starting(server):
     """PWS menjalankan gunicorn dengan --workers 2 dari perintahnya sendiri, yang mengalahkan
     `workers` di file ini; jumlah worker dikunci di sini agar hanya satu proses yang memakan memori."""
     server.num_workers = workers
+
+
+def when_ready(server):
+    """PWS hanya menjalankan `migrate` lalu gunicorn, jadi impor katalog dimulai dari sini: sekali
+    per server menyala (bukan per worker), di proses terpisah agar situs tidak menunggu impor dan
+    tetap jalan bila impor gagal. Hasilnya tercetak di log server."""
+    try:
+        subprocess.Popen([sys.executable, "manage.py", "startup_tasks"])
+    except OSError as exc:
+        server.log.error("startup_tasks tidak dapat dijalankan: %s", exc)

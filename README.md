@@ -257,7 +257,8 @@ python manage.py makemigrations --check --dry-run
 ```
 
 - **CI** (`.github/workflows/tests.yml`): setiap push dan pull request menjalankan validasi data, cek migrasi, tes Django di PostgreSQL, dan tes JavaScript.
-- **CD** (`.github/workflows/deploy.yml`): setelah tes di `main` lolos, aplikasi otomatis di-deploy ke PWS.
+- **CD** (`.github/workflows/deploy.yml`): setelah tes di `main` lolos, aplikasi otomatis di-deploy ke PWS. Saat server menyala, katalog diimpor sendiri bila datanya berubah (lihat `DATA_API.md`).
+- **Harga mingguan** (`.github/workflows/harga.yml`): tiap Senin harga diperbarui lewat pull request yang harus di-review dan di-merge orang.
 - **Alur kerja Git:** setiap anggota bekerja di branch modulnya (`modul-1-alfredo`, `modul-2-rajendra`, `modul-3-attar`, `modul-4-alena`, `modul-5-aiko`), menulis commit dengan format *conventional commits* (`feat:`, `fix:`, `test:`, ...), lalu menggabungkan perubahan ke `main` melalui pull request yang di-review anggota lain.
 
 ## Struktur Proyek

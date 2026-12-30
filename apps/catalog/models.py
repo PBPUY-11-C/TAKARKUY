@@ -197,3 +197,10 @@ class UnitConversion(models.Model):
     source_url = models.URLField(max_length=600, blank=True)
     conversion_status = models.CharField(max_length=50)
     note = models.TextField(blank=True)
+
+
+class CatalogImport(models.Model):
+    """Satu baris (pk=1): sidik jari fixture yang terakhir diimpor penuh, dibaca import_catalog."""
+
+    fingerprint = models.CharField(max_length=64, blank=True)
+    imported_at = models.DateTimeField(auto_now=True)

@@ -25,6 +25,8 @@ MONTHS = (
 )
 # Lonjakan di atas 3x hampir selalu salah ketik di situs asal, bukan perubahan harga.
 MAX_CHANGE = 3
+# Perubahan mulai 30% tetap ditulis, tetapi ditandai di laporan supaya diperiksa orang.
+REVIEW_CHANGE = 0.3
 
 
 def fetch(url):
@@ -128,7 +130,7 @@ def main():
     with open(FILE, newline="", encoding="utf-8") as handle:
         rows = list(csv.DictReader(handle))
     today = datetime.now(timezone(timedelta(hours=7))).date().isoformat()
-    updated, skipped = 0, []
+    updated, changes, skipped = 0, [], []
     for row, new in zip(rows, latest_prices(rows, today)):
         if new is None:
             skipped.append(
@@ -141,6 +143,10 @@ def main():
                 f"{row['raw_name']}: {row['price_rupiah']} -> {new[0]} janggal, cek manual"
             )
             continue
+        if ratio != 1:
+            mark = " ⚠️" if abs(ratio - 1) >= REVIEW_CHANGE else ""
+            line = f"{row['raw_name']}: {row['price_rupiah']} -> {new[0]} ({ratio - 1:+.0%}){mark}"
+            changes.append((abs(ratio - 1), line))
         row["price_rupiah"], row["recorded_at"] = str(new[0]), new[1]
         updated += 1
     # Planner hanya memakai tanggal Garut terbaru, jadi baris Garut harus diperbarui bersama.
@@ -151,8 +157,11 @@ def main():
         writer = csv.DictWriter(handle, rows[0].keys(), lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
-    print(f"{updated} dari {len(rows)} harga diperbarui.")
-    print("\n".join(skipped))
+    print(f"{updated} dari {len(rows)} harga dicek ulang, {len(changes)} berubah.")
+    print("\n## Harga berubah\n")
+    print("\n".join(f"- {line}" for _, line in sorted(changes, reverse=True)) or "Tidak ada.")
+    print("\n## Tidak diperbarui\n")
+    print("\n".join(f"- {line}" for line in skipped) or "Tidak ada.")
 
 
 if __name__ == "__main__":
