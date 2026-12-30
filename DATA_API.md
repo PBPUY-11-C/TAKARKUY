@@ -10,6 +10,7 @@ Dokumen ini menjelaskan dataset yang dipakai aplikasi, asal dan lisensinya, cara
 | `mapping/recipe_image_mapping.csv` | Foto resep berlisensi terbuka beserta kredit | Ya |
 | `mapping/fruit_purchase_units.json` | Berat dan bagian termakan per buah utuh | Ya |
 | `authored_instructions.json` | Langkah masak yang ditulis dan ditinjau tim | Ya, saat impor |
+| `harga/harga_terbaru.csv` | **Satu-satunya sumber harga** (164 harga, sumber dan tanggal per baris); harga lama ada di `harga/arsip/` | Tidak langsung (sumber build) |
 | `processed/`, `mapping/` | Tabel hasil olahan yang membentuk fixture | Tidak (sumber build) |
 | `staging/`, `scratch/` | Kandidat dan audit kurasi | Tidak |
 | `raw/` | Snapshot sumber asli; `raw/manifest.json` mencatat URL, ukuran, dan SHA-256 | Tidak |
@@ -21,7 +22,7 @@ Dokumen ini menjelaskan dataset yang dipakai aplikasi, asal dan lisensinya, cara
 |---|---:|---|
 | `processed/ingredients.csv` | 202 | Bahan; 164 punya empat makro. Sumber Bapanas, USDA, TKPI (lewat mirror/Mendeley), label produk, Open Food Facts. |
 | `processed/ingredient_allergens.csv` | 202 | 9 kelompok alergen ([FSA](https://www.food.gov.uk/business-guidance/allergen-guidance-for-food-businesses)); bukan sertifikasi. |
-| `processed/ingredient_prices.csv` | 164 | 78 harga Kabupaten Garut + 21 PIHPS (28 September 2026), ditambah 65 referensi toko daring non-Garut. Harga Garut diutamakan. |
+| `processed/ingredient_prices.csv` | 164 | 79 harga Kabupaten Garut + 21 PIHPS + 64 referensi toko daring non-Garut, dibangun dari `harga/harga_terbaru.csv`. 158 harga per 30 Desember 2026, 6 masih harga Oktober 2026. Harga Garut diutamakan. |
 | `processed/ingredient_shelf_life.csv` | 149 | Rentang lama simpan berbasis [USDA FoodKeeper](https://catalog.data.gov/dataset/fsis-foodkeeper-data); bukan tanggal kedaluwarsa kemasan. |
 | `processed/recipes.csv` | 516 | **303 siap dihitung**: 87 internal, 18 adaptasi Kaggle, 7 TheMealDB, 191 Mendeley. 213 lainnya masih diblokir. |
 | `processed/recipe_ingredients.csv` | 3.046 | Bahan dan gram per resep; takaran perkiraan ditandai `quantity_status=estimated`. |
@@ -37,13 +38,21 @@ Fixture `fixtures/catalog_seed.json` berisi **7.491 objek**. Resep yang siap dih
 |---|---|---|
 | [Purwanto, Wibawa & Devi — Mendeley Data v3](https://data.mendeley.com/datasets/8b4ztns76h/3) (DOI `10.17632/8b4ztns76h.3`) | 191 resep siap dihitung | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Teks langkah asli ditahan; aplikasi hanya memakai langkah yang ditulis tim. |
 | [Bapanas — Tabel Komposisi Pangan Segar](https://badanpangan.go.id/tabel-komposisi-pangan-segar-indonesia) | Gizi bahan segar | Data pemerintah |
-| [Bapokting Kabupaten Garut](https://bapokting.disperindag.garutkab.go.id/Bapokting/) dan PIHPS Bank Indonesia | Harga bahan (snapshot 28 September 2026) | Data pemerintah; bukan harga real-time |
+| [Bapokting Kabupaten Garut](https://bapokting.disperindag.garutkab.go.id/Bapokting/) dan PIHPS Bank Indonesia | Harga bahan (30 Desember 2026) | Data pemerintah; bukan harga real-time |
 | [USDA FoodData Central](https://fdc.nal.usda.gov/download-datasets/) dan [FoodKeeper](https://catalog.data.gov/dataset/fsis-foodkeeper-data) | Gizi cadangan, konversi ukuran, lama simpan | CC0 / domain publik |
 | [TheMealDB](https://www.themealdb.com/docs_api_guide.php) | 7 resep internasional yang diadaptasi | [Ketentuan API](https://themealdb.com/terms_of_use.php) |
 | [Open Food Facts](https://openfoodfacts.github.io/documentation/docs/Product-Opener/api/) | Kandidat produk kemasan | ODbL, wajib atribusi |
 | Kaggle Indonesian Food Recipes | 18 resep; langkahnya ditulis ulang tim | Arsip di `raw/` |
 | Openverse / Wikimedia Commons / Flickr | Foto resep di `mapping/recipe_image_mapping.csv` | CC0, CC BY, CC BY-SA; kredit tampil di halaman Resep |
-| Toko daring (Sayurbox, Tokopedia, UbiFresh, dll.) | Harga pelengkap bahan yang tidak ada di Garut | URL, harga, dan tanggal tinjauan di `mapping/mendeley_sources.json` |
+| Toko daring (UbiFresh, Hemat.id, Pasar Segar, dll.) | Harga pelengkap bahan yang tidak ada di Garut | URL, harga, kemasan, dan tanggal per baris di `harga/harga_terbaru.csv` |
+
+## Memperbarui harga
+
+`python data/harga/perbarui_harga.py` mengambil harga hari ini dari situs aslinya dan menulisnya ke `data/harga/harga_terbaru.csv`. Setelah itu jalankan langkah di bagian berikutnya supaya fixture dan database ikut berubah.
+
+- Harga yang berubah lebih dari 3 kali lipat tidak ditulis dan dilaporkan untuk dicek manual. Jika ada harga Garut yang tidak bisa diperbarui, seluruh pembaruan dibatalkan.
+- Baris `kind=manual` tidak punya halaman yang bisa dibaca otomatis, jadi tanggalnya masih lama: paprika bubuk dan tepung tapioka (1 Oktober 2026), serta petai, bihun, kelapa parut, dan ati ampela (5 Oktober 2026). Ubah harga dan tanggalnya langsung di CSV bila ada data baru.
+- Bahan baru cukup ditambah sebagai baris baru. `search_text` diisi hanya bila teks di halaman berbeda dari nama produk, dan `quantity` adalah berat terpakai dalam satuan `unit`.
 
 ## Memperbarui data
 
@@ -65,8 +74,7 @@ python manage.py import_catalog data/fixtures/catalog_seed.json --sync-generated
 | API | Modul | Cara kerja | Pengaturan |
 |---|---|---|---|
 | [Nominatim](https://nominatim.org/) dan [Overpass](https://wiki.openstreetmap.org/wiki/Overpass_API) (OpenStreetMap) | Home (Dashboard) — pencarian pasar terdekat | Cache server 7 hari (`MapLookupCache`), kuota 10 pencarian per akun per 10 menit, jeda antar panggilan, timeout 8 detik. Jika server luar gagal atau dimatikan, daftar pasar kurasi tetap tampil. | `MAP_LOOKUP_ENABLED=true`, `MAP_USER_AGENT` (wajib berisi "TAKARKUY" dan URL/email) |
-| GATER — `POST {GATER_BASE_URL}/chat/completions` (format OpenAI; `gemini-3.8-flash` untuk foto, `deepseek-v4-flash` untuk teks) | Pantry — cadangan OCR struk dan pencocokan nama bahan | Dipanggil hanya saat Tesseract.js kurang yakin (web) atau saat Pindai Struk (mobile). Jawaban diminta sebagai objek JSON (`response_format: json_object`) dan tetap divalidasi ulang di server. Cache hasil 30 hari, kuota 10 panggilan per akun per hari, timeout minimal 90 detik untuk foto (antrean GATER membuat respons 5–60 detik) dan 20 detik untuk teks (gunicorn `--timeout 120`), foto maksimal 10 MB dan tidak disimpan. Request memakai User-Agent dari `MAP_USER_AGENT` karena GATER menolak User-Agent bawaan Python. | `PANTRY_LLM_PROVIDER=gater`, `GATER_API_KEY`, `GATER_BASE_URL` (opsional), `PANTRY_LLM_MODEL`, `PANTRY_LLM_TEXT_MODEL` |
-| [Gemini](https://ai.google.dev/) (alternatif, model bawaan `gemini-3.5-flash-lite`) | Pantry — sama seperti GATER | Dipakai bila provider diatur ke `gemini`; timeout 5–25 detik. | `PANTRY_LLM_PROVIDER=gemini`, `GEMINI_API_KEY`, `PANTRY_LLM_MODEL` |
-| [Tesseract.js](https://github.com/naptha/tesseract.js) 7.0.0 | Pantry — OCR struk di browser | Library di sisi browser (bukan API server); dimuat dengan SRI. | — |
+| [Gemini](https://ai.google.dev/gemini-api/docs) — `generateContent` (`gemini-3.1-flash-lite` untuk foto, `gemini-3.5-flash-lite` untuk teks; saling menjadi cadangan) | Pantry — baca foto struk, pencocokan nama bahan, perkiraan masa simpan | Dipanggil dari server; jawaban diminta sebagai JSON dan divalidasi ulang. Hasil pencocokan di-cache 30 hari, kuota 10 panggilan per akun per hari untuk tiap jenis, foto maksimal 10 MB dan tidak disimpan. Batas waktu total 90 detik untuk foto dan 10–16 detik untuk teks (gunicorn `--timeout 120`). | `GEMINI_API_KEY`, `GEMINI_MODEL` dan `GEMINI_VISION_MODEL` (opsional) |
+| [Tesseract.js](https://github.com/naptha/tesseract.js) 7.0.0 | Pantry — cadangan OCR struk di browser | Library di sisi browser (bukan API server); dimuat dengan SRI. | — |
 
 Tanpa pengaturan di atas, aplikasi tetap berjalan: peta memakai daftar pasar kurasi dan Pantry memakai Tesseract.js serta input manual.

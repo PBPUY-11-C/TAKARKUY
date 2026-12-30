@@ -26,7 +26,13 @@ else:
 ROOT = Path(__file__).resolve().parent
 RAW, MAP, OUT, FIX = (ROOT / x for x in ("raw", "mapping", "processed", "fixtures"))
 BPN_URL = "https://badanpangan.go.id/tabel-komposisi-pangan-segar-indonesia"
-BI_URL = "https://www.bi.go.id/hargapangan/Website/Home/Index/widget"
+PRICE_FILE = ROOT / "harga" / "harga_terbaru.csv"  # satu-satunya sumber harga
+PRICE_REGION = {"garut": "Kabupaten Garut", "pihps": "Nasional PIHPS"}
+PRICE_LICENSE = {
+    "garut": "Tidak disebutkan pada laman",
+    "pihps": "Tidak disebutkan pada respons; lihat ketentuan situs",
+}
+ALIAS_SOURCE = {"garut": "Bapokting Garut", "pihps": "PIHPS BI"}
 KAGGLE_URL = "https://www.kaggle.com/datasets/canggih/indonesian-food-recipes"
 FK_URL = (
     "https://raw.githubusercontent.com/jelera/food-shelflife-db/master/lib/seeds/ingredients.csv"
@@ -140,24 +146,6 @@ def category(s):
     return "sayur"
 
 
-OVERRIDE = {
-    "Beras Medium": "ING-BERAS-MEDIUM",
-    "Daging Ayam Broiler": "ING-DAGING-AYAM-BROILER",
-    "Telur Ayam Broiler": "ING-TELUR-AYAM-BROILER",
-    "Minyak Goreng Curah": "ING-MINYAK-GORENG-CURAH",
-    "Tahu Mentah / Kg": "ING-TAHU-PUTIH",
-    "Tempe / Kg": "ING-TEMPE",
-    "Tomat Merah": "ING-TOMAT",
-    "Ikan kembung": "ING-IKAN-KEMBUNG",
-    "Pak Choi": "ING-PAKCOY",
-    "Kol/Kubis": "ING-KUBIS",
-    "Jagung Manis": "ING-JAGUNG-MANIS",
-    "Ketela Pohon": "ING-SINGKONG",
-    "Ubi Jalar Putih": "ING-UBI-JALAR-PUTIH",
-    "Cabe Merah Keriting": "ING-CABAI-MERAH-KERITING",
-    "Cabe Rawit Merah": "ING-CABAI-RAWIT-MERAH",
-    "Cabe Rawit Hijau": "ING-CABAI-RAWIT-HIJAU",
-}
 PROXY = {
     "Beras Medium": "beras",
     "Beras Premium": "beras",
@@ -284,8 +272,38 @@ def add_product(items, name, code, bpn, usda):
     items[code] = dict(ingredient_code=code, name=name, category=category(name), base_unit="g", **n)
 
 
+def price_record(row):
+    """Mengubah satu baris harga_terbaru.csv menjadi baris ingredient_prices.csv."""
+    published = row["kind"] in PRICE_REGION
+    # Kunci lama dipertahankan supaya impor ulang tanggal yang sama tidak menggandakan harga.
+    prefix = {"garut": "Garut", "pihps": "PIHPS"}.get(row["kind"])
+    key = (
+        (prefix, row["recorded_at"], row["raw_name"])
+        if prefix
+        else (row["source_url"], row["recorded_at"])
+    )
+    name = row["raw_name"] + (f" ({row['pack']})" if row["pack"] else "")
+    return dict(
+        price_code=stable("PRC", row["ingredient_code"], *key),
+        ingredient_code=row["ingredient_code"],
+        price_rupiah=fmt(float(row["price_rupiah"])),
+        quantity=row["quantity"],
+        unit=row["unit"],
+        region=PRICE_REGION.get(row["kind"], "Referensi toko daring (non-Garut)"),
+        recorded_at=row["recorded_at"],
+        source=row["source"],
+        source_url=row["source_url"],
+        source_recorded_at=row["recorded_at"] if published else "",
+        source_license=PRICE_LICENSE.get(
+            row["kind"], "Tidak dinyatakan; fakta harga referensi untuk estimasi"
+        ),
+        source_commodity_name=" — ".join(filter(None, (name, row["note"]))),
+        price_status="published" if published else "retail_reference",
+    )
+
+
 def build_ingredients_prices():
-    """Membangun bahan dan harga dari BPN, USDA, harga Garut, PIHPS, dan suplemen OFF/TKPI.
+    """Membangun bahan dan harga dari BPN, USDA, harga_terbaru.csv, dan suplemen OFF/TKPI.
     Mengembalikan (items, prices, aliases, bpn, usda).
     """
     bpn = {
@@ -312,58 +330,18 @@ def build_ingredients_prices():
             base_unit="g",
             **usda_nutrition(usda[fid]),
         )
-    prices = []
-    aliases = []
-    for r in read_csv(MAP / "garut_price_snapshot.csv"):
-        name = r["raw_name"]
-        if "Gas " in name or "Elpiji" in name:
-            continue
-        code = OVERRIDE.get(name, "ING-" + slug(name))
-        add_product(items, name, code, bpn, usda)
-        aliases.append(dict(source="Bapokting Garut", raw_name=name, ingredient_code=code))
-        prices.append(
-            dict(
-                price_code=stable("PRC", code, "Garut", r["recorded_at"], name),
-                ingredient_code=code,
-                price_rupiah=r["price_rupiah"],
-                quantity="1",
-                unit=r["unit"].lower(),
-                region="Kabupaten Garut",
-                recorded_at=r["recorded_at"],
-                source="Bapokting Disperindag Garut",
-                source_url=r["source_url"],
-                source_recorded_at=r["recorded_at"],
-                source_license="Tidak disebutkan pada laman",
-                source_commodity_name=name,
-                price_status="published",
-            )
-        )
-    for item in json.loads((RAW / "pihps_prices_2026-09-28.json").read_text(encoding="utf-8")):
-        name = item["commodity"]
-        d = item["response"][0]
-        if d["nominal"] <= 0:
-            continue
-        code = "ING-" + slug(name)
-        add_product(items, name, code, bpn, usda)
-        aliases.append(dict(source="PIHPS BI", raw_name=name, ingredient_code=code))
-        day = d["date"][:10]
-        prices.append(
-            dict(
-                price_code=stable("PRC", code, "PIHPS", day, name),
-                ingredient_code=code,
-                price_rupiah=fmt(d["nominal"]),
-                quantity="1",
-                unit=d["denomination"].lower(),
-                region="Nasional PIHPS",
-                recorded_at=day,
-                source="PIHPS Bank Indonesia",
-                source_url=BI_URL,
-                source_recorded_at=day,
-                source_license="Tidak disebutkan pada respons; lihat ketentuan situs",
-                source_commodity_name=name,
-                price_status="published",
-            )
-        )
+    price_rows = read_csv(PRICE_FILE)
+    aliases = {}
+    for r in price_rows:
+        source = ALIAS_SOURCE.get(r["kind"])
+        # Satu komoditas bisa dipakai dua bahan (Timun, Mentimun); bahan utamanya baris pertama.
+        if source and (source, r["raw_name"]) not in aliases:
+            add_product(items, r["raw_name"], r["ingredient_code"], bpn, usda)
+            aliases[source, r["raw_name"]] = r["ingredient_code"]
+    aliases = [
+        dict(source=source, raw_name=name, ingredient_code=code)
+        for (source, name), code in aliases.items()
+    ]
     off = {
         p["code"]: p
         for p in json.loads(
@@ -431,29 +409,10 @@ def build_ingredients_prices():
                 base_unit="g",
                 **nutrition,
             )
-        for row in supplements["retail_prices"]:
-            if row["code"] not in items:
-                raise ValueError("Harga referensi tanpa bahan: " + row["code"])
-            mass = row["grams"] * row.get("edible_yield", 1)
-            recorded_at = row.get("recorded_at", supplements["observed_at"])
-            prices.append(
-                dict(
-                    price_code=stable("PRC", row["code"], row["url"], recorded_at),
-                    ingredient_code=row["code"],
-                    price_rupiah=fmt(row["price"]),
-                    quantity=f"{mass / 1000:.6f}".rstrip("0").rstrip("."),
-                    unit="kg",
-                    region="Referensi toko daring (non-Garut)",
-                    recorded_at=recorded_at,
-                    source=row["source"],
-                    source_url=row["url"],
-                    source_recorded_at=row.get("source_recorded_at", ""),
-                    source_license="Tidak dinyatakan; fakta harga referensi untuk estimasi",
-                    source_commodity_name=row["product"]
-                    + (" — " + row["note"] if row.get("note") else ""),
-                    price_status="retail_reference",
-                )
-            )
+    prices = [price_record(row) for row in price_rows]
+    for price in prices:
+        if price["ingredient_code"] not in items:
+            raise ValueError("Harga tanpa bahan: " + price["ingredient_code"])
     return items, prices, aliases, bpn, usda
 
 
@@ -1141,6 +1100,7 @@ def build_recipes(items, prices):
     Mendeley; menghitung biaya, gizi, dan tag, lalu menulis audit takaran ke staging/.
     """
     price_by_code = planning_prices(prices)
+    price_date = max(p["recorded_at"] for p in price_by_code.values())
     recipes = []
     links = []
     tags = []
@@ -1204,7 +1164,7 @@ def build_recipes(items, prices):
                 dict(
                     recipe_code=code,
                     region="Kabupaten Garut",
-                    price_date="2026-09-28",
+                    price_date=price_date,
                     cost_total_rupiah=fmt(cost),
                     cost_per_serving_rupiah=fmt(cost / 2),
                     calories_per_serving=fmt(kcal / 2),
@@ -1572,7 +1532,7 @@ def build_recipes(items, prices):
             dict(
                 recipe_code=code,
                 region="Kabupaten Garut",
-                price_date="2026-09-28",
+                price_date=price_date,
                 cost_total_rupiah=fmt(cost),
                 cost_per_serving_rupiah=fmt(cost / servings),
                 calories_per_serving=fmt(kcal / servings),
@@ -1651,7 +1611,7 @@ def build_recipes(items, prices):
             dict(
                 recipe_code=code,
                 region="Garut + referensi non-Garut",
-                price_date="2026-10-01",
+                price_date=price_date,
                 cost_total_rupiah=fmt(cost),
                 cost_per_serving_rupiah=fmt(cost / portions),
                 calories_per_serving=fmt(totals["calories"] / portions),
@@ -2151,7 +2111,7 @@ def build_all():
             )
     FIX.mkdir(exist_ok=True)
     fixture_text = json.dumps(fixture, ensure_ascii=False, indent=2)
-    (FIX / "catalog_seed.json").write_text(fixture_text, encoding="utf-8")
+    (FIX / "catalog_seed.json").write_text(fixture_text, encoding="utf-8", newline="\n")
     counts = {rel: len(rows) for rel, rows in datasets.items()}
     write_csv(
         OUT / "ingredient_allergens.csv",
@@ -2201,7 +2161,7 @@ def build_all():
         "recipe_code region price_date cost_total_rupiah cost_per_serving_rupiah calories_per_serving protein_per_serving_g carbs_per_serving_g fat_per_serving_g calculation_status".split(),
     )
     (ROOT / "dataset_counts.json").write_text(
-        json.dumps(counts, ensure_ascii=False, indent=2), encoding="utf-8"
+        json.dumps(counts, ensure_ascii=False, indent=2), encoding="utf-8", newline="\n"
     )
     return counts, estimates
 

@@ -341,6 +341,7 @@ def build_mendeley(root, items, price_by_code, existing_names):
     overrides = load_overrides(root / "mapping/recipe_name_overrides.csv")
     seen = {title_key(name) for name in existing_names}
     recipes, links, tags, estimates, audit = [], [], [], [], []
+    price_date = max(p["recorded_at"] for p in price_by_code.values())
     with extra_profiles():
         for source in data:
             code = f"RCP-MDL-{int(source['id']):04d}"
@@ -542,7 +543,7 @@ def build_mendeley(root, items, price_by_code, existing_names):
                 dict(
                     recipe_code=code,
                     region="Garut + referensi non-Garut",
-                    price_date="2026-10-05",
+                    price_date=price_date,
                     cost_total_rupiah=f"{cost:.2f}",
                     cost_per_serving_rupiah=f"{cost / portions:.2f}",
                     calories_per_serving=f"{per['calories']:.2f}",
