@@ -1,5 +1,6 @@
 import json
-from tempfile import NamedTemporaryFile
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from django.core.exceptions import ValidationError
 from django.core.management import call_command
@@ -33,12 +34,10 @@ class RecipeMetadataTests(TestCase):
         )
 
     def import_records(self, records):
-        with NamedTemporaryFile(
-            mode="w+", suffix=".json", encoding="utf-8", delete_on_close=False
-        ) as stream:
-            json.dump(records, stream)
-            stream.close()
-            call_command("import_catalog", stream.name, verbosity=0)
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "fixture.json"
+            path.write_text(json.dumps(records), encoding="utf-8")
+            call_command("import_catalog", str(path), verbosity=0)
 
     def test_import_updates_derived_groups_even_when_signals_suspended(self):
         self.import_records(
@@ -122,7 +121,7 @@ class RecipeMetadataTests(TestCase):
 
 
 class AuthoredInstructionsFileTests(TestCase):
-    """data/authored_instructions.json holds team-reviewed steps for Mendeley recipes."""
+    """data/authored_instructions.json holds the reviewed steps of every recipe the planner can use."""
 
     fixtures = ["catalog_seed"]
 
@@ -135,9 +134,10 @@ class AuthoredInstructionsFileTests(TestCase):
             "import_catalog", settings.BASE_DIR / "data/authored_instructions.json", verbosity=0
         )
         authored = Recipe.objects.filter(instruction_status="authored_reviewed")
-        self.assertEqual(authored.count(), 186)
+        active = Recipe.objects.filter(is_plannable=True, is_active=True)
+        self.assertEqual(active.exclude(pk__in=authored).count(), 0)
         self.assertFalse(authored.filter(instructions="").exists())
-        self.assertEqual(with_guidance(authored).count(), 186)
+        self.assertEqual(with_guidance(authored).count(), authored.count())
         recipe = authored.first()
         meal = {
             "recipe_code": recipe.pk,

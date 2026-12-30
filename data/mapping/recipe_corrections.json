@@ -1,0 +1,3157 @@
+{
+ "RCP-KAGGLE-3934445": {
+  "base_servings": 8,
+  "ingredients": {
+   "ING-DAGING-AYAM-BROILER": {
+    "quantity_g": 580.0,
+    "purchase_quantity_g": 1000,
+    "reason": "Sesuai jumlah yang dipakai pembuat resep. Bagian yang dimakan dihitung 58%; berat belanja memakai ayam bertulang"
+   },
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 100,
+    "reason": "Minyak yang terserap saat menggoreng ayam berlapis telur"
+   }
+  }
+ },
+ "RCP-KAGGLE-4448850": {
+  "ingredients": {
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 130,
+    "reason": "Minyak yang terserap saat menggoreng ayam bertepung"
+   },
+   "ING-GARAM": {
+    "quantity_g": 8,
+    "reason": "Takaran wajar untuk 1 kg ayam dan tepungnya"
+   },
+   "ING-DAGING-AYAM-BROILER": {
+    "quantity_g": 580.0,
+    "purchase_quantity_g": 1000,
+    "reason": "Bagian yang dimakan dihitung 58%; berat belanja memakai ayam bertulang"
+   }
+  }
+ },
+ "RCP-KAGGLE-4466395": {
+  "ingredients": {
+   "ING-DAGING-AYAM-BROILER": {
+    "quantity_g": 290,
+    "reason": "Setengah ekor ayam, sekitar 500 g kotor",
+    "purchase_quantity_g": 500
+   },
+   "ING-TOMAT-HIJAU": {
+    "quantity_g": 200,
+    "reason": "2 buah tomat hijau sesuai sumber asli"
+   },
+   "ING-CABAI-RAWIT-MERAH": {
+    "quantity_g": 20,
+    "reason": "Cukup pedas untuk 2 porsi"
+   },
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 10,
+    "reason": "Untuk menumis bumbu"
+   }
+  },
+  "removed": {
+   "ING-TOMAT": "Sumber asli memakai tomat hijau"
+  }
+ },
+ "RCP-KAGGLE-4469261": {
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 8,
+    "reason": "Tanpa garam ayam ungkep hambar"
+   },
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 90,
+    "reason": "Minyak yang terserap saat menggoreng ayam"
+   }
+  }
+ },
+ "RCP-KAGGLE-4470089": {
+  "ingredients": {
+   "ING-CABE-HIJAU-BIASA": {
+    "quantity_g": 100,
+    "reason": "Perkiraan 15 buah cabai hijau ukuran sedang"
+   },
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 25,
+    "reason": "Untuk menumis bawang dan cabai"
+   }
+  }
+ },
+ "RCP-KAGGLE-4471433": {
+  "ingredients": {
+   "ING-KECAP-MANIS": {
+    "quantity_g": 60,
+    "reason": "Agar kuah berwarna dan berasa semur"
+   },
+   "ING-DAGING-AYAM-KAMPUNG": {
+    "quantity_g": 300,
+    "purchase_quantity_g": 500,
+    "reason": "Bagian yang dimakan dihitung 60%; berat belanja memakai ayam bertulang"
+   }
+  }
+ },
+ "RCP-KAGGLE-4471562": {
+  "ingredients": {
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 65,
+    "reason": "Minyak yang terserap saat menggoreng ayam bertepung"
+   }
+  }
+ },
+ "RCP-KAGGLE-4471637": {
+  "base_servings": 7,
+  "ingredients": {
+   "ING-DAGING-AYAM-BROILER": {
+    "quantity_g": 580.0,
+    "purchase_quantity_g": 1000,
+    "reason": "Sesuai resep asli. Bagian yang dimakan dihitung 58%; berat belanja memakai ayam bertulang"
+   },
+   "ING-GARAM": {
+    "quantity_g": 6,
+    "reason": "Takaran wajar untuk 1 kg ayam"
+   },
+   "ING-KECAP-MANIS": {
+    "quantity_g": 80,
+    "reason": "Dipakai untuk olesan dan saus"
+   }
+  }
+ },
+ "RCP-KAGGLE-4471738": {
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 6,
+    "reason": "Takaran wajar untuk 750 g ayam"
+   },
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 70,
+    "reason": "Minyak yang terserap saat menggoreng ayam"
+   },
+   "ING-DAGING-AYAM-BROILER": {
+    "quantity_g": 434.99999999999994,
+    "purchase_quantity_g": 750,
+    "reason": "Bagian yang dimakan dihitung 58%; berat belanja memakai ayam bertulang"
+   }
+  }
+ },
+ "RCP-KAGGLE-4471956": {
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 8,
+    "reason": "Takaran wajar untuk 1 kg ayam"
+   },
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 90,
+    "reason": "Minyak yang terserap saat menggoreng ayam"
+   },
+   "ING-DAGING-AYAM-BROILER": {
+    "quantity_g": 580.0,
+    "purchase_quantity_g": 1000,
+    "reason": "Bagian yang dimakan dihitung 58%; berat belanja memakai ayam bertulang"
+   }
+  }
+ },
+ "RCP-KAGGLE-4472084": {
+  "ingredients": {
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 40,
+    "reason": "Minyak terserap saat menggoreng dan untuk olesan loyang"
+   }
+  }
+ },
+ "RCP-KAGGLE-4472147": {
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 5,
+    "reason": "Tanpa garam masakan hambar"
+   },
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 20,
+    "reason": "Untuk menumis bumbu"
+   },
+   "ING-DAGING-AYAM-BROILER": {
+    "quantity_g": 290.0,
+    "purchase_quantity_g": 500,
+    "reason": "Bagian yang dimakan dihitung 58%; berat belanja memakai ayam bertulang"
+   }
+  }
+ },
+ "RCP-KAGGLE-4472309": {
+  "ingredients": {
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 30,
+    "reason": "Minyak yang terserap saat menggoreng ayam bertepung"
+   }
+  }
+ },
+ "RCP-KAGGLE-4472482": {
+  "ingredients": {
+   "ING-TEPUNG-TAPIOKA": {
+    "quantity_g": 75,
+    "reason": "Cukup sebagai pengikat 250 g ayam"
+   },
+   "ING-BAWANG-MERAH": {
+    "quantity_g": 40,
+    "reason": "80 g terlalu kuat setelah tapioka dikurangi"
+   },
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 40,
+    "reason": "Minyak terserap saat menggoreng dan untuk olesan loyang"
+   }
+  }
+ },
+ "RCP-KAGGLE-4473027": {
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 6,
+    "reason": "Takaran wajar untuk 4 porsi"
+   },
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 25,
+    "reason": "Untuk menumis bumbu"
+   }
+  }
+ },
+ "RCP-KAGGLE-4473057": {
+  "ingredients": {
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 35,
+    "reason": "Minyak yang terserap saat menggoreng ayam dan menumis"
+   },
+   "ING-DAGING-AYAM-BROILER": {
+    "quantity_g": 145.0,
+    "purchase_quantity_g": 250,
+    "reason": "Bagian yang dimakan dihitung 58%; berat belanja memakai ayam bertulang"
+   }
+  }
+ },
+ "RCP-MDL-0009": {
+  "base_servings": 3,
+  "ingredients": {
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 35,
+    "reason": "Untuk menggoreng tempe dan terong serta menumis"
+   }
+  }
+ },
+ "RCP-MDL-0021": {
+  "ingredients": {
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 60,
+    "reason": "Untuk menggoreng ikan dan menumis bumbu"
+   }
+  }
+ },
+ "RCP-MDL-0023": {
+  "ingredients": {
+   "ING-BERAS-MEDIUM": {
+    "quantity_g": 400,
+    "reason": "2 gelas beras sekitar 400 g, jadi 67 g per porsi"
+   }
+  }
+ },
+ "RCP-MDL-0024": {
+  "base_servings": 3,
+  "ingredients": {
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 55,
+    "reason": "Untuk menggoreng dan menumis"
+   }
+  }
+ },
+ "RCP-MDL-0028": {
+  "ingredients": {
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 60,
+    "reason": "Minyak terserap tahu sekitar 45 g ditambah untuk menumis"
+   }
+  }
+ },
+ "RCP-MDL-0039": {
+  "base_servings": 4,
+  "ingredients": {
+   "ING-KEMIRI": {
+    "quantity_g": 16,
+    "reason": "4 butir kemiri sekitar 16 g"
+   },
+   "ING-GARAM": {
+    "quantity_g": 5,
+    "reason": "Menyesuaikan 4 porsi berkuah"
+   }
+  }
+ },
+ "RCP-MDL-0053": {
+  "ingredients": {
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 20,
+    "reason": "Minyak dipakai di langkah tetapi tidak ada di daftar bahan"
+   },
+   "ING-DAUN-SALAM": {
+    "quantity_g": 1,
+    "reason": "Resep asli hanya 2 lembar, sekitar 1 g"
+   }
+  }
+ },
+ "RCP-MDL-0056": {
+  "ingredients": {
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 20,
+    "reason": "Untuk menumis bumbu"
+   },
+   "ING-PALA": {
+    "quantity_g": 0.583,
+    "reason": "1/4 sdt, sama dengan resep lain"
+   }
+  }
+ },
+ "RCP-MDL-0071": {
+  "ingredients": {
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 15,
+    "reason": "Untuk menumis bumbu, belum terdaftar"
+   },
+   "ING-GARAM": {
+    "quantity_g": 4,
+    "reason": "Disebut di langkah, belum terdaftar"
+   },
+   "ING-SELEDRI": {
+    "quantity_g": 20,
+    "reason": "Cukup untuk taburan 4 porsi"
+   }
+  }
+ },
+ "RCP-MDL-0078": {
+  "ingredients": {
+   "ING-TERONG": {
+    "quantity_g": 600,
+    "reason": "3 buah terong sedang, sekitar 200 g per buah"
+   },
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 60,
+    "reason": "Terong menyerap banyak minyak, ditambah untuk menumis"
+   }
+  }
+ },
+ "RCP-MDL-0082": {
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 6,
+    "reason": "18 g terlalu asin, 2 g per porsi sudah cukup"
+   },
+   "ING-MERICA": {
+    "quantity_g": 2,
+    "reason": "6,9 g terlalu tajam"
+   },
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 15,
+    "reason": "Minyak dipakai di langkah tetapi tidak ada di daftar bahan"
+   }
+  }
+ },
+ "RCP-MDL-0088": {
+  "ingredients": {
+   "ING-DAGING-AYAM-BROILER": {
+    "quantity_g": 400,
+    "reason": "Sesuai resep asli",
+    "purchase_quantity_g": 400
+   },
+   "ING-GARAM": {
+    "quantity_g": 5,
+    "reason": "Ada di resep asli tetapi tidak masuk daftar"
+   },
+   "ING-MERICA": {
+    "quantity_g": 0.5,
+    "reason": "Ada di resep asli tetapi tidak masuk daftar"
+   },
+   "ING-JERUK-NIPIS": {
+    "quantity_g": 15,
+    "reason": "Setara 1 sendok makan sesuai resep asli"
+   },
+   "ING-KEMANGI": {
+    "quantity_g": 30,
+    "reason": "Satu genggam penuh untuk 4 porsi"
+   }
+  }
+ },
+ "RCP-MDL-0090": {
+  "ingredients": {
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 50,
+    "reason": "Minyak terserap tahu dan tempe ditambah untuk menumis"
+   }
+  }
+ },
+ "RCP-MDL-0096": {
+  "base_servings": 4,
+  "ingredients": {
+   "ING-DAGING-AYAM-BROILER": {
+    "quantity_g": 185.6,
+    "purchase_quantity_g": 320,
+    "reason": "Setengah ekor ayam, 80 g per porsi. Bagian yang dimakan dihitung 58%; berat belanja memakai ayam bertulang"
+   },
+   "ING-CABAI-MERAH-KERITING": {
+    "quantity_g": 15,
+    "reason": "Resep asli 1 sdm cabai giling, sekitar 15 g"
+   },
+   "ING-GARAM": {
+    "quantity_g": 6,
+    "reason": "Menyesuaikan 4 porsi berkuah"
+   },
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 20,
+    "reason": "Minyak dipakai di langkah tetapi tidak ada di daftar bahan"
+   }
+  }
+ },
+ "RCP-MDL-0097": {
+  "base_servings": 4,
+  "ingredients": {
+   "ING-IKAN-ASIN-TERI-NO-2": {
+    "quantity_g": 100,
+    "reason": "25 g per porsi, lebih dari itu terlalu asin"
+   },
+   "ING-CABE-HIJAU-BIASA": {
+    "quantity_g": 120,
+    "reason": "250 g berlebihan"
+   },
+   "ING-JERUK-NIPIS": {
+    "quantity_g": 20,
+    "reason": "60 g membuat bumbu terlalu asam"
+   },
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 65,
+    "reason": "Cukup untuk serapan kentang goreng dan tumisan"
+   }
+  },
+  "removed": {
+   "ING-GARAM": "Ikan sudah asin"
+  }
+ },
+ "RCP-MDL-0106": {
+  "ingredients": {
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 60,
+    "reason": "Terserap saat menggoreng dan untuk menumis"
+   },
+   "ING-GARAM": {
+    "quantity_g": 6,
+    "reason": "Sekitar 1,2 g per porsi"
+   }
+  }
+ },
+ "RCP-MDL-0114": {
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 12,
+    "reason": "Sekitar 1,7 g per porsi"
+   }
+  }
+ },
+ "RCP-MDL-0145": {
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 7,
+    "reason": "Sekitar 1 g per porsi"
+   }
+  }
+ },
+ "RCP-MDL-0146": {
+  "base_servings": 2,
+  "ingredients": {
+   "ING-GULA-PASIR-DALAM-NEGERI": {
+    "quantity_g": 8,
+    "reason": "30 g terlalu manis"
+   },
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 15,
+    "reason": "Minyak dipakai di langkah tetapi tidak ada di daftar bahan"
+   }
+  }
+ },
+ "RCP-MDL-0162": {
+  "base_servings": 3,
+  "ingredients": {
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 30,
+    "reason": "Untuk menggoreng tahu dan menumis bumbu"
+   }
+  }
+ },
+ "RCP-MDL-0163": {
+  "ingredients": {
+   "ING-IKAN-SEGAR-TONGKOL-TUNA-CAKALANG": {
+    "quantity_g": 400,
+    "reason": "1 ekor sedang, sekitar 100 g daging per porsi"
+   },
+   "ING-KETUMBAR-BIJI": {
+    "quantity_g": 5,
+    "reason": "3 sdt ketumbar sekitar 5 g"
+   },
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 50,
+    "reason": "Minyak terserap ikan ditambah untuk menumis"
+   }
+  }
+ },
+ "RCP-MDL-0165": {
+  "ingredients": {
+   "ING-SANTAN": {
+    "quantity_g": 65,
+    "reason": "1 sachet santan kecil sekitar 65 ml"
+   },
+   "ING-GARAM": {
+    "quantity_g": 5,
+    "reason": "Sekitar 1 g per porsi"
+   }
+  }
+ },
+ "RCP-MDL-0169": {
+  "ingredients": {
+   "ING-CABAI-MERAH-KERITING": {
+    "quantity_g": 170,
+    "reason": "20 buah dengan berat 8,5 g per buah seperti resep lain"
+   },
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 60,
+    "reason": "Terserap saat menggoreng ikan dan untuk menumis"
+   },
+   "ING-GARAM": {
+    "quantity_g": 6,
+    "reason": "Sekitar 1,5 g per porsi"
+   }
+  }
+ },
+ "RCP-MDL-0174": {
+  "ingredients": {
+   "ING-TELUR-AYAM-BROILER": {
+    "quantity_g": 100,
+    "reason": "2 butir telur sesuai sumber"
+   },
+   "ING-SELEDRI": {
+    "quantity_g": 10,
+    "reason": "1 batang sesuai sumber"
+   },
+   "ING-GARAM": {
+    "quantity_g": 5,
+    "reason": "Sekitar 1,3 g per porsi"
+   }
+  }
+ },
+ "RCP-MDL-0181": {
+  "ingredients": {
+   "ING-KANGKUNG": {
+    "quantity_g": 250,
+    "reason": "1 ikat kangkung sekitar 250 g"
+   },
+   "ING-GULA-MERAH": {
+    "quantity_g": 15,
+    "reason": "Cukup sebagai penyeimbang rasa sambal"
+   },
+   "ING-ASAM-JAWA": {
+    "quantity_g": 5,
+    "reason": "Menyesuaikan gula yang dikurangi"
+   }
+  }
+ },
+ "RCP-MDL-0184": {
+  "base_servings": 5
+ },
+ "RCP-MDL-0194": {
+  "ingredients": {
+   "ING-IKAN-ASIN-TERI-NO-2": {
+    "quantity_g": 120,
+    "reason": "30 g per porsi, 62 g terlalu asin"
+   },
+   "ING-GULA-MERAH": {
+    "quantity_g": 40,
+    "reason": "150 g terlalu manis untuk masak asam"
+   },
+   "ING-ASAM-JAWA": {
+    "quantity_g": 15,
+    "reason": "Ada di resep asli dan memberi rasa asam utama"
+   },
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 20,
+    "reason": "Minyak dipakai di langkah tetapi tidak ada di daftar bahan"
+   }
+  }
+ },
+ "RCP-MDL-0203": {
+  "ingredients": {
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 50,
+    "reason": "Untuk menggoreng dan menumis"
+   }
+  }
+ },
+ "RCP-MDL-0208": {
+  "ingredients": {
+   "ING-ASAM-JAWA": {
+    "quantity_g": 10,
+    "reason": "Pengganti asam kandis yang tidak ada di daftar bahan"
+   },
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 25,
+    "reason": "Untuk menumis bumbu"
+   },
+   "ING-GARAM": {
+    "quantity_g": 6,
+    "reason": "Untuk membumbui kuah"
+   },
+   "ING-CABAI-MERAH-KERITING": {
+    "quantity_g": 30,
+    "reason": "Setara 2 sendok makan cabai giling"
+   }
+  }
+ },
+ "RCP-MDL-0214": {
+  "base_servings": 4,
+  "ingredients": {
+   "ING-DAGING-AYAM-BROILER": {
+    "quantity_g": 348.0,
+    "purchase_quantity_g": 600,
+    "reason": "Perkiraan 1 ekor ayam kecil, sama dengan resep lain. Bagian yang dimakan dihitung 58%; berat belanja memakai ayam bertulang"
+   },
+   "ING-CABAI-MERAH-KERITING": {
+    "quantity_g": 85,
+    "reason": "Setara 10 buah cabai keriting"
+   },
+   "ING-KETUMBAR-BIJI": {
+    "quantity_g": 2,
+    "reason": "Resep asli hanya memakai sedikit"
+   },
+   "ING-GARAM": {
+    "quantity_g": 5,
+    "reason": "Untuk membumbui masakan"
+   }
+  }
+ },
+ "RCP-MDL-0224": {
+  "base_servings": 4
+ },
+ "RCP-MDL-0227": {
+  "ingredients": {
+   "ING-DAGING-AYAM-BROILER": {
+    "quantity_g": 580,
+    "reason": "1 ekor sekitar 1 kg dengan tulang",
+    "purchase_quantity_g": 1000
+   },
+   "ING-KUNYIT": {
+    "quantity_g": 10,
+    "reason": "1 ruas jempol kunyit"
+   }
+  }
+ },
+ "RCP-MDL-0234": {
+  "base_servings": 4
+ },
+ "RCP-MDL-0255": {
+  "ingredients": {
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 25,
+    "reason": "Minyak dipakai di langkah tetapi tidak ada di daftar bahan"
+   },
+   "ING-ASAM-JAWA": {
+    "quantity_g": 5,
+    "reason": "Pengganti asam kandis dan belimbing wuluh dari resep asli"
+   }
+  }
+ },
+ "RCP-MDL-0276": {
+  "base_servings": 6,
+  "ingredients": {
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 25,
+    "reason": "Minyak dipakai di langkah tetapi tidak ada di daftar bahan"
+   },
+   "ING-GARAM": {
+    "quantity_g": 8,
+    "reason": "3 g terlalu sedikit untuk seluruh masakan"
+   },
+   "ING-TAHU-PUTIH": {
+    "quantity_g": 400,
+    "reason": "2 buah tahu cina sekitar 400 g"
+   }
+  }
+ },
+ "RCP-MDL-0278": {
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 8,
+    "reason": "Dipakai di langkah tetapi tidak ada di daftar bahan"
+   },
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 25,
+    "reason": "Minyak dipakai di langkah tetapi tidak ada di daftar bahan"
+   },
+   "ING-CABAI-MERAH-KERITING": {
+    "quantity_g": 15,
+    "reason": "1 sdm cabai giling sekitar 15 g"
+   }
+  }
+ },
+ "RCP-MDL-0279": {
+  "ingredients": {
+   "ING-ATI-AMPELA": {
+    "quantity_g": 210,
+    "reason": "Tiga pasang ati ampela, sekitar 70 g per porsi"
+   },
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 15,
+    "reason": "Minyak dipakai di langkah tetapi tidak ada di daftar bahan"
+   }
+  }
+ },
+ "RCP-MDL-0289": {
+  "ingredients": {
+   "ING-DAGING-SAPI": {
+    "quantity_g": 600,
+    "reason": "250 g per porsi terlalu banyak, 150 g sudah cukup"
+   },
+   "ING-CABAI-MERAH-KERITING": {
+    "quantity_g": 100,
+    "reason": "10 g tidak cukup untuk bumbu balado"
+   },
+   "ING-CABAI-RAWIT-MERAH": {
+    "quantity_g": 10,
+    "reason": "Menyesuaikan jumlah bumbu balado"
+   },
+   "ING-BAWANG-MERAH": {
+    "quantity_g": 50,
+    "reason": "Terlalu sedikit untuk bumbu balado"
+   },
+   "ING-BAWANG-PUTIH": {
+    "quantity_g": 15,
+    "reason": "Terlalu sedikit untuk bumbu balado"
+   },
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 65,
+    "reason": "Dipakai untuk menggoreng daging dan menumis bumbu, tetapi tidak ada di daftar"
+   }
+  }
+ },
+ "RCP-MDL-0292": {
+  "ingredients": {
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 20,
+    "reason": "Untuk menumis bumbu"
+   },
+   "ING-BAWANG-MERAH": {
+    "quantity_g": 60,
+    "reason": "Setara 6 butir bawang merah lokal sesuai resep asli"
+   }
+  }
+ },
+ "RCP-MDL-0298": {
+  "ingredients": {
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 15,
+    "reason": "Untuk menumis bumbu halus"
+   },
+   "ING-GARAM": {
+    "quantity_g": 6,
+    "reason": "1,5 g per porsi"
+   }
+  }
+ },
+ "RCP-MDL-0299": {
+  "ingredients": {
+   "ING-ASAM-JAWA": {
+    "quantity_g": 5,
+    "reason": "Setara 2 sendok makan air asam jawa sesuai resep asli"
+   }
+  }
+ },
+ "RCP-MDL-0309": {
+  "ingredients": {
+   "ING-SANTAN": {
+    "quantity_g": 400,
+    "reason": "1 liter santan kental berlebihan, sisanya diganti air"
+   },
+   "ING-KACANG-PANJANG": {
+    "quantity_g": 250,
+    "reason": "1 ikat kacang panjang, sekitar 50 g per porsi"
+   },
+   "ING-GARAM": {
+    "quantity_g": 5,
+    "reason": "Menyesuaikan jumlah kuah dan sayur"
+   },
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 25,
+    "reason": "Minyak dipakai di langkah tetapi tidak ada di daftar bahan"
+   }
+  }
+ },
+ "RCP-MDL-0320": {
+  "ingredients": {
+   "ING-DAGING-AYAM-BROILER": {
+    "quantity_g": 400,
+    "reason": "Fillet tanpa tulang, sesuai sumber",
+    "purchase_quantity_g": 400
+   },
+   "ING-BAWANG-MERAH": {
+    "quantity_g": 90,
+    "reason": "10 siung sekitar 9 g per siung"
+   },
+   "ING-ASAM-JAWA": {
+    "quantity_g": 10,
+    "reason": "Untuk 3 sendok makan air asam sesuai sumber"
+   }
+  }
+ },
+ "RCP-MDL-0323": {
+  "ingredients": {
+   "ING-DAGING-AYAM-BROILER": {
+    "quantity_g": 500,
+    "reason": "Sesuai sumber, 1/2 kg dada ayam tanpa tulang",
+    "purchase_quantity_g": 500
+   },
+   "ING-KACANG-TANAH": {
+    "quantity_g": 100,
+    "reason": "Cukup untuk bumbu kacang 4 porsi"
+   },
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 20,
+    "reason": "Untuk menggoreng kacang dan menumis bumbu"
+   }
+  }
+ },
+ "RCP-MDL-0327": {
+  "ingredients": {
+   "ING-TERASI": {
+    "quantity_g": 5,
+    "reason": "Takaran wajar, sekitar 1 sendok teh"
+   },
+   "ING-GULA-MERAH": {
+    "quantity_g": 20,
+    "reason": "Takaran wajar karena sudah ada kecap manis"
+   },
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 55,
+    "reason": "Untuk menggoreng telur dan teri serta menumis"
+   },
+   "ING-GARAM": {
+    "quantity_g": 1,
+    "reason": "Teri asin dan terasi sudah memberi rasa asin"
+   }
+  }
+ },
+ "RCP-MDL-0337": {
+  "ingredients": {
+   "ING-TELUR-AYAM-BROILER": {
+    "quantity_g": 267,
+    "reason": "5 butir telur sesuai sumber asli"
+   }
+  }
+ },
+ "RCP-MDL-0350": {
+  "ingredients": {
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 25,
+    "reason": "2 sdm untuk menumis bumbu, belum terdaftar"
+   }
+  }
+ },
+ "RCP-MDL-0355": {
+  "base_servings": 6,
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 6,
+    "reason": "Sekitar 1 g per porsi"
+   }
+  }
+ },
+ "RCP-MDL-0367": {
+  "ingredients": {
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 25,
+    "reason": "Minyak dipakai di langkah tetapi tidak ada di daftar bahan"
+   },
+   "ING-GARAM": {
+    "quantity_g": 8,
+    "reason": "3 g terlalu sedikit untuk 1 kg ikan segar"
+   }
+  }
+ },
+ "RCP-MDL-0368": {
+  "ingredients": {
+   "ING-ASAM-JAWA": {
+    "quantity_g": 15,
+    "reason": "Pengganti asam kandis untuk rasa asam"
+   },
+   "ING-GARAM": {
+    "quantity_g": 6,
+    "reason": "Disebut di langkah, sekitar 1,2 g per porsi"
+   },
+   "ING-KUNYIT": {
+    "quantity_g": 20,
+    "reason": "2 ruas kecil sudah cukup"
+   }
+  }
+ },
+ "RCP-MDL-0371": {
+  "ingredients": {
+   "ING-DAGING-AYAM-BROILER": {
+    "quantity_g": 870.0,
+    "purchase_quantity_g": 1500,
+    "reason": "Sesuai resep asli. Bagian yang dimakan dihitung 58%; berat belanja memakai ayam bertulang"
+   },
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 50,
+    "reason": "Untuk menumis bumbu"
+   },
+   "ING-GARAM": {
+    "quantity_g": 10,
+    "reason": "Untuk membumbui 1,5 kg ayam"
+   }
+  }
+ },
+ "RCP-MDL-0394": {
+  "ingredients": {
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 90,
+    "reason": "Dipakai untuk menggoreng daging dan menumis sambal, tetapi tidak ada di daftar"
+   },
+   "ING-GARAM": {
+    "quantity_g": 8,
+    "reason": "Dipakai di langkah tetapi tidak ada di daftar bahan"
+   }
+  }
+ },
+ "RCP-MDL-0404": {
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 10,
+    "reason": "Sekitar 2,5 g per porsi untuk 1,5 liter kuah"
+   },
+   "ING-SELEDRI": {
+    "quantity_g": 15,
+    "reason": "2 batang untuk taburan"
+   }
+  }
+ },
+ "RCP-MDL-0409": {
+  "base_servings": 3
+ },
+ "RCP-MDL-0416": {
+  "ingredients": {
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 15,
+    "reason": "Dipakai menumis bumbu, belum terdaftar"
+   },
+   "ING-SELEDRI": {
+    "quantity_g": 20,
+    "reason": "2 tangkai seledri sekitar 20 g"
+   }
+  }
+ },
+ "RCP-MDL-0422": {
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 6,
+    "reason": "Sekitar 1,5 g per porsi"
+   },
+   "ING-CABAI-MERAH-KERITING": {
+    "quantity_g": 60,
+    "reason": "7 buah dengan berat 8,5 g per buah"
+   },
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 40,
+    "reason": "Cukup untuk menggoreng kentang dan menumis"
+   }
+  }
+ },
+ "RCP-MDL-0427": {
+  "ingredients": {
+   "ING-DAGING-AYAM-BROILER": {
+    "quantity_g": 232.0,
+    "purchase_quantity_g": 400,
+    "reason": "Sesuai resep asli. Bagian yang dimakan dihitung 58%; berat belanja memakai ayam bertulang"
+   },
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 55,
+    "reason": "Minyak yang terserap saat menggoreng ayam dan menumis"
+   },
+   "ING-ASAM-JAWA": {
+    "quantity_g": 5,
+    "reason": "Pemberi rasa asam sesuai resep asli"
+   },
+   "ING-GARAM": {
+    "quantity_g": 8,
+    "reason": "Dikurangi karena saus sudah mengandung garam"
+   }
+  }
+ },
+ "RCP-MDL-0433": {
+  "ingredients": {
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 60,
+    "reason": "Minyak yang terserap saat menggoreng ayam dan menumis sambal"
+   }
+  }
+ },
+ "RCP-MDL-0436": {
+  "ingredients": {
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 20,
+    "reason": "Untuk menumis bumbu"
+   },
+   "ING-GARAM": {
+    "quantity_g": 5,
+    "reason": "Sekitar 1 g per porsi"
+   }
+  }
+ },
+ "RCP-MDL-0438": {
+  "ingredients": {
+   "ING-KECAP-MANIS": {
+    "quantity_g": 60,
+    "reason": "Sekitar 30 g per porsi, sudah cukup untuk semur"
+   },
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 40,
+    "reason": "Terserap saat menggoreng tahu dan untuk menumis"
+   }
+  }
+ },
+ "RCP-MDL-0451": {
+  "base_servings": 6,
+  "ingredients": {
+   "ING-KUNYIT": {
+    "quantity_g": 12,
+    "reason": "Pemberi warna dan rasa utama nasi kuning"
+   },
+   "ING-GARAM": {
+    "quantity_g": 8,
+    "reason": "Sekitar 1,3 g per porsi"
+   }
+  }
+ },
+ "RCP-MDL-0454": {
+  "base_servings": 5,
+  "ingredients": {
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 40,
+    "reason": "Terserap saat menggoreng dan untuk menumis"
+   }
+  }
+ },
+ "RCP-MDL-0457": {
+  "base_servings": 2,
+  "ingredients": {
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 10,
+    "reason": "1 sdm untuk menumis bawang"
+   }
+  }
+ },
+ "RCP-MDL-0464": {
+  "ingredients": {
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 25,
+    "reason": "Minyak dipakai di langkah tetapi tidak ada di daftar bahan"
+   },
+   "ING-KEMANGI": {
+    "quantity_g": 30,
+    "reason": "2 genggam daun kemangi sekitar 30 g"
+   }
+  }
+ },
+ "RCP-MDL-0470": {
+  "ingredients": {
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 25,
+    "reason": "Untuk menumis bumbu"
+   }
+  }
+ },
+ "RCP-MDL-0479": {
+  "ingredients": {
+   "ING-DAGING-AYAM-BROILER": {
+    "quantity_g": 290,
+    "reason": "1/2 ekor sekitar 500 g dengan tulang",
+    "purchase_quantity_g": 500
+   },
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 20,
+    "reason": "Untuk menumis bumbu"
+   }
+  }
+ },
+ "RCP-MDL-0489": {
+  "base_servings": 2,
+  "ingredients": {
+   "ING-CABAI-MERAH-KERITING": {
+    "quantity_g": 50,
+    "reason": "Cukup untuk 2 porsi"
+   }
+  }
+ },
+ "RCP-MDL-0492": {
+  "base_servings": 5,
+  "ingredients": {
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 40,
+    "reason": "Untuk menggoreng teri dan kacang serta menumis"
+   },
+   "ING-GULA-PASIR-DALAM-NEGERI": {
+    "quantity_g": 5,
+    "reason": "Disebut di langkah, belum terdaftar"
+   }
+  }
+ },
+ "RCP-MDL-0493": {
+  "base_servings": 2
+ },
+ "RCP-MDL-0499": {
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 15,
+    "reason": "1,5 g per porsi"
+   }
+  }
+ },
+ "RCP-MDL-0550": {
+  "ingredients": {
+   "ING-GULA-MERAH": {
+    "quantity_g": 50,
+    "reason": "Pengganti gula pasir sesuai sumber"
+   }
+  },
+  "removed": {
+   "ING-GULA-PASIR-DALAM-NEGERI": "Sumber memakai gula kelapa"
+  }
+ },
+ "RCP-MDL-0567": {
+  "ingredients": {
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 45,
+    "reason": "Terserap saat menggoreng tahu dan untuk menumis"
+   },
+   "ING-GARAM": {
+    "quantity_g": 5,
+    "reason": "Sekitar 1 g per porsi"
+   }
+  }
+ },
+ "RCP-MDL-0568": {
+  "ingredients": {
+   "ING-SANTAN": {
+    "quantity_g": 130,
+    "reason": "Bahan wajib opor"
+   },
+   "ING-DAGING-AYAM-BROILER": {
+    "quantity_g": 500,
+    "reason": "Sumber memakai 500 g fillet tanpa tulang",
+    "purchase_quantity_g": 500
+   },
+   "ING-GARAM": {
+    "quantity_g": 6,
+    "reason": "Sekitar 1,2 g per porsi"
+   }
+  }
+ },
+ "RCP-MDL-0572": {
+  "ingredients": {
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 20,
+    "reason": "Minyak dipakai di langkah tetapi tidak ada di daftar bahan"
+   },
+   "ING-KECAP-MANIS": {
+    "quantity_g": 15,
+    "reason": "Resep asli 1 sdm"
+   }
+  }
+ },
+ "RCP-MDL-0575": {
+  "ingredients": {
+   "ING-DAGING-AYAM-BROILER": {
+    "quantity_g": 290.0,
+    "purchase_quantity_g": 500,
+    "reason": "Sesuai resep asli. Bagian yang dimakan dihitung 58%; berat belanja memakai ayam bertulang"
+   },
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 70,
+    "reason": "Untuk menggoreng ayam dan menumis sambal"
+   },
+   "ING-TERASI": {
+    "quantity_g": 6,
+    "reason": "Takaran wajar untuk 3 porsi"
+   }
+  }
+ },
+ "RCP-MDL-0581": {
+  "base_servings": 5
+ },
+ "RCP-MDL-0589": {
+  "base_servings": 3,
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 5,
+    "reason": "Dipakai di langkah tetapi tidak ada di daftar bahan"
+   },
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 20,
+    "reason": "Minyak dipakai di langkah tetapi tidak ada di daftar bahan"
+   }
+  }
+ },
+ "RCP-MDL-0621": {
+  "base_servings": 4,
+  "ingredients": {
+   "ING-IKAN-SEGAR-TONGKOL-TUNA-CAKALANG": {
+    "quantity_g": 480,
+    "reason": "120 g per porsi untuk 4 porsi"
+   },
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 55,
+    "reason": "Cukup untuk menggoreng ikan dan menumis bumbu"
+   },
+   "ING-KECAP-MANIS": {
+    "quantity_g": 22,
+    "reason": "Resep asli 1,5 sdm"
+   },
+   "ING-KALDU-AYAM-BUBUK": {
+    "quantity_g": 3,
+    "reason": "6 g berlebihan untuk jumlah ikan yang baru"
+   }
+  }
+ },
+ "RCP-MDL-0624": {
+  "ingredients": {
+   "ING-DAGING-AYAM-BROILER": {
+    "quantity_g": 350,
+    "reason": "Sesuai sumber, dada ayam untuk sate tanpa tulang",
+    "purchase_quantity_g": 350
+   },
+   "ING-KEMIRI": {
+    "quantity_g": 8,
+    "reason": "2 butir kemiri"
+   },
+   "ING-CABAI-MERAH-KERITING": {
+    "quantity_g": 45,
+    "reason": "3 buah cabai merah besar"
+   },
+   "ING-CABAI-RAWIT-MERAH": {
+    "quantity_g": 30,
+    "reason": "10 buah cabai rawit"
+   },
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 25,
+    "reason": "Cukup untuk menumis bumbu"
+   },
+   "ING-MARGARIN": {
+    "quantity_g": 15,
+    "reason": "Hanya untuk mengoles teflon"
+   }
+  }
+ },
+ "RCP-MDL-0626": {
+  "ingredients": {
+   "ING-DAGING-AYAM-BROILER": {
+    "quantity_g": 145.0,
+    "purchase_quantity_g": 250,
+    "reason": "Sesuai resep asli. Bagian yang dimakan dihitung 58%; berat belanja memakai ayam bertulang"
+   }
+  }
+ },
+ "RCP-MDL-0628": {
+  "ingredients": {
+   "ING-TERONG": {
+    "quantity_g": 800,
+    "reason": "Lima terong ungu ukuran kecil, 200 g per porsi"
+   },
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 80,
+    "reason": "Terong menyerap banyak minyak saat digoreng"
+   }
+  }
+ },
+ "RCP-MDL-0633": {
+  "base_servings": 6,
+  "ingredients": {
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 25,
+    "reason": "Minyak dipakai di langkah tetapi tidak ada di daftar bahan"
+   },
+   "ING-GARAM": {
+    "quantity_g": 8,
+    "reason": "3 g terlalu sedikit untuk 1 kg ayam dan 700 ml kuah"
+   }
+  }
+ },
+ "RCP-MDL-0638": {
+  "base_servings": 3
+ },
+ "RCP-MDL-0639": {
+  "base_servings": 4
+ },
+ "RCP-MDL-0649": {
+  "ingredients": {
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 10,
+    "reason": "Untuk menumis bumbu halus"
+   },
+   "ING-GARAM": {
+    "quantity_g": 5,
+    "reason": "Disebut di langkah 5"
+   }
+  }
+ },
+ "RCP-MDL-0651": {
+  "ingredients": {
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 25,
+    "reason": "Untuk menumis bumbu"
+   },
+   "ING-GARAM": {
+    "quantity_g": 6,
+    "reason": "Sesuai sumber, sekitar 1 sdt"
+   }
+  }
+ },
+ "RCP-MDL-0656": {
+  "ingredients": {
+   "ING-DAGING-AYAM-BROILER": {
+    "quantity_g": 145.0,
+    "purchase_quantity_g": 250,
+    "reason": "Sesuai resep asli. Bagian yang dimakan dihitung 58%; berat belanja memakai ayam bertulang"
+   },
+   "ING-TEMPE": {
+    "quantity_g": 200,
+    "reason": "Perkiraan 1 papan tempe sesuai resep asli"
+   },
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 65,
+    "reason": "Untuk menggoreng ayam dan tempe serta menyiram sambal"
+   },
+   "ING-GARAM": {
+    "quantity_g": 4,
+    "reason": "Untuk ayam dan sambal"
+   },
+   "ING-TERASI": {
+    "quantity_g": 5,
+    "reason": "Takaran wajar, sekitar 1 sendok teh"
+   }
+  }
+ },
+ "RCP-MDL-0668": {
+  "ingredients": {
+   "ING-CABAI-RAWIT-HIJAU": {
+    "quantity_g": 45,
+    "reason": "Cabai rawit hijau sesuai resep asli"
+   },
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 80,
+    "reason": "Untuk menggoreng kentang dan telur serta menumis"
+   }
+  },
+  "removed": {
+   "ING-CABAI-RAWIT-MERAH": "Diganti cabai rawit hijau sesuai resep asli"
+  }
+ },
+ "RCP-MDL-0676": {
+  "ingredients": {
+   "ING-DAGING-AYAM-BROILER": {
+    "quantity_g": 290.0,
+    "purchase_quantity_g": 500,
+    "reason": "Sesuai resep asli. Bagian yang dimakan dihitung 58%; berat belanja memakai ayam bertulang"
+   },
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 25,
+    "reason": "Untuk menumis bumbu"
+   }
+  }
+ },
+ "RCP-MDL-0680": {
+  "ingredients": {
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 30,
+    "reason": "Minyak terserap saat menggoreng ikan dan menumis"
+   }
+  }
+ },
+ "RCP-MDL-0693": {
+  "ingredients": {
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 15,
+    "reason": "Untuk menumis bumbu, belum terdaftar"
+   },
+   "ING-GARAM": {
+    "quantity_g": 6,
+    "reason": "2 g per porsi karena sudah ada kaldu bubuk dan kecap"
+   }
+  }
+ },
+ "RCP-MDL-0700": {
+  "base_servings": 4,
+  "ingredients": {
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 35,
+    "reason": "Terserap saat menggoreng dan 2 sendok makan untuk menumis"
+   },
+   "ING-GARAM": {
+    "quantity_g": 1,
+    "reason": "Teri sudah asin"
+   }
+  }
+ },
+ "RCP-MDL-0744": {
+  "ingredients": {
+   "ING-SELEDRI": {
+    "quantity_g": 30,
+    "reason": "3 batang seledri sekitar 30 g"
+   },
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 60,
+    "reason": "Minyak yang benar-benar terpakai untuk menumis dan terserap"
+   }
+  }
+ },
+ "RCP-MDL-0746": {
+  "ingredients": {
+   "ING-JAGUNG-MANIS": {
+    "quantity_g": 150,
+    "reason": "Pengganti 6-8 jagung muda kecil"
+   },
+   "ING-TERONG": {
+    "quantity_g": 200,
+    "reason": "1 buah terong"
+   },
+   "ING-SANTAN": {
+    "quantity_g": 250,
+    "reason": "Santan kental yang diencerkan dengan air menjadi santan cair"
+   },
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 15,
+    "reason": "Untuk menumis bumbu"
+   }
+  }
+ },
+ "RCP-MDL-0761": {
+  "base_servings": 10,
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 2,
+    "reason": "Teri dan saus tiram sudah asin"
+   },
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 45,
+    "reason": "Terserap saat menggoreng dan untuk menumis"
+   }
+  }
+ },
+ "RCP-MDL-0772": {
+  "base_servings": 5,
+  "ingredients": {
+   "ING-KECAP-MANIS": {
+    "quantity_g": 60,
+    "reason": "Agar kuah berwarna dan berasa semur"
+   }
+  }
+ },
+ "RCP-MDL-0779": {
+  "ingredients": {
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 35,
+    "reason": "Terserap saat menggoreng dan untuk menumis"
+   },
+   "ING-GARAM": {
+    "quantity_g": 1,
+    "reason": "Teri sudah asin"
+   }
+  }
+ },
+ "RCP-MDL-0784": {
+  "ingredients": {
+   "ING-BIHUN": {
+    "quantity_g": 120,
+    "reason": "Porsi wajar 60 g bihun kering per orang"
+   },
+   "ING-GARAM": {
+    "quantity_g": 4,
+    "reason": "Disebut di langkah, belum terdaftar"
+   },
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 25,
+    "reason": "Untuk menggoreng tahu dan menumis bumbu"
+   },
+   "ING-BAWANG-MERAH": {
+    "quantity_g": 30,
+    "reason": "Bumbu dasar kuah untuk 2 porsi"
+   },
+   "ING-BAWANG-PUTIH": {
+    "quantity_g": 10,
+    "reason": "Bumbu dasar kuah soto"
+   },
+   "ING-KUNYIT": {
+    "quantity_g": 5,
+    "reason": "Memberi warna kuning khas kuah Soto Medan"
+   },
+   "ING-KETUMBAR-BIJI": {
+    "quantity_g": 2,
+    "reason": "Bumbu dasar kuah Soto Medan"
+   },
+   "ING-SERAI": {
+    "quantity_g": 20,
+    "reason": "Aroma kuah santan"
+   },
+   "ING-SELEDRI": {
+    "quantity_g": 10,
+    "reason": "1 batang seledri sekitar 10 g"
+   }
+  }
+ },
+ "RCP-MDL-0790": {
+  "base_servings": 5,
+  "ingredients": {
+   "ING-ASAM-JAWA": {
+    "quantity_g": 10,
+    "reason": "Pengganti asam kandis yang tidak ada di daftar bahan"
+   }
+  }
+ },
+ "RCP-MDL-0811": {
+  "ingredients": {
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 20,
+    "reason": "Minyak dipakai di langkah tetapi tidak ada di daftar bahan"
+   },
+   "ING-KEMANGI": {
+    "quantity_g": 20,
+    "reason": "Ciri aroma woku dan disebut di resep asli"
+   }
+  }
+ },
+ "RCP-MDL-0824": {
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 8,
+    "reason": "2 g per porsi"
+   },
+   "ING-KEMANGI": {
+    "quantity_g": 60,
+    "reason": "Daun yang dipetik dari 3 ikat kecil"
+   }
+  }
+ },
+ "RCP-MDL-0837": {
+  "ingredients": {
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 105,
+    "reason": "Sekitar 8 persen dari berat bahan yang digoreng"
+   }
+  }
+ },
+ "RCP-MDL-0849": {
+  "ingredients": {
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 80,
+    "reason": "Untuk menggoreng ikan dan menumis bumbu"
+   },
+   "ING-GARAM": {
+    "quantity_g": 5,
+    "reason": "Untuk membumbui balado"
+   },
+   "ING-GULA-MERAH": {
+    "quantity_g": 30,
+    "reason": "Cukup untuk menyeimbangkan rasa pedas"
+   }
+  }
+ },
+ "RCP-MDL-0862": {
+  "ingredients": {
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 20,
+    "reason": "Minyak dipakai di langkah tetapi tidak ada di daftar bahan"
+   },
+   "ING-GARAM": {
+    "quantity_g": 8,
+    "reason": "3 g terlalu sedikit untuk adonan dan kuah 4 porsi"
+   }
+  }
+ },
+ "RCP-MDL-0873": {
+  "base_servings": 4,
+  "ingredients": {
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 90,
+    "reason": "Dipakai untuk menggoreng kentang dan menumis bumbu, tetapi tidak ada di daftar"
+   }
+  }
+ },
+ "RCP-MDL-0875": {
+  "base_servings": 6,
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 12,
+    "reason": "21 g terlalu asin, 12 g cukup untuk 6 porsi"
+   }
+  }
+ },
+ "RCP-MDL-0890": {
+  "ingredients": {
+   "ING-TELUR-AYAM-BROILER": {
+    "quantity_g": 267,
+    "reason": "5 butir telur sesuai sumber asli"
+   },
+   "ING-GARAM": {
+    "quantity_g": 5,
+    "reason": "Disebut di langkah, belum terdaftar"
+   },
+   "ING-GULA-PASIR-DALAM-NEGERI": {
+    "quantity_g": 5,
+    "reason": "Disebut di langkah, belum terdaftar"
+   },
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 60,
+    "reason": "Minyak terserap saat menggoreng ditambah untuk menumis"
+   }
+  }
+ },
+ "RCP-MDL-0896": {
+  "base_servings": 4
+ },
+ "RCP-MDL-0899": {
+  "ingredients": {
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 15,
+    "reason": "Dipakai untuk menumis bumbu halus"
+   }
+  }
+ },
+ "RCP-MDL-0900": {
+  "ingredients": {
+   "ING-DAGING-AYAM-BROILER": {
+    "quantity_g": 174.0,
+    "purchase_quantity_g": 300,
+    "reason": "Perkiraan setengah ekor ayam. Bagian yang dimakan dihitung 58%; berat belanja memakai ayam bertulang"
+   },
+   "ING-CABAI-MERAH-KERITING": {
+    "quantity_g": 85,
+    "reason": "Setara 10 buah cabai keriting"
+   },
+   "ING-KECAP-MANIS": {
+    "quantity_g": 39,
+    "reason": "Setara 2 sendok makan"
+   },
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 20,
+    "reason": "Untuk menumis bumbu"
+   }
+  }
+ },
+ "RCP-MDL-0938": {
+  "ingredients": {
+   "ING-SANTAN": {
+    "quantity_g": 150,
+    "reason": "Setara santan encer di sumber, sisanya diganti 250 ml air"
+   }
+  }
+ },
+ "RCP-MDL-0942": {
+  "ingredients": {
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 60,
+    "reason": "Minyak terserap saat menggoreng ditambah untuk menumis"
+   },
+   "ING-TELUR-AYAM-BROILER": {
+    "quantity_g": 267,
+    "reason": "5 butir telur sesuai sumber asli"
+   },
+   "ING-GULA-MERAH": {
+    "quantity_g": 20,
+    "reason": "1 keping kecil gula merah"
+   }
+  }
+ },
+ "RCP-MDL-0948": {
+  "ingredients": {
+   "ING-TELUR-AYAM-BROILER": {
+    "quantity_g": 100,
+    "reason": "2 butir dengan berat 50 g per butir"
+   },
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 25,
+    "reason": "Untuk menggoreng tahu dan menumis"
+   }
+  }
+ },
+ "RCP-MDL-0958": {
+  "ingredients": {
+   "ING-TELUR-AYAM-BROILER": {
+    "quantity_g": 320,
+    "reason": "6 butir telur, 1 butir per porsi"
+   },
+   "ING-CABAI-MERAH-KERITING": {
+    "quantity_g": 75,
+    "reason": "15 buah cabai merah keriting"
+   }
+  },
+  "removed": {
+   "ING-CABAI-RAWIT-MERAH": "Diganti cabai merah keriting sesuai sumber asli"
+  }
+ },
+ "RCP-MDL-0962": {
+  "ingredients": {
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 25,
+    "reason": "Untuk menceplok 6 telur dan menumis"
+   }
+  }
+ },
+ "RCP-MDL-0967": {
+  "ingredients": {
+   "ING-DAGING-AYAM-BROILER": {
+    "quantity_g": 250,
+    "reason": "Fillet tanpa tulang, sesuai sumber",
+    "purchase_quantity_g": 250
+   },
+   "ING-GARAM": {
+    "quantity_g": 2,
+    "reason": "Dipakai di sambal"
+   },
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 20,
+    "reason": "Untuk mengoles panggangan dan menumis sambal"
+   }
+  }
+ },
+ "RCP-MDL-0973": {
+  "base_servings": 10,
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 25,
+    "reason": "2,5 g per porsi untuk adonan dan cuko"
+   },
+   "ING-GULA-MERAH": {
+    "quantity_g": 250,
+    "reason": "Bahan cuko"
+   },
+   "ING-ASAM-JAWA": {
+    "quantity_g": 25,
+    "reason": "Rasa asam cuko"
+   },
+   "ING-CABAI-RAWIT-MERAH": {
+    "quantity_g": 25,
+    "reason": "Rasa pedas cuko"
+   },
+   "ING-BAWANG-PUTIH": {
+    "quantity_g": 45,
+    "reason": "Tambahan untuk cuko"
+   }
+  }
+ },
+ "RCP-MDL-0986": {
+  "ingredients": {
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 25,
+    "reason": "Minyak dipakai di langkah tetapi tidak ada di daftar bahan"
+   },
+   "ING-TOMAT": {
+    "quantity_g": 116,
+    "reason": "Resep asli hanya memakai 1 tomat merah"
+   },
+   "ING-TOMAT-HIJAU": {
+    "quantity_g": 230,
+    "reason": "Resep asli memakai 2 tomat hijau untuk rasa asam"
+   },
+   "ING-GARAM": {
+    "quantity_g": 8,
+    "reason": "3 g terlalu sedikit untuk 6 porsi berkuah"
+   }
+  }
+ },
+ "RCP-MDL-0991": {
+  "ingredients": {
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 40,
+    "reason": "Minyak terserap saat menggoreng"
+   },
+   "ING-GULA-MERAH": {
+    "quantity_g": 150,
+    "reason": "Bahan cuko"
+   },
+   "ING-ASAM-JAWA": {
+    "quantity_g": 15,
+    "reason": "Rasa asam cuko"
+   },
+   "ING-CABAI-RAWIT-MERAH": {
+    "quantity_g": 15,
+    "reason": "Rasa pedas cuko"
+   },
+   "ING-BAWANG-PUTIH": {
+    "quantity_g": 15,
+    "reason": "Tambahan 4 siung untuk cuko"
+   }
+  }
+ },
+ "RCP-MDL-0994": {
+  "ingredients": {
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 15,
+    "reason": "Untuk menumis bumbu halus"
+   }
+  }
+ },
+ "RCP-MDL-1004": {
+  "ingredients": {
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 40,
+    "reason": "3 sendok makan untuk menumis"
+   },
+   "ING-GARAM": {
+    "quantity_g": 4,
+    "reason": "Dipakai di langkah, sekitar 1 g per porsi"
+   },
+   "ING-GULA-PASIR-DALAM-NEGERI": {
+    "quantity_g": 4,
+    "reason": "Dipakai di langkah"
+   }
+  }
+ },
+ "RCP-MDL-1006": {
+  "ingredients": {
+   "ING-SANTAN": {
+    "quantity_g": 400,
+    "reason": "1 liter santan sumber dibuat dari santan kental dan 600 ml air"
+   },
+   "ING-TELUR-AYAM-BROILER": {
+    "quantity_g": 200,
+    "reason": "Satu butir per porsi"
+   }
+  }
+ },
+ "RCP-MDL-1010": {
+  "ingredients": {
+   "ING-SERAI": {
+    "quantity_g": 60,
+    "reason": "Tiga batang serai sudah cukup untuk 400 g ayam"
+   }
+  }
+ },
+ "RCP-MDL-1017": {
+  "ingredients": {
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 60,
+    "reason": "Pempek tahu digoreng dangkal, 20 g tidak cukup"
+   }
+  }
+ },
+ "RCP-MDL-1018": {
+  "ingredients": {
+   "ING-DAGING-AYAM-BROILER": {
+    "quantity_g": 290.0,
+    "purchase_quantity_g": 500,
+    "reason": "Resep asli memakai 1 ekor ayam. Bagian yang dimakan dihitung 58%; berat belanja memakai ayam bertulang"
+   },
+   "ING-SANTAN": {
+    "quantity_g": 300,
+    "reason": "Santan 1 butir kelapa setara santan kental yang diencerkan dengan air"
+   },
+   "ING-GARAM": {
+    "quantity_g": 6,
+    "reason": "Menyesuaikan jumlah ayam dan kuah"
+   },
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 20,
+    "reason": "Minyak dipakai di langkah tetapi tidak ada di daftar bahan"
+   }
+  }
+ },
+ "RCP-MDL-1027": {
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 12,
+    "reason": "1,5 g per porsi"
+   }
+  }
+ },
+ "RCP-MDL-1033": {
+  "ingredients": {
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 35,
+    "reason": "Terserap saat menggoreng dan untuk menumis"
+   },
+   "ING-KECAP-MANIS": {
+    "quantity_g": 40,
+    "reason": "Agar kuah berwarna dan berasa semur"
+   }
+  }
+ },
+ "RCP-MDL-1041": {
+  "base_servings": 3,
+  "ingredients": {
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 15,
+    "reason": "Untuk menumis bumbu"
+   }
+  }
+ },
+ "RCP-MDL-1042": {
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 6,
+    "reason": "Dipakai di langkah tetapi tidak ada di daftar bahan"
+   },
+   "ING-DAGING-AYAM-BROILER": {
+    "quantity_g": 350,
+    "reason": "Resep asli 350 g fillet, semuanya bisa dimakan",
+    "purchase_quantity_g": 350
+   }
+  }
+ },
+ "RCP-MDL-1043": {
+  "ingredients": {
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 20,
+    "reason": "Untuk menumis bumbu"
+   }
+  }
+ },
+ "RCP-MDL-1053": {
+  "ingredients": {
+   "ING-SANTAN": {
+    "quantity_g": 300,
+    "reason": "200 g santan kental ditambah 400 ml santan encer setara 100 g santan kental"
+   },
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 30,
+    "reason": "Cukup untuk menumis bumbu 4 porsi"
+   }
+  }
+ },
+ "RCP-MDL-1054": {
+  "ingredients": {
+   "ING-TAHU-PUTIH": {
+    "quantity_g": 300,
+    "reason": "1 balok tahu, 150 g per porsi"
+   },
+   "ING-KECAP-MANIS": {
+    "quantity_g": 45,
+    "reason": "3 sdm, batas bawah sumber asli"
+   },
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 30,
+    "reason": "Untuk menggoreng tahu dan kacang, belum terdaftar"
+   }
+  }
+ },
+ "RCP-MDL-1069": {
+  "ingredients": {
+   "ING-TELUR-AYAM-BROILER": {
+    "quantity_g": 300,
+    "reason": "Satu butir per porsi"
+   },
+   "ING-KECAP-MANIS": {
+    "quantity_g": 60,
+    "reason": "Agar kuah berwarna dan berasa semur"
+   }
+  }
+ },
+ "RCP-MDL-1082": {
+  "ingredients": {
+   "ING-SANTAN": {
+    "quantity_g": 32.5,
+    "reason": "Setengah sachet 65 ml sesuai sumber"
+   }
+  }
+ },
+ "RCP-MDL-1090": {
+  "ingredients": {
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 40,
+    "reason": "Untuk menggoreng ikan dan telur serta menumis"
+   },
+   "ING-GARAM": {
+    "quantity_g": 3,
+    "reason": "Sekitar 1 g per porsi"
+   }
+  }
+ },
+ "RCP-MDL-1097": {
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 5,
+    "reason": "Sekitar 1,3 g per porsi"
+   },
+   "ING-KUNYIT-BUBUK": {
+    "quantity_g": 3,
+    "reason": "1 sdt sudah cukup"
+   }
+  }
+ },
+ "RCP-MDL-1105": {
+  "base_servings": 4,
+  "ingredients": {
+   "ING-IKAN-ASIN-TERI-NO-2": {
+    "quantity_g": 120,
+    "reason": "Teri asin lebih kering dan asin daripada teri basah di sumber"
+   }
+  },
+  "removed": {
+   "ING-GARAM": "Teri asin sudah mengandung banyak garam"
+  }
+ },
+ "RCP-MDL-1107": {
+  "ingredients": {
+   "ING-KECAP-MANIS": {
+    "quantity_g": 30,
+    "reason": "Bumbu khas tongseng, sekitar 2 sdm"
+   },
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 60,
+    "reason": "Minyak terserap tahu ditambah untuk menumis"
+   },
+   "ING-DAUN-SALAM": {
+    "quantity_g": 0.5,
+    "reason": "1 lembar sesuai sumber asli"
+   },
+   "ING-KEMIRI": {
+    "quantity_g": 4,
+    "reason": "1 butir sesuai sumber asli"
+   },
+   "ING-MERICA": {
+    "quantity_g": 2,
+    "reason": "Cukup untuk 4 porsi"
+   }
+  }
+ },
+ "RCP-MDL-1116": {
+  "base_servings": 5,
+  "ingredients": {
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 25,
+    "reason": "Untuk menggoreng teri dan menumis bawang"
+   }
+  }
+ },
+ "RCP-MDL-1118": {
+  "ingredients": {
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 40,
+    "reason": "Untuk menceplok telur dan menumis sambal"
+   }
+  }
+ },
+ "RCP-MDL-1127": {
+  "ingredients": {
+   "ING-TELUR-AYAM-BROILER": {
+    "quantity_g": 300,
+    "reason": "Setara 6 butir telur sesuai resep asli"
+   }
+  }
+ },
+ "RCP-MDL-1139": {
+  "ingredients": {
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 10,
+    "reason": "Untuk menumis bumbu halus"
+   }
+  }
+ },
+ "RCP-MDL-1152": {
+  "ingredients": {
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 15,
+    "reason": "Dipakai untuk menumis bumbu di langkah 3"
+   }
+  }
+ },
+ "RCP-MDL-1153": {
+  "base_servings": 3,
+  "ingredients": {
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 20,
+    "reason": "Minyak dipakai di langkah tetapi tidak ada di daftar bahan"
+   }
+  }
+ },
+ "RCP-MDL-1157": {
+  "ingredients": {
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 20,
+    "reason": "Untuk menumis bumbu"
+   },
+   "ING-GULA-MERAH": {
+    "quantity_g": 50,
+    "reason": "Perkiraan wajar untuk setengah keping gula merah"
+   }
+  }
+ },
+ "RCP-MDL-1158": {
+  "ingredients": {
+   "ING-GULA-MERAH": {
+    "quantity_g": 200,
+    "reason": "Bahan cuko"
+   },
+   "ING-ASAM-JAWA": {
+    "quantity_g": 20,
+    "reason": "Rasa asam cuko"
+   },
+   "ING-BAWANG-PUTIH": {
+    "quantity_g": 20,
+    "reason": "Bumbu cuko"
+   },
+   "ING-CABAI-RAWIT-MERAH": {
+    "quantity_g": 20,
+    "reason": "Rasa pedas cuko"
+   }
+  }
+ },
+ "RCP-MDL-1160": {
+  "base_servings": 7,
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 18,
+    "reason": "Sekitar 2,6 g per porsi untuk adonan, cuko, dan isian"
+   },
+   "ING-GULA-MERAH": {
+    "quantity_g": 250,
+    "reason": "Cukup untuk cuko 7 porsi"
+   },
+   "ING-ASAM-JAWA": {
+    "quantity_g": 20,
+    "reason": "Pengganti cuka agar cuko terasa asam"
+   }
+  }
+ },
+ "RCP-MDL-1174": {
+  "ingredients": {
+   "ING-SANTAN": {
+    "quantity_g": 300,
+    "reason": "200 ml santan kental dan 300 ml santan encer setara 300 g santan ditambah 200 ml air"
+   },
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 15,
+    "reason": "Untuk menumis bumbu, belum terdaftar"
+   }
+  }
+ },
+ "RCP-MDL-1191": {
+  "ingredients": {
+   "ING-TELUR-AYAM-BROILER": {
+    "quantity_g": 100,
+    "reason": "2 butir dengan berat 50 g per butir"
+   },
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 40,
+    "reason": "Terserap saat menggoreng dan untuk menumis"
+   }
+  }
+ },
+ "RCP-MDL-1199": {
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 6,
+    "reason": "1 g per porsi"
+   }
+  }
+ },
+ "RCP-MDL-1215": {
+  "ingredients": {
+   "ING-UDANG": {
+    "quantity_g": 350,
+    "reason": "Bahan utama sesuai nama dan catatan resep asli"
+   },
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 15,
+    "reason": "Minyak dipakai di langkah tetapi tidak ada di daftar bahan"
+   }
+  },
+  "removed": {
+   "ING-IKAN-TENGGIRI": "Nama masakan memakai udang, bukan tenggiri"
+  }
+ },
+ "RCP-MDL-1216": {
+  "ingredients": {
+   "ING-TELUR-AYAM-BROILER": {
+    "quantity_g": 100,
+    "reason": "2 butir telur sesuai sumber"
+   },
+   "ING-GARAM": {
+    "quantity_g": 6,
+    "reason": "1 g per porsi"
+   }
+  }
+ },
+ "RCP-MDL-1227": {
+  "ingredients": {
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 25,
+    "reason": "Untuk menumis bumbu"
+   }
+  }
+ },
+ "RCP-MDL-1233": {
+  "ingredients": {
+   "ING-SANTAN": {
+    "quantity_g": 100,
+    "reason": "Dicampur 300 ml air menjadi santan encer sesuai sumber asli"
+   },
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 15,
+    "reason": "Untuk menumis bumbu, belum terdaftar"
+   }
+  }
+ },
+ "RCP-MDL-1235": {
+  "base_servings": 4
+ },
+ "RCP-MDL-1237": {
+  "ingredients": {
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 25,
+    "reason": "Minyak dipakai di langkah tetapi tidak ada di daftar bahan"
+   },
+   "ING-DAGING-AYAM-BROILER": {
+    "quantity_g": 185.6,
+    "purchase_quantity_g": 320,
+    "reason": "Setengah ekor ayam, sekitar 64 g per porsi ditambah telur dan tahu. Bagian yang dimakan dihitung 58%; berat belanja memakai ayam bertulang"
+   },
+   "ING-GARAM": {
+    "quantity_g": 6,
+    "reason": "Menyesuaikan jumlah ayam dan 5 porsi berkuah"
+   }
+  }
+ },
+ "RCP-MDL-1263": {
+  "ingredients": {
+   "ING-TEMPE": {
+    "quantity_g": 200,
+    "reason": "8 iris sekitar 25 g per iris"
+   }
+  }
+ },
+ "RCP-MDL-1266": {
+  "ingredients": {
+   "ING-DAGING-AYAM-BROILER": {
+    "quantity_g": 500,
+    "reason": "Sumber memakai 500 g fillet tanpa tulang",
+    "purchase_quantity_g": 500
+   },
+   "ING-DAUN-JERUK": {
+    "quantity_g": 2.5,
+    "reason": "5 lembar sesuai sumber"
+   },
+   "ING-LEMON": {
+    "quantity_g": 30,
+    "reason": "2 sdm perasan sesuai sumber"
+   }
+  }
+ },
+ "RCP-MDL-1270": {
+  "ingredients": {
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 30,
+    "reason": "Untuk menumis bumbu halus"
+   }
+  }
+ },
+ "RCP-MDL-1278": {
+  "base_servings": 3,
+  "ingredients": {
+   "ING-DAGING-AYAM-BROILER": {
+    "quantity_g": 145.0,
+    "purchase_quantity_g": 250,
+    "reason": "Sekitar seperempat kilogram sesuai resep asli. Bagian yang dimakan dihitung 58%; berat belanja memakai ayam bertulang"
+   },
+   "ING-CABAI-MERAH-KERITING": {
+    "quantity_g": 125,
+    "reason": "Setara 15 buah cabai keriting"
+   }
+  }
+ },
+ "RCP-MDL-1284": {
+  "base_servings": 3,
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 5,
+    "reason": "Takaran wajar untuk 3 porsi"
+   },
+   "ING-DAGING-AYAM-BROILER": {
+    "quantity_g": 174.0,
+    "purchase_quantity_g": 300,
+    "reason": "Perkiraan setengah ekor ayam. Bagian yang dimakan dihitung 58%; berat belanja memakai ayam bertulang"
+   },
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 60,
+    "reason": "Minyak yang terserap saat menggoreng dan menumis"
+   }
+  }
+ },
+ "RCP-MDL-1310": {
+  "ingredients": {
+   "ING-CABE-HIJAU-BIASA": {
+    "quantity_g": 100,
+    "reason": "Cabai hijau sesuai resep asli"
+   },
+   "ING-TOMAT-HIJAU": {
+    "quantity_g": 246,
+    "reason": "Tomat yang lazim untuk sambal hijau"
+   },
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 75,
+    "reason": "Untuk menggoreng ayam dan menumis sambal"
+   }
+  },
+  "removed": {
+   "ING-CABAI-MERAH-KERITING": "Salah warna; resep asli memakai cabai hijau",
+   "ING-TOMAT": "Diganti tomat hijau agar sambal tetap hijau"
+  }
+ },
+ "RCP-MDL-1325": {
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 5,
+    "reason": "Disebut di langkah, belum terdaftar"
+   },
+   "ING-GULA-PASIR-DALAM-NEGERI": {
+    "quantity_g": 5,
+    "reason": "Disebut di langkah, belum terdaftar"
+   }
+  }
+ },
+ "RCP-MDL-1334": {
+  "ingredients": {
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 60,
+    "reason": "Untuk menggoreng ayam dan menyiram sambal"
+   }
+  }
+ },
+ "RCP-MDL-1354": {
+  "ingredients": {
+   "ING-DAGING-AYAM-BROILER": {
+    "quantity_g": 174.0,
+    "purchase_quantity_g": 300,
+    "reason": "Perkiraan setengah ekor ayam. Bagian yang dimakan dihitung 58%; berat belanja memakai ayam bertulang"
+   },
+   "ING-ASAM-JAWA": {
+    "quantity_g": 5,
+    "reason": "Setara 2 sendok makan air asam jawa sesuai resep asli"
+   }
+  }
+ },
+ "RCP-MDL-1358": {
+  "ingredients": {
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 3,
+    "reason": "Olesan wadah kukus"
+   },
+   "ING-GULA-MERAH": {
+    "quantity_g": 75,
+    "reason": "Bahan cuko"
+   },
+   "ING-ASAM-JAWA": {
+    "quantity_g": 8,
+    "reason": "Rasa asam cuko"
+   },
+   "ING-CABAI-RAWIT-MERAH": {
+    "quantity_g": 8,
+    "reason": "Rasa pedas cuko"
+   },
+   "ING-BAWANG-PUTIH": {
+    "quantity_g": 9,
+    "reason": "Tambahan 2 siung untuk cuko"
+   }
+  }
+ },
+ "RCP-MDL-1364": {
+  "ingredients": {
+   "ING-TERONG": {
+    "quantity_g": 400,
+    "reason": "2 buah terong ungu, sekitar 200 g per buah"
+   }
+  }
+ },
+ "RCP-MDL-1368": {
+  "ingredients": {
+   "ING-TOMAT": {
+    "quantity_g": 123,
+    "reason": "1 buah tomat sesuai sumber"
+   }
+  }
+ },
+ "RCP-MDL-1372": {
+  "base_servings": 8,
+  "ingredients": {
+   "ING-GULA-MERAH": {
+    "quantity_g": 200,
+    "reason": "Cukup untuk cuko 8 porsi"
+   },
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 50,
+    "reason": "Minyak terserap saat menggoreng pempek"
+   }
+  }
+ },
+ "RCP-MVP-001": {
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 2,
+    "reason": "Bumbu dasar yang belum terdaftar"
+   }
+  }
+ },
+ "RCP-MVP-002": {
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 3,
+    "reason": "Bumbu dasar yang belum terdaftar"
+   }
+  }
+ },
+ "RCP-MVP-003": {
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 3,
+    "reason": "Bumbu dasar yang belum terdaftar"
+   }
+  }
+ },
+ "RCP-MVP-004": {
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 3,
+    "reason": "Bumbu dasar yang belum terdaftar"
+   }
+  }
+ },
+ "RCP-MVP-005": {
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 3,
+    "reason": "Bumbu dasar yang belum terdaftar"
+   }
+  }
+ },
+ "RCP-MVP-006": {
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 3,
+    "reason": "Bumbu dasar yang belum terdaftar"
+   }
+  }
+ },
+ "RCP-MVP-007": {
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 3,
+    "reason": "Bumbu dasar yang belum terdaftar"
+   }
+  }
+ },
+ "RCP-MVP-008": {
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 3,
+    "reason": "Bumbu dasar yang belum terdaftar"
+   }
+  }
+ },
+ "RCP-MVP-009": {
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 3,
+    "reason": "Belum ada garam sehingga masakan hambar"
+   }
+  }
+ },
+ "RCP-MVP-010": {
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 3,
+    "reason": "Belum ada garam sehingga masakan hambar"
+   }
+  }
+ },
+ "RCP-MVP-011": {
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 4,
+    "reason": "Belum ada garam sehingga masakan hambar"
+   },
+   "ING-MERICA": {
+    "quantity_g": 1,
+    "reason": "Bumbu dasar sup bening"
+   }
+  }
+ },
+ "RCP-MVP-012": {
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 4,
+    "reason": "Belum ada garam sehingga masakan hambar"
+   },
+   "ING-MERICA": {
+    "quantity_g": 1,
+    "reason": "Bumbu dasar sup bening"
+   }
+  }
+ },
+ "RCP-MVP-013": {
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 3,
+    "reason": "Bumbu dasar telur dan buncis"
+   }
+  }
+ },
+ "RCP-MVP-014": {
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 2,
+    "reason": "Masakan butuh garam, tetapi garam tidak ada di daftar bahan"
+   }
+  }
+ },
+ "RCP-MVP-015": {
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 3,
+    "reason": "Untuk membumbui ayam"
+   }
+  }
+ },
+ "RCP-MVP-016": {
+  "ingredients": {
+   "ING-TELUR-AYAM-BROILER": {
+    "quantity_g": 200,
+    "reason": "4 butir telur, 2 butir per porsi"
+   },
+   "ING-GARAM": {
+    "quantity_g": 1,
+    "reason": "Taburan untuk telur"
+   }
+  }
+ },
+ "RCP-MVP-017": {
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 3,
+    "reason": "Belum ada garam sehingga masakan hambar"
+   }
+  }
+ },
+ "RCP-MVP-018": {
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 3,
+    "reason": "Belum ada garam sehingga masakan hambar"
+   }
+  }
+ },
+ "RCP-MVP-019": {
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 3,
+    "reason": "Belum ada garam sehingga masakan hambar"
+   },
+   "ING-MERICA": {
+    "quantity_g": 0.5,
+    "reason": "Bumbu dasar tumisan ayam"
+   }
+  }
+ },
+ "RCP-MVP-020": {
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 3,
+    "reason": "Belum ada garam sehingga masakan hambar"
+   }
+  }
+ },
+ "RCP-MVP-026": {
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 3,
+    "reason": "Masakan butuh garam, tetapi garam tidak ada di daftar bahan"
+   }
+  }
+ },
+ "RCP-MVP-027": {
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 3,
+    "reason": "Bumbu dasar yang belum terdaftar"
+   }
+  }
+ },
+ "RCP-MVP-028": {
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 2,
+    "reason": "Belum ada garam sehingga masakan hambar"
+   },
+   "ING-MERICA": {
+    "quantity_g": 0.5,
+    "reason": "Bumbu dasar telur dan kentang"
+   }
+  }
+ },
+ "RCP-MVP-029": {
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 3,
+    "reason": "Bumbu dasar telur dan jagung"
+   }
+  }
+ },
+ "RCP-MVP-030": {
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 3,
+    "reason": "Bumbu dasar yang belum terdaftar"
+   },
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 15,
+    "reason": "Cukup untuk telur ceplok dan tumis tempe"
+   },
+   "ING-TELUR-AYAM-BROILER": {
+    "quantity_g": 110,
+    "reason": "Setara 2 butir, satu per porsi"
+   }
+  }
+ },
+ "RCP-MVP-031": {
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 1.5,
+    "reason": "Belum ada garam sehingga tempe hambar"
+   }
+  }
+ },
+ "RCP-MVP-032": {
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 2,
+    "reason": "Untuk membumbui telur"
+   }
+  }
+ },
+ "RCP-MVP-033": {
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 3,
+    "reason": "Bumbu dasar yang belum terdaftar"
+   }
+  }
+ },
+ "RCP-MVP-034": {
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 3,
+    "reason": "Bumbu dasar yang belum terdaftar"
+   }
+  }
+ },
+ "RCP-MVP-035": {
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 3,
+    "reason": "Bumbu dasar yang belum terdaftar"
+   }
+  }
+ },
+ "RCP-MVP-036": {
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 3,
+    "reason": "Bumbu dasar yang belum terdaftar"
+   }
+  }
+ },
+ "RCP-MVP-037": {
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 3,
+    "reason": "Bumbu dasar yang belum terdaftar"
+   }
+  }
+ },
+ "RCP-MVP-038": {
+  "ingredients": {
+   "ING-KECAP-MANIS": {
+    "quantity_g": 30,
+    "reason": "Bahan utama kuah semur"
+   },
+   "ING-GARAM": {
+    "quantity_g": 2,
+    "reason": "Bumbu dasar yang belum terdaftar"
+   },
+   "ING-PALA": {
+    "quantity_g": 0.3,
+    "reason": "Bumbu khas semur"
+   },
+   "ING-MERICA": {
+    "quantity_g": 0.5,
+    "reason": "Bumbu dasar semur"
+   }
+  }
+ },
+ "RCP-MVP-039": {
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 3,
+    "reason": "Bumbu dasar yang belum terdaftar"
+   },
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 15,
+    "reason": "Cukup untuk memasak lauk dan menumis sayur"
+   }
+  }
+ },
+ "RCP-MVP-040": {
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 3,
+    "reason": "Bumbu dasar yang belum terdaftar"
+   }
+  }
+ },
+ "RCP-MVP-041": {
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 4,
+    "reason": "Belum ada garam sehingga masakan hambar"
+   },
+   "ING-MERICA": {
+    "quantity_g": 1,
+    "reason": "Bumbu dasar sup bening"
+   }
+  }
+ },
+ "RCP-MVP-042": {
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 3,
+    "reason": "Bumbu dasar yang belum terdaftar"
+   }
+  }
+ },
+ "RCP-MVP-043": {
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 3,
+    "reason": "Bumbu dasar yang belum terdaftar"
+   }
+  }
+ },
+ "RCP-MVP-044": {
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 3,
+    "reason": "Bumbu dasar yang belum terdaftar"
+   }
+  }
+ },
+ "RCP-MVP-045": {
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 3,
+    "reason": "Bumbu dasar yang belum terdaftar"
+   },
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 15,
+    "reason": "Cukup untuk memasak lauk dan menumis sayur"
+   }
+  }
+ },
+ "RCP-MVP-046": {
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 3,
+    "reason": "Bumbu dasar yang belum terdaftar"
+   }
+  }
+ },
+ "RCP-MVP-049": {
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 3,
+    "reason": "Bumbu tumis bayam dan telur"
+   },
+   "ING-BAWANG-PUTIH": {
+    "quantity_g": 6,
+    "reason": "Bumbu dasar tumis bayam"
+   },
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 12,
+    "reason": "Dipakai untuk menceplok telur dan menumis bayam"
+   }
+  }
+ },
+ "RCP-MVP-050": {
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 2,
+    "reason": "Masakan butuh garam, tetapi garam tidak ada di daftar bahan"
+   }
+  }
+ },
+ "RCP-MVP-051": {
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 3,
+    "reason": "Masakan butuh garam, tetapi garam tidak ada di daftar bahan"
+   }
+  }
+ },
+ "RCP-MVP-054": {
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 3,
+    "reason": "Bumbu dasar yang belum terdaftar"
+   }
+  }
+ },
+ "RCP-MVP-055": {
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 2,
+    "reason": "Untuk membumbui telur"
+   }
+  }
+ },
+ "RCP-MVP-057": {
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 2,
+    "reason": "Belum ada garam sehingga masakan hambar"
+   }
+  }
+ },
+ "RCP-MVP-059": {
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 3,
+    "reason": "Bumbu dasar yang belum terdaftar"
+   }
+  }
+ },
+ "RCP-MVP-060": {
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 3,
+    "reason": "Bumbu dasar yang belum terdaftar"
+   }
+  }
+ },
+ "RCP-MVP-061": {
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 2,
+    "reason": "Bumbu dasar yang belum terdaftar"
+   }
+  }
+ },
+ "RCP-MVP-062": {
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 3,
+    "reason": "Bumbu dasar yang belum terdaftar"
+   },
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 15,
+    "reason": "Cukup untuk memasak lauk dan menumis sayur"
+   }
+  }
+ },
+ "RCP-MVP-063": {
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 3,
+    "reason": "Bumbu dasar yang belum terdaftar"
+   }
+  }
+ },
+ "RCP-MVP-064": {
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 3,
+    "reason": "Bumbu dasar yang belum terdaftar"
+   },
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 15,
+    "reason": "Cukup untuk memasak lauk dan menumis sayur"
+   }
+  }
+ },
+ "RCP-MVP-065": {
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 3,
+    "reason": "Bumbu dasar yang belum terdaftar"
+   }
+  }
+ },
+ "RCP-MVP-066": {
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 3,
+    "reason": "Bumbu dasar yang belum terdaftar"
+   }
+  }
+ },
+ "RCP-MVP-067": {
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 4,
+    "reason": "Bumbu dasar yang belum terdaftar"
+   },
+   "ING-MERICA": {
+    "quantity_g": 0.5,
+    "reason": "Bumbu dasar kuah sup"
+   }
+  }
+ },
+ "RCP-MVP-068": {
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 3,
+    "reason": "Bumbu dasar yang belum terdaftar"
+   },
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 15,
+    "reason": "Cukup untuk telur ceplok dan tumis tempe kangkung"
+   }
+  }
+ },
+ "RCP-MVP-069": {
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 3,
+    "reason": "Bumbu dasar yang belum terdaftar"
+   }
+  }
+ },
+ "RCP-MVP-070": {
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 3,
+    "reason": "Bumbu dasar yang belum terdaftar"
+   },
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 15,
+    "reason": "Cukup untuk memasak lauk dan menumis sayur"
+   }
+  }
+ },
+ "RCP-MVP-071": {
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 3,
+    "reason": "Bumbu dasar yang belum terdaftar"
+   }
+  }
+ },
+ "RCP-MVP-072": {
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 3,
+    "reason": "Bumbu dasar yang belum terdaftar"
+   }
+  }
+ },
+ "RCP-MVP-073": {
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 3,
+    "reason": "Bumbu dasar yang belum terdaftar"
+   },
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 25,
+    "reason": "Untuk menggoreng bandeng dan menumis sayur"
+   }
+  }
+ },
+ "RCP-MVP-074": {
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 4,
+    "reason": "Belum ada garam sehingga masakan hambar"
+   },
+   "ING-MERICA": {
+    "quantity_g": 1,
+    "reason": "Bumbu dasar sup bening"
+   }
+  }
+ },
+ "RCP-MVP-075": {
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 3,
+    "reason": "Bumbu dasar yang belum terdaftar"
+   }
+  }
+ },
+ "RCP-MVP-076": {
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 3,
+    "reason": "Belum ada garam sehingga masakan hambar"
+   }
+  }
+ },
+ "RCP-MVP-077": {
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 3,
+    "reason": "Bumbu dasar yang belum terdaftar"
+   }
+  }
+ },
+ "RCP-MVP-078": {
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 3,
+    "reason": "Masakan butuh garam, tetapi garam tidak ada di daftar bahan"
+   },
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 20,
+    "reason": "Cukup untuk menggoreng ikan dan menumis sayur"
+   }
+  }
+ },
+ "RCP-MVP-079": {
+  "ingredients": {
+   "ING-TAHU-PUTIH": {
+    "quantity_g": 300,
+    "reason": "Menambah protein dan energi agar layak untuk makan malam"
+   },
+   "ING-GARAM": {
+    "quantity_g": 4,
+    "reason": "Belum ada garam sehingga masakan hambar"
+   },
+   "ING-MERICA": {
+    "quantity_g": 1,
+    "reason": "Bumbu dasar sup bening"
+   }
+  }
+ },
+ "RCP-MVP-080": {
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 3,
+    "reason": "Bumbu dasar yang belum terdaftar"
+   },
+   "ING-BAWANG-PUTIH": {
+    "quantity_g": 8,
+    "reason": "Bumbu dasar untuk tumis bayam"
+   },
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 15,
+    "reason": "Cukup untuk memasak lauk dan menumis sayur"
+   }
+  }
+ },
+ "RCP-MVP-081": {
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 3,
+    "reason": "Bumbu dasar yang belum terdaftar"
+   }
+  }
+ },
+ "RCP-MVP-082": {
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 3,
+    "reason": "Bumbu dasar yang belum terdaftar"
+   }
+  }
+ },
+ "RCP-MVP-083": {
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 3,
+    "reason": "Masakan butuh garam, tetapi garam tidak ada di daftar bahan"
+   }
+  }
+ },
+ "RCP-MVP-084": {
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 3,
+    "reason": "Bumbu dasar yang belum terdaftar"
+   },
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 15,
+    "reason": "Cukup untuk memasak lauk dan menumis sayur"
+   }
+  }
+ },
+ "RCP-MVP-085": {
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 3,
+    "reason": "Masakan butuh garam, tetapi garam tidak ada di daftar bahan"
+   }
+  }
+ },
+ "RCP-MVP-086": {
+  "ingredients": {
+   "ING-GARAM": {
+    "quantity_g": 3,
+    "reason": "Bumbu dasar yang belum terdaftar"
+   }
+  }
+ },
+ "RCP-MVP-087": {
+  "ingredients": {
+   "ING-KENTANG": {
+    "quantity_g": 300,
+    "reason": "Menambah karbohidrat agar energi layak untuk makan malam"
+   },
+   "ING-GARAM": {
+    "quantity_g": 4,
+    "reason": "Belum ada garam sehingga masakan hambar"
+   },
+   "ING-MERICA": {
+    "quantity_g": 1,
+    "reason": "Bumbu dasar sup bening"
+   }
+  }
+ },
+ "RCP-TMDB-52771": {
+  "ingredients": {
+   "ING-CABAI-MERAH-KERITING": {
+    "quantity_g": 15,
+    "reason": "Agar rasa pedasnya terasa untuk 4 porsi"
+   }
+  }
+ },
+ "RCP-TMDB-53076": {
+  "base_servings": 1,
+  "ingredients": {
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 5,
+    "reason": "Untuk mendadar telur"
+   }
+  }
+ },
+ "RCP-TMDB-53092": {
+  "base_servings": 3
+ },
+ "RCP-TMDB-53281": {
+  "ingredients": {
+   "ING-MINYAK-GORENG-CURAH": {
+    "quantity_g": 15,
+    "reason": "Daging tanpa lemak butuh minyak agar tidak lengket"
+   },
+   "ING-CUMIN": {
+    "quantity_g": 1,
+    "reason": "Pengganti ras el hanout yang disebut di langkah asli"
+   },
+   "ING-KAYU-MANIS": {
+    "quantity_g": 0.5,
+    "reason": "Pengganti ras el hanout yang disebut di langkah asli"
+   },
+   "ING-GARAM": {
+    "quantity_g": 5,
+    "reason": "3 g kurang untuk daging dan saus 4 porsi"
+   }
+  }
+ }
+}

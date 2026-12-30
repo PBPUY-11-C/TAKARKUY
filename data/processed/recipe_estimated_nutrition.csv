@@ -1,304 +1,304 @@
 recipe_code,region,price_date,cost_total_rupiah,cost_per_serving_rupiah,calories_per_serving,protein_per_serving_g,carbs_per_serving_g,fat_per_serving_g,calculation_status
-RCP-MVP-001,Kabupaten Garut,2026-12-30,8880.46,4440.23,436.68,15.65,73.06,10.79,estimasi_bahan_mentah
-RCP-MVP-002,Kabupaten Garut,2026-12-30,13796.9,6898.45,517.88,33.96,74.21,10.74,estimasi_bahan_mentah
-RCP-MVP-003,Kabupaten Garut,2026-12-30,8679.68,4339.84,541.6,28.79,73.03,18,estimasi_bahan_mentah
-RCP-MVP-004,Kabupaten Garut,2026-12-30,6999.55,3499.78,441.39,19.2,68.12,13.55,estimasi_bahan_mentah
-RCP-MVP-005,Kabupaten Garut,2026-12-30,28198.9,14099.45,446.81,30.87,68.21,7.45,estimasi_bahan_mentah
-RCP-MVP-006,Kabupaten Garut,2026-12-30,20074.16,10037.08,522.62,37.23,66.55,13.13,estimasi_bahan_mentah
-RCP-MVP-007,Kabupaten Garut,2026-12-30,17450.09,8725.05,536.47,36.31,68.12,14.94,estimasi_bahan_mentah
-RCP-MVP-008,Kabupaten Garut,2026-12-30,35988.47,17994.23,467.32,32.68,68.65,8.08,estimasi_bahan_mentah
-RCP-MVP-009,Kabupaten Garut,2026-12-30,5245,2622.5,344.34,26.77,19.48,19.78,estimasi_bahan_mentah
-RCP-MVP-010,Kabupaten Garut,2026-12-30,3950.78,1975.39,199.85,13.95,13.08,13.98,estimasi_bahan_mentah
-RCP-MVP-011,Kabupaten Garut,2026-12-30,17784.51,8892.25,272.03,26.49,37.48,4.27,estimasi_bahan_mentah
-RCP-MVP-012,Kabupaten Garut,2026-12-30,24994.09,12497.04,209.71,25.35,27.21,3.48,estimasi_bahan_mentah
-RCP-MVP-013,Kabupaten Garut,2026-12-30,8718.83,4359.41,214.43,12.98,14.1,13.18,estimasi_bahan_mentah
-RCP-MVP-014,Kabupaten Garut,2026-12-30,7923.83,3961.91,209.78,11.34,13.56,13.17,estimasi_bahan_mentah
-RCP-MVP-015,Kabupaten Garut,2026-12-30,13535.87,6767.94,470.44,27.47,67.84,12.53,estimasi_bahan_mentah
-RCP-MVP-016,Kabupaten Garut,2026-12-30,7518.5,3759.25,284.73,14.09,44.77,8.17,estimasi_bahan_mentah
-RCP-MVP-017,Kabupaten Garut,2026-12-30,12495.74,6247.87,393.72,24.94,40.5,17.88,estimasi_bahan_mentah
-RCP-MVP-018,Kabupaten Garut,2026-12-30,7225.15,3612.57,200.7,11.01,13.35,12.82,estimasi_bahan_mentah
-RCP-MVP-019,Kabupaten Garut,2026-12-30,15391.34,7695.67,255.65,24.92,19.37,11.46,estimasi_bahan_mentah
-RCP-MVP-020,Kabupaten Garut,2026-12-30,7347.09,3673.55,375.38,31.63,14.73,23.96,estimasi_bahan_mentah
+RCP-MVP-001,Kabupaten Garut,2026-12-30,8908.06,4454.03,436.68,15.65,73.06,10.79,estimasi_bahan_mentah
+RCP-MVP-002,Kabupaten Garut,2026-12-30,13838.30,6919.15,517.88,33.96,74.21,10.74,estimasi_bahan_mentah
+RCP-MVP-003,Kabupaten Garut,2026-12-30,8721.08,4360.54,541.60,28.79,73.03,18.00,estimasi_bahan_mentah
+RCP-MVP-004,Kabupaten Garut,2026-12-30,7040.95,3520.48,441.39,19.20,68.12,13.55,estimasi_bahan_mentah
+RCP-MVP-005,Kabupaten Garut,2026-12-30,28240.30,14120.15,446.81,30.87,68.21,7.45,estimasi_bahan_mentah
+RCP-MVP-006,Kabupaten Garut,2026-12-30,20115.56,10057.78,522.62,37.23,66.55,13.13,estimasi_bahan_mentah
+RCP-MVP-007,Kabupaten Garut,2026-12-30,17491.49,8745.74,536.47,36.31,68.12,14.94,estimasi_bahan_mentah
+RCP-MVP-008,Kabupaten Garut,2026-12-30,36029.87,18014.93,467.32,32.68,68.65,8.08,estimasi_bahan_mentah
+RCP-MVP-009,Kabupaten Garut,2026-12-30,5286.40,2643.20,344.34,26.77,19.48,19.78,estimasi_bahan_mentah
+RCP-MVP-010,Kabupaten Garut,2026-12-30,3992.18,1996.09,199.85,13.95,13.08,13.98,estimasi_bahan_mentah
+RCP-MVP-011,Kabupaten Garut,2026-12-30,18017.71,9008.85,273.28,26.54,37.80,4.29,estimasi_bahan_mentah
+RCP-MVP-012,Kabupaten Garut,2026-12-30,25227.29,12613.65,210.96,25.40,27.53,3.50,estimasi_bahan_mentah
+RCP-MVP-013,Kabupaten Garut,2026-12-30,8760.23,4380.11,214.43,12.98,14.10,13.18,estimasi_bahan_mentah
+RCP-MVP-014,Kabupaten Garut,2026-12-30,7951.43,3975.71,209.78,11.34,13.56,13.17,estimasi_bahan_mentah
+RCP-MVP-015,Kabupaten Garut,2026-12-30,13577.27,6788.64,470.44,27.47,67.84,12.53,estimasi_bahan_mentah
+RCP-MVP-016,Kabupaten Garut,2026-12-30,8090.64,4045.32,299.23,15.28,45.48,8.94,estimasi_bahan_mentah
+RCP-MVP-017,Kabupaten Garut,2026-12-30,12537.14,6268.57,393.72,24.94,40.50,17.88,estimasi_bahan_mentah
+RCP-MVP-018,Kabupaten Garut,2026-12-30,7266.55,3633.27,200.70,11.01,13.35,12.82,estimasi_bahan_mentah
+RCP-MVP-019,Kabupaten Garut,2026-12-30,15521.75,7760.87,256.28,24.95,19.53,11.47,estimasi_bahan_mentah
+RCP-MVP-020,Kabupaten Garut,2026-12-30,7388.49,3694.24,375.38,31.63,14.73,23.96,estimasi_bahan_mentah
 RCP-MVP-021,Kabupaten Garut,2026-12-30,2707.6,1353.8,169.74,3.36,46.5,0.06,estimasi_bahan_mentah
 RCP-MVP-022,Kabupaten Garut,2026-12-30,8409.06,4204.53,165.2,4.28,43.94,0.76,estimasi_bahan_mentah
 RCP-MVP-023,Kabupaten Garut,2026-12-30,6424.56,3212.28,135.41,2.18,37.98,0.07,estimasi_bahan_mentah
 RCP-MVP-024,Kabupaten Garut,2026-12-30,11584.5,5792.25,96.93,2.43,26.12,0.75,estimasi_bahan_mentah
 RCP-MVP-025,Kabupaten Garut,2026-12-30,7261.44,3630.72,119.59,2.64,32.53,0.42,estimasi_bahan_mentah
-RCP-MVP-026,Kabupaten Garut,2026-12-30,5815.98,2907.99,348.3,12.8,61.05,6.99,estimasi_bahan_mentah
-RCP-MVP-027,Kabupaten Garut,2026-12-30,7490.65,3745.33,366.33,12.84,65.36,8.01,estimasi_bahan_mentah
-RCP-MVP-028,Kabupaten Garut,2026-12-30,9280.41,4640.2,208.5,9.02,27.82,7.88,estimasi_bahan_mentah
-RCP-MVP-029,Kabupaten Garut,2026-12-30,7599.74,3799.87,214.54,11.56,24.78,10.83,estimasi_bahan_mentah
-RCP-MVP-030,Kabupaten Garut,2026-12-30,6243.9,3121.95,456.64,23.73,64.66,13.7,estimasi_bahan_mentah
-RCP-MVP-031,Kabupaten Garut,2026-12-30,4258.92,2129.46,302.43,15.62,41.99,11.66,estimasi_bahan_mentah
-RCP-MVP-032,Kabupaten Garut,2026-12-30,4963.02,2481.51,342.92,9.06,59.68,10,estimasi_bahan_mentah
-RCP-MVP-033,Kabupaten Garut,2026-12-30,6692.37,3346.18,365.31,12.84,63.96,8.13,estimasi_bahan_mentah
-RCP-MVP-034,Kabupaten Garut,2026-12-30,11640.44,5820.22,476.95,28.33,75.18,9.81,estimasi_bahan_mentah
-RCP-MVP-035,Kabupaten Garut,2026-12-30,6135.1,3067.55,493.44,26.57,71.48,15.03,estimasi_bahan_mentah
-RCP-MVP-036,Kabupaten Garut,2026-12-30,9058.2,4529.1,410.07,14.53,71.57,9.8,estimasi_bahan_mentah
-RCP-MVP-037,Kabupaten Garut,2026-12-30,5030.24,2515.12,403.38,16.54,66.76,9.67,estimasi_bahan_mentah
-RCP-MVP-038,Kabupaten Garut,2026-12-30,26256.66,13128.33,421.94,24.26,73.55,5.37,estimasi_bahan_mentah
-RCP-MVP-039,Kabupaten Garut,2026-12-30,12786.27,6393.13,443.18,28.49,64.6,9.06,estimasi_bahan_mentah
-RCP-MVP-040,Kabupaten Garut,2026-12-30,12201.24,6100.62,445.35,26.36,71.06,8.6,estimasi_bahan_mentah
-RCP-MVP-041,Kabupaten Garut,2026-12-30,8526.91,4263.46,153.57,9.55,25.07,4.36,estimasi_bahan_mentah
-RCP-MVP-042,Kabupaten Garut,2026-12-30,11011.46,5505.73,442.66,26.35,68.8,8.74,estimasi_bahan_mentah
-RCP-MVP-043,Kabupaten Garut,2026-12-30,4795.48,2397.74,495.91,26.99,72.34,15.25,estimasi_bahan_mentah
-RCP-MVP-044,Kabupaten Garut,2026-12-30,7978.63,3989.32,412.47,15.84,70.38,10.05,estimasi_bahan_mentah
-RCP-MVP-045,Kabupaten Garut,2026-12-30,15393.42,7696.71,438.47,27.55,67.23,8.95,estimasi_bahan_mentah
-RCP-MVP-046,Kabupaten Garut,2026-12-30,7300.46,3650.23,468.65,22.19,72.46,12.94,estimasi_bahan_mentah
+RCP-MVP-026,Kabupaten Garut,2026-12-30,5857.38,2928.69,348.30,12.80,61.05,6.99,estimasi_bahan_mentah
+RCP-MVP-027,Kabupaten Garut,2026-12-30,7532.05,3766.02,366.33,12.84,65.36,8.01,estimasi_bahan_mentah
+RCP-MVP-028,Kabupaten Garut,2026-12-30,9397.01,4698.51,209.13,9.04,27.98,7.89,estimasi_bahan_mentah
+RCP-MVP-029,Kabupaten Garut,2026-12-30,7641.14,3820.57,214.54,11.56,24.78,10.83,estimasi_bahan_mentah
+RCP-MVP-030,Kabupaten Garut,2026-12-30,7267.71,3633.86,509.89,25.52,65.72,18.35,estimasi_bahan_mentah
+RCP-MVP-031,Kabupaten Garut,2026-12-30,4279.62,2139.81,302.43,15.62,41.99,11.66,estimasi_bahan_mentah
+RCP-MVP-032,Kabupaten Garut,2026-12-30,4990.62,2495.31,342.92,9.06,59.68,10.00,estimasi_bahan_mentah
+RCP-MVP-033,Kabupaten Garut,2026-12-30,6733.77,3366.88,365.31,12.84,63.96,8.13,estimasi_bahan_mentah
+RCP-MVP-034,Kabupaten Garut,2026-12-30,11681.84,5840.92,476.95,28.33,75.18,9.81,estimasi_bahan_mentah
+RCP-MVP-035,Kabupaten Garut,2026-12-30,6176.50,3088.25,493.44,26.57,71.48,15.03,estimasi_bahan_mentah
+RCP-MVP-036,Kabupaten Garut,2026-12-30,9099.60,4549.80,410.07,14.53,71.57,9.80,estimasi_bahan_mentah
+RCP-MVP-037,Kabupaten Garut,2026-12-30,5071.64,2535.82,403.38,16.54,66.76,9.67,estimasi_bahan_mentah
+RCP-MVP-038,Kabupaten Garut,2026-12-30,28521.34,14260.67,470.15,24.64,85.18,5.43,estimasi_bahan_mentah
+RCP-MVP-039,Kabupaten Garut,2026-12-30,12931.17,6465.59,465.67,28.49,64.60,11.56,estimasi_bahan_mentah
+RCP-MVP-040,Kabupaten Garut,2026-12-30,12242.64,6121.32,445.35,26.36,71.06,8.60,estimasi_bahan_mentah
+RCP-MVP-041,Kabupaten Garut,2026-12-30,8760.11,4380.06,154.83,9.60,25.39,4.38,estimasi_bahan_mentah
+RCP-MVP-042,Kabupaten Garut,2026-12-30,11052.86,5526.43,442.66,26.35,68.80,8.74,estimasi_bahan_mentah
+RCP-MVP-043,Kabupaten Garut,2026-12-30,4836.88,2418.44,495.91,26.99,72.34,15.25,estimasi_bahan_mentah
+RCP-MVP-044,Kabupaten Garut,2026-12-30,8020.03,4010.01,412.47,15.84,70.38,10.05,estimasi_bahan_mentah
+RCP-MVP-045,Kabupaten Garut,2026-12-30,15538.32,7769.16,460.96,27.55,67.24,11.45,estimasi_bahan_mentah
+RCP-MVP-046,Kabupaten Garut,2026-12-30,7341.86,3670.93,468.65,22.19,72.46,12.94,estimasi_bahan_mentah
 RCP-MVP-047,Kabupaten Garut,2026-12-30,4030.22,2015.11,246.2,14.35,47.37,0.69,estimasi_bahan_mentah
 RCP-MVP-048,Kabupaten Garut,2026-12-30,4615.52,2307.76,260.07,10.19,43.7,6.79,estimasi_bahan_mentah
-RCP-MVP-049,Kabupaten Garut,2026-12-30,6387.36,3193.68,371.76,15.02,63.61,9.71,estimasi_bahan_mentah
-RCP-MVP-050,Kabupaten Garut,2026-12-30,8906.65,4453.33,195.52,9.28,22.91,8.65,estimasi_bahan_mentah
-RCP-MVP-051,Kabupaten Garut,2026-12-30,6759.61,3379.81,285.28,16.36,53.58,2.03,estimasi_bahan_mentah
+RCP-MVP-049,Kabupaten Garut,2026-12-30,6720.17,3360.09,393.39,15.20,64.34,11.71,estimasi_bahan_mentah
+RCP-MVP-050,Kabupaten Garut,2026-12-30,8934.25,4467.12,195.52,9.28,22.91,8.65,estimasi_bahan_mentah
+RCP-MVP-051,Kabupaten Garut,2026-12-30,6801.01,3400.51,285.28,16.36,53.58,2.03,estimasi_bahan_mentah
 RCP-MVP-052,Kabupaten Garut,2026-12-30,4131.09,2065.55,252.92,12.97,52.61,0.59,estimasi_bahan_mentah
 RCP-MVP-053,Kabupaten Garut,2026-12-30,3892.75,1946.38,282.12,15.33,39.24,10.58,estimasi_bahan_mentah
-RCP-MVP-054,Kabupaten Garut,2026-12-30,6257.24,3128.62,345.24,12.3,59.17,8.09,estimasi_bahan_mentah
-RCP-MVP-055,Kabupaten Garut,2026-12-30,5892.01,2946,321.67,9.17,57.22,8.85,estimasi_bahan_mentah
+RCP-MVP-054,Kabupaten Garut,2026-12-30,6298.64,3149.32,345.24,12.30,59.17,8.09,estimasi_bahan_mentah
+RCP-MVP-055,Kabupaten Garut,2026-12-30,5919.61,2959.80,321.67,9.17,57.22,8.85,estimasi_bahan_mentah
 RCP-MVP-056,Kabupaten Garut,2026-12-30,4384.38,2192.19,188.39,7.82,29.09,6.38,estimasi_bahan_mentah
-RCP-MVP-057,Kabupaten Garut,2026-12-30,5725.45,2862.73,182.21,13.53,8.55,11.8,estimasi_bahan_mentah
+RCP-MVP-057,Kabupaten Garut,2026-12-30,5753.05,2876.53,182.21,13.53,8.55,11.80,estimasi_bahan_mentah
 RCP-MVP-058,Kabupaten Garut,2026-12-30,4129.07,2064.54,254.01,11.45,54.02,1.16,estimasi_bahan_mentah
-RCP-MVP-059,Kabupaten Garut,2026-12-30,11845.3,5922.65,443.53,27.37,69.06,8.68,estimasi_bahan_mentah
-RCP-MVP-060,Kabupaten Garut,2026-12-30,20697.44,10348.72,393.73,22.5,69.27,5.37,estimasi_bahan_mentah
-RCP-MVP-061,Kabupaten Garut,2026-12-30,7092.32,3546.16,410.61,16.57,68.96,9.81,estimasi_bahan_mentah
-RCP-MVP-062,Kabupaten Garut,2026-12-30,13512.32,6756.16,451.07,29.33,65.34,9.75,estimasi_bahan_mentah
-RCP-MVP-063,Kabupaten Garut,2026-12-30,26843.52,13421.76,393.84,25.33,67.8,4.41,estimasi_bahan_mentah
-RCP-MVP-064,Kabupaten Garut,2026-12-30,13260.9,6630.45,423.96,27.95,64.34,8.04,estimasi_bahan_mentah
-RCP-MVP-065,Kabupaten Garut,2026-12-30,6793.54,3396.77,490.43,25.65,74.37,14.01,estimasi_bahan_mentah
-RCP-MVP-066,Kabupaten Garut,2026-12-30,7438.04,3719.02,379.48,14.97,67.36,8.48,estimasi_bahan_mentah
-RCP-MVP-067,Kabupaten Garut,2026-12-30,11432.91,5716.46,410.32,25.83,74.71,3.41,estimasi_bahan_mentah
-RCP-MVP-068,Kabupaten Garut,2026-12-30,6998.35,3499.18,486.03,26.16,67.52,14.61,estimasi_bahan_mentah
-RCP-MVP-069,Kabupaten Garut,2026-12-30,17189.95,8594.98,390.22,22.85,68.68,5.76,estimasi_bahan_mentah
-RCP-MVP-070,Kabupaten Garut,2026-12-30,14302.32,7151.16,426.24,23.04,64.59,10.1,estimasi_bahan_mentah
-RCP-MVP-071,Kabupaten Garut,2026-12-30,11439.23,5719.61,431.74,25.27,70.87,7.52,estimasi_bahan_mentah
-RCP-MVP-072,Kabupaten Garut,2026-12-30,10004.47,5002.24,416.09,15.15,74.1,8.78,estimasi_bahan_mentah
-RCP-MVP-073,Kabupaten Garut,2026-12-30,12666.52,6333.26,440.35,27.7,66.36,9.29,estimasi_bahan_mentah
-RCP-MVP-074,Kabupaten Garut,2026-12-30,13260.93,6630.47,197.42,20.95,25.09,3.48,estimasi_bahan_mentah
-RCP-MVP-075,Kabupaten Garut,2026-12-30,5226.81,2613.4,422.19,21.04,64.98,11.71,estimasi_bahan_mentah
-RCP-MVP-076,Kabupaten Garut,2026-12-30,20802.81,10401.4,144.64,17.54,11.88,4.42,estimasi_bahan_mentah
-RCP-MVP-077,Kabupaten Garut,2026-12-30,26124.14,13062.07,394.12,25.23,68.26,4.49,estimasi_bahan_mentah
-RCP-MVP-078,Kabupaten Garut,2026-12-30,14150.13,7075.07,183.83,22.85,7.28,8.22,estimasi_bahan_mentah
-RCP-MVP-079,Kabupaten Garut,2026-12-30,5539.59,2769.8,95.67,8.35,11.33,4.46,estimasi_bahan_mentah
-RCP-MVP-080,Kabupaten Garut,2026-12-30,9461.3,4730.65,459.61,25.61,78.4,7.94,estimasi_bahan_mentah
-RCP-MVP-081,Kabupaten Garut,2026-12-30,7739.51,3869.76,393.12,15.17,65.12,9.67,estimasi_bahan_mentah
-RCP-MVP-082,Kabupaten Garut,2026-12-30,17680.07,8840.04,364.03,21.55,62.95,4.44,estimasi_bahan_mentah
-RCP-MVP-083,Kabupaten Garut,2026-12-30,6088.27,3044.14,258.55,18.35,25.51,12.4,estimasi_bahan_mentah
-RCP-MVP-084,Kabupaten Garut,2026-12-30,14475.91,7237.95,408.33,21.27,64,9.79,estimasi_bahan_mentah
-RCP-MVP-085,Kabupaten Garut,2026-12-30,11816.09,5908.05,229.12,20.9,21.57,7.47,estimasi_bahan_mentah
-RCP-MVP-086,Kabupaten Garut,2026-12-30,6484.43,3242.21,470.4,24.35,71.99,13.48,estimasi_bahan_mentah
-RCP-MVP-087,Kabupaten Garut,2026-12-30,20498.13,10249.07,137.93,16.53,21.08,0.23,estimasi_bahan_mentah
+RCP-MVP-059,Kabupaten Garut,2026-12-30,11886.70,5943.35,443.53,27.37,69.06,8.68,estimasi_bahan_mentah
+RCP-MVP-060,Kabupaten Garut,2026-12-30,20738.84,10369.42,393.73,22.50,69.27,5.37,estimasi_bahan_mentah
+RCP-MVP-061,Kabupaten Garut,2026-12-30,7119.92,3559.96,410.61,16.57,68.96,9.81,estimasi_bahan_mentah
+RCP-MVP-062,Kabupaten Garut,2026-12-30,13698.62,6849.31,482.56,29.33,65.34,13.25,estimasi_bahan_mentah
+RCP-MVP-063,Kabupaten Garut,2026-12-30,26884.92,13442.46,393.84,25.33,67.80,4.41,estimasi_bahan_mentah
+RCP-MVP-064,Kabupaten Garut,2026-12-30,13447.20,6723.60,455.45,27.95,64.34,11.54,estimasi_bahan_mentah
+RCP-MVP-065,Kabupaten Garut,2026-12-30,6834.94,3417.47,490.43,25.65,74.37,14.01,estimasi_bahan_mentah
+RCP-MVP-066,Kabupaten Garut,2026-12-30,7479.44,3739.72,379.48,14.97,67.36,8.48,estimasi_bahan_mentah
+RCP-MVP-067,Kabupaten Garut,2026-12-30,11577.11,5788.56,410.95,25.85,74.87,3.42,estimasi_bahan_mentah
+RCP-MVP-068,Kabupaten Garut,2026-12-30,7184.65,3592.32,517.52,26.16,67.52,18.11,estimasi_bahan_mentah
+RCP-MVP-069,Kabupaten Garut,2026-12-30,17231.35,8615.68,390.22,22.85,68.68,5.76,estimasi_bahan_mentah
+RCP-MVP-070,Kabupaten Garut,2026-12-30,14488.62,7244.31,457.73,23.04,64.59,13.60,estimasi_bahan_mentah
+RCP-MVP-071,Kabupaten Garut,2026-12-30,11480.63,5740.31,431.74,25.27,70.87,7.52,estimasi_bahan_mentah
+RCP-MVP-072,Kabupaten Garut,2026-12-30,10045.87,5022.93,416.09,15.15,74.10,8.78,estimasi_bahan_mentah
+RCP-MVP-073,Kabupaten Garut,2026-12-30,13059.82,6529.91,516.83,27.70,66.37,17.79,estimasi_bahan_mentah
+RCP-MVP-074,Kabupaten Garut,2026-12-30,13494.13,6747.07,198.68,21.01,25.41,3.50,estimasi_bahan_mentah
+RCP-MVP-075,Kabupaten Garut,2026-12-30,5268.21,2634.11,422.19,21.04,64.98,11.71,estimasi_bahan_mentah
+RCP-MVP-076,Kabupaten Garut,2026-12-30,20844.21,10422.10,144.64,17.54,11.88,4.42,estimasi_bahan_mentah
+RCP-MVP-077,Kabupaten Garut,2026-12-30,26165.54,13082.77,394.12,25.23,68.26,4.49,estimasi_bahan_mentah
+RCP-MVP-078,Kabupaten Garut,2026-12-30,14439.93,7219.97,237.81,22.85,7.28,14.22,estimasi_bahan_mentah
+RCP-MVP-079,Kabupaten Garut,2026-12-30,6852.79,3426.40,142.53,13.25,12.77,7.34,estimasi_bahan_mentah
+RCP-MVP-080,Kabupaten Garut,2026-12-30,9925.75,4962.88,495.94,25.85,79.36,11.44,estimasi_bahan_mentah
+RCP-MVP-081,Kabupaten Garut,2026-12-30,7780.91,3890.46,393.12,15.17,65.12,9.67,estimasi_bahan_mentah
+RCP-MVP-082,Kabupaten Garut,2026-12-30,17721.47,8860.74,364.03,21.55,62.95,4.44,estimasi_bahan_mentah
+RCP-MVP-083,Kabupaten Garut,2026-12-30,6129.67,3064.84,258.55,18.35,25.51,12.40,estimasi_bahan_mentah
+RCP-MVP-084,Kabupaten Garut,2026-12-30,14662.21,7331.10,439.82,21.27,64.01,13.29,estimasi_bahan_mentah
+RCP-MVP-085,Kabupaten Garut,2026-12-30,11857.49,5928.75,229.12,20.90,21.57,7.47,estimasi_bahan_mentah
+RCP-MVP-086,Kabupaten Garut,2026-12-30,6525.83,3262.91,470.40,24.35,71.99,13.48,estimasi_bahan_mentah
+RCP-MVP-087,Kabupaten Garut,2026-12-30,23681.27,11840.64,188.48,18.02,33.58,0.26,estimasi_bahan_mentah
 RCP-TMDB-52770,Kabupaten Garut,2026-12-30,103377.86,25844.47,528.68,41.13,80.95,5.17,estimasi_bahan_mentah
-RCP-TMDB-52771,Kabupaten Garut,2026-12-30,25607.18,6401.79,386.86,12.55,70.57,6.35,estimasi_bahan_mentah
+RCP-TMDB-52771,Kabupaten Garut,2026-12-30,26464.32,6616.08,389.05,12.69,70.97,6.35,estimasi_bahan_mentah
 RCP-TMDB-52998,Kabupaten Garut,2026-12-30,102052.7,25513.17,273.03,36.51,37.1,0.54,estimasi_bahan_mentah
-RCP-KAGGLE-4473027,Garut + referensi non-Garut,2026-12-30,81568.75,20392.19,273.78,37.88,22.1,4.51,estimasi_takaran_porsi_dan_bahan_mentah
-RCP-KAGGLE-4471956,Garut + referensi non-Garut,2026-12-30,42199.51,6028.5,240.93,30.79,8.96,9.29,estimasi_takaran_porsi_dan_bahan_mentah
-RCP-KAGGLE-4473057,Garut + referensi non-Garut,2026-12-30,14089.93,7044.97,300.18,27.49,14.45,14.91,estimasi_takaran_porsi_dan_bahan_mentah
+RCP-KAGGLE-4473027,Garut + referensi non-Garut,2026-12-30,81665.35,20416.34,330.02,37.88,22.10,10.76,estimasi_takaran_porsi_dan_bahan_mentah
+RCP-KAGGLE-4471956,Garut + referensi non-Garut,2026-12-30,43717.51,6245.36,250.36,18.17,6.58,17.00,estimasi_takaran_porsi_dan_bahan_mentah
+RCP-KAGGLE-4473057,Garut + referensi non-Garut,2026-12-30,14400.43,7200.22,297.19,16.44,12.37,20.41,estimasi_takaran_porsi_dan_bahan_mentah
 RCP-KAGGLE-4472222,Garut + referensi non-Garut,2026-12-30,18169.74,6056.58,270.52,28.99,12.16,11.81,estimasi_takaran_porsi_dan_bahan_mentah
-RCP-KAGGLE-4472482,Garut + referensi non-Garut,2026-12-30,23796.12,7932.04,864.81,27.01,172.1,7.66,estimasi_takaran_porsi_dan_bahan_mentah
-RCP-KAGGLE-4472309,Garut + referensi non-Garut,2026-12-30,26673.28,13336.64,409.8,30.08,45.78,13.23,estimasi_takaran_porsi_dan_bahan_mentah
-RCP-KAGGLE-4472084,Garut + referensi non-Garut,2026-12-30,20269.23,6756.41,428.27,28.25,49.1,14.04,estimasi_takaran_porsi_dan_bahan_mentah
+RCP-KAGGLE-4472482,Garut + referensi non-Garut,2026-12-30,20460.89,6820.30,461.54,25.05,45.35,20.26,estimasi_takaran_porsi_dan_bahan_mentah
+RCP-KAGGLE-4472309,Garut + referensi non-Garut,2026-12-30,27293.97,13646.99,544.76,30.08,45.79,28.22,estimasi_takaran_porsi_dan_bahan_mentah
+RCP-KAGGLE-4472084,Garut + referensi non-Garut,2026-12-30,20683.23,6894.41,488.25,28.25,49.11,20.71,estimasi_takaran_porsi_dan_bahan_mentah
 RCP-KAGGLE-4469586,Garut + referensi non-Garut,2026-12-30,36307.13,9076.78,273.61,27.89,15.98,11.01,estimasi_takaran_porsi_dan_bahan_mentah
-RCP-KAGGLE-4472147,Garut + referensi non-Garut,2026-12-30,26966.87,6741.72,220.74,28.21,10.28,7.46,estimasi_takaran_porsi_dan_bahan_mentah
-RCP-KAGGLE-4466395,Garut + referensi non-Garut,2026-12-30,22814.92,11407.46,174.55,12.73,30.7,2.23,estimasi_takaran_porsi_dan_bahan_mentah
-RCP-KAGGLE-4471637,Garut + referensi non-Garut,2026-12-30,72827.82,6620.71,237.07,31.32,11.86,7.4,estimasi_takaran_porsi_dan_bahan_mentah
-RCP-KAGGLE-4471738,Garut + referensi non-Garut,2026-12-30,28728.29,5745.66,240.75,31.68,6.55,9.79,estimasi_takaran_porsi_dan_bahan_mentah
-RCP-KAGGLE-4471562,Garut + referensi non-Garut,2026-12-30,22817.68,5704.42,301.81,30.95,31.07,6.25,estimasi_takaran_porsi_dan_bahan_mentah
-RCP-KAGGLE-4469261,Garut + referensi non-Garut,2026-12-30,39120.21,5588.6,199.21,30.3,7.31,5.47,estimasi_takaran_porsi_dan_bahan_mentah
-RCP-KAGGLE-4471433,Garut + referensi non-Garut,2026-12-30,34402.54,8600.64,250.59,29,14.21,8.79,estimasi_takaran_porsi_dan_bahan_mentah
-RCP-KAGGLE-4448850,Garut + referensi non-Garut,2026-12-30,47021.86,5877.73,436.36,34.84,55.13,9.37,estimasi_takaran_porsi_dan_bahan_mentah
-RCP-KAGGLE-4470089,Garut + referensi non-Garut,2026-12-30,52209.21,13052.3,323.79,33.84,31.44,7.3,estimasi_takaran_porsi_dan_bahan_mentah
-RCP-KAGGLE-3934445,Garut + referensi non-Garut,2026-12-30,60499.54,5499.96,202.98,29.98,7.54,5.94,estimasi_takaran_porsi_dan_bahan_mentah
-RCP-TMDB-53076,Garut + referensi non-Garut,2026-12-30,4772.28,2386.14,139.05,8.18,15.87,4.68,estimasi_takaran_porsi_dan_bahan_mentah
-RCP-TMDB-53281,Garut + referensi non-Garut,2026-12-30,72301.09,18075.27,148.58,26.86,11.37,0.39,estimasi_takaran_porsi_dan_bahan_mentah
-RCP-TMDB-53092,Garut + referensi non-Garut,2026-12-30,20330.64,10165.32,271.3,3.33,10.16,27.51,estimasi_takaran_porsi_dan_bahan_mentah
+RCP-KAGGLE-4472147,Garut + referensi non-Garut,2026-12-30,27449.87,6862.47,195.25,17.17,8.20,10.46,estimasi_takaran_porsi_dan_bahan_mentah
+RCP-KAGGLE-4466395,Garut + referensi non-Garut,2026-12-30,33779.58,16889.79,344.08,34.46,30.93,11.11,estimasi_takaran_porsi_dan_bahan_mentah
+RCP-KAGGLE-4471637,Garut + referensi non-Garut,2026-12-30,53319.13,7617.02,194.75,18.69,17.19,6.09,estimasi_takaran_porsi_dan_bahan_mentah
+RCP-KAGGLE-4471738,Garut + referensi non-Garut,2026-12-30,29804.38,5960.88,246.15,18.42,4.06,17.39,estimasi_takaran_porsi_dan_bahan_mentah
+RCP-KAGGLE-4471562,Garut + referensi non-Garut,2026-12-30,24163.93,6040.98,448.02,30.95,31.08,22.49,estimasi_takaran_porsi_dan_bahan_mentah
+RCP-KAGGLE-4469261,Garut + referensi non-Garut,2026-12-30,41093.61,5870.52,314.88,30.30,7.32,18.32,estimasi_takaran_porsi_dan_bahan_mentah
+RCP-KAGGLE-4471433,Garut + referensi non-Garut,2026-12-30,36965.26,9241.32,223.85,18.26,19.81,8.11,estimasi_takaran_porsi_dan_bahan_mentah
+RCP-KAGGLE-4448850,Garut + referensi non-Garut,2026-12-30,49367.56,6170.95,489.60,23.79,53.05,21.11,estimasi_takaran_porsi_dan_bahan_mentah
+RCP-KAGGLE-4470089,Garut + referensi non-Garut,2026-12-30,55766.46,13941.61,385.22,33.98,32.48,13.61,estimasi_takaran_porsi_dan_bahan_mentah
+RCP-KAGGLE-3934445,Garut + referensi non-Garut,2026-12-30,44140.68,5517.58,237.18,17.03,5.81,16.29,estimasi_takaran_porsi_dan_bahan_mentah
+RCP-TMDB-53076,Garut + referensi non-Garut,2026-12-30,4875.78,4875.78,323.07,16.36,31.73,14.35,estimasi_takaran_porsi_dan_bahan_mentah
+RCP-TMDB-53281,Garut + referensi non-Garut,2026-12-30,73033.86,18258.47,183.56,26.91,11.58,4.20,estimasi_takaran_porsi_dan_bahan_mentah
+RCP-TMDB-53092,Garut + referensi non-Garut,2026-12-30,20330.62,6776.87,180.87,2.22,6.78,18.34,estimasi_takaran_porsi_dan_bahan_mentah
 RCP-TMDB-53288,Garut + referensi non-Garut,2026-12-30,33534.18,16767.09,109.19,2.33,12.18,7.09,estimasi_takaran_porsi_dan_bahan_mentah
 RCP-MDL-0000,Garut + referensi non-Garut,2026-12-30,38424.41,12808.14,282.91,29.07,19.48,11.00,estimasi_takaran_sumber_mendeley
-RCP-MDL-0009,Garut + referensi non-Garut,2026-12-30,21909.12,10954.56,398.20,32.59,40.20,16.79,estimasi_takaran_sumber_mendeley
-RCP-MDL-0021,Garut + referensi non-Garut,2026-12-30,32733.52,6546.70,148.21,15.59,14.95,3.21,estimasi_takaran_sumber_mendeley
-RCP-MDL-0023,Garut + referensi non-Garut,2026-12-30,17351.03,2891.84,184.69,3.68,26.86,8.06,estimasi_takaran_sumber_mendeley
-RCP-MDL-0024,Garut + referensi non-Garut,2026-12-30,51872.28,12968.07,238.48,10.93,33.89,7.88,estimasi_takaran_sumber_mendeley
-RCP-MDL-0028,Garut + referensi non-Garut,2026-12-30,20866.71,5216.68,212.96,12.58,11.86,13.77,estimasi_takaran_sumber_mendeley
-RCP-MDL-0039,Garut + referensi non-Garut,2026-12-30,65282.29,32641.15,1208.61,55.40,41.25,96.49,estimasi_takaran_sumber_mendeley
+RCP-MDL-0009,Garut + referensi non-Garut,2026-12-30,22633.62,7544.54,370.43,21.73,26.81,22.86,estimasi_takaran_sumber_mendeley
+RCP-MDL-0021,Garut + referensi non-Garut,2026-12-30,33975.55,6795.11,256.17,15.59,14.96,15.20,estimasi_takaran_sumber_mendeley
+RCP-MDL-0023,Garut + referensi non-Garut,2026-12-30,20634.00,3439.00,310.76,7.07,56.14,8.13,estimasi_takaran_sumber_mendeley
+RCP-MDL-0024,Garut + referensi non-Garut,2026-12-30,52596.78,17532.26,422.94,14.57,45.20,22.16,estimasi_takaran_sumber_mendeley
+RCP-MDL-0028,Garut + referensi non-Garut,2026-12-30,21487.71,5371.93,280.43,12.58,11.86,21.27,estimasi_takaran_sumber_mendeley
+RCP-MDL-0039,Garut + referensi non-Garut,2026-12-30,63881.89,15970.47,580.68,27.04,20.34,46.04,estimasi_takaran_sumber_mendeley
 RCP-MDL-0046,Garut + referensi non-Garut,2026-12-30,57895.70,8270.81,202.12,21.10,17.93,5.25,estimasi_takaran_sumber_mendeley
-RCP-MDL-0053,Garut + referensi non-Garut,2026-12-30,78791.29,19697.82,205.85,29.80,13.75,4.00,estimasi_takaran_sumber_mendeley
-RCP-MDL-0056,Garut + referensi non-Garut,2026-12-30,80209.10,13368.18,302.75,38.36,27.98,4.33,estimasi_takaran_sumber_mendeley
-RCP-MDL-0071,Garut + referensi non-Garut,2026-12-30,28382.21,7095.55,144.93,16.65,14.38,2.85,estimasi_takaran_sumber_mendeley
-RCP-MDL-0078,Garut + referensi non-Garut,2026-12-30,49282.74,16427.58,142.14,8.70,42.61,0.62,estimasi_takaran_sumber_mendeley
-RCP-MDL-0082,Garut + referensi non-Garut,2026-12-30,28794.67,9598.22,369.83,19.06,19.86,26.82,estimasi_takaran_sumber_mendeley
-RCP-MDL-0088,Garut + referensi non-Garut,2026-12-30,25942.04,6485.51,248.45,14.21,9.36,17.27,estimasi_takaran_sumber_mendeley
-RCP-MDL-0090,Garut + referensi non-Garut,2026-12-30,28569.23,4761.54,228.26,17.70,13.94,12.51,estimasi_takaran_sumber_mendeley
-RCP-MDL-0096,Garut + referensi non-Garut,2026-12-30,71742.59,35871.30,1019.27,36.27,89.10,64.91,estimasi_takaran_sumber_mendeley
-RCP-MDL-0097,Garut + referensi non-Garut,2026-12-30,63039.56,31519.78,694.26,68.00,69.12,17.63,estimasi_takaran_sumber_mendeley
-RCP-MDL-0106,Garut + referensi non-Garut,2026-12-30,100369.43,20073.89,226.32,27.29,30.04,0.52,estimasi_takaran_sumber_mendeley
-RCP-MDL-0114,Garut + referensi non-Garut,2026-12-30,53018.40,7574.06,178.11,19.18,14.39,5.26,estimasi_takaran_sumber_mendeley
-RCP-MDL-0145,Garut + referensi non-Garut,2026-12-30,36853.06,5264.72,174.45,3.90,25.75,7.22,estimasi_takaran_sumber_mendeley
-RCP-MDL-0146,Garut + referensi non-Garut,2026-12-30,22888.42,5722.11,127.35,14.22,13.83,1.83,estimasi_takaran_sumber_mendeley
-RCP-MDL-0162,Garut + referensi non-Garut,2026-12-30,25121.02,6280.26,126.73,12.73,14.86,2.32,estimasi_takaran_sumber_mendeley
-RCP-MDL-0163,Garut + referensi non-Garut,2026-12-30,35723.73,8930.93,165.72,8.80,15.47,8.73,estimasi_takaran_sumber_mendeley
-RCP-MDL-0165,Garut + referensi non-Garut,2026-12-30,19962.43,3992.49,150.92,9.92,12.49,8.52,estimasi_takaran_sumber_mendeley
-RCP-MDL-0169,Garut + referensi non-Garut,2026-12-30,95865.16,23966.29,352.56,34.48,38.99,7.13,estimasi_takaran_sumber_mendeley
-RCP-MDL-0174,Garut + referensi non-Garut,2026-12-30,23845.99,5961.50,216.50,21.27,11.53,11.02,estimasi_takaran_sumber_mendeley
-RCP-MDL-0181,Garut + referensi non-Garut,2026-12-30,9808.37,4904.19,333.68,3.12,82.95,0.31,estimasi_takaran_sumber_mendeley
-RCP-MDL-0184,Garut + referensi non-Garut,2026-12-30,29699.41,9899.80,388.69,7.60,61.99,15.47,estimasi_takaran_sumber_mendeley
-RCP-MDL-0194,Garut + referensi non-Garut,2026-12-30,42848.43,10712.11,336.43,30.24,52.91,1.22,estimasi_takaran_sumber_mendeley
-RCP-MDL-0203,Garut + referensi non-Garut,2026-12-30,29974.54,7493.64,279.28,19.99,17.12,15.16,estimasi_takaran_sumber_mendeley
-RCP-MDL-0208,Garut + referensi non-Garut,2026-12-30,29359.73,5871.95,222.33,25.90,8.02,10.52,estimasi_takaran_sumber_mendeley
-RCP-MDL-0214,Garut + referensi non-Garut,2026-12-30,38991.26,19495.63,419.08,27.39,35.20,19.44,estimasi_takaran_sumber_mendeley
-RCP-MDL-0224,Garut + referensi non-Garut,2026-12-30,54682.55,9113.76,142.35,10.23,12.22,6.15,estimasi_takaran_sumber_mendeley
-RCP-MDL-0227,Garut + referensi non-Garut,2026-12-30,19465.65,3244.27,120.74,7.96,6.40,7.11,estimasi_takaran_sumber_mendeley
-RCP-MDL-0234,Garut + referensi non-Garut,2026-12-30,28387.14,14193.57,555.82,29.08,45.92,29.25,estimasi_takaran_sumber_mendeley
-RCP-MDL-0255,Garut + referensi non-Garut,2026-12-30,55713.45,13928.36,283.19,29.25,15.75,11.46,estimasi_takaran_sumber_mendeley
+RCP-MDL-0053,Garut + referensi non-Garut,2026-12-30,78975.80,19743.95,248.49,29.69,13.37,8.91,estimasi_takaran_sumber_mendeley
+RCP-MDL-0056,Garut + referensi non-Garut,2026-12-30,79310.33,13218.39,331.20,38.34,27.84,7.56,estimasi_takaran_sumber_mendeley
+RCP-MDL-0071,Garut + referensi non-Garut,2026-12-30,27727.97,6931.99,177.96,16.61,14.23,6.59,estimasi_takaran_sumber_mendeley
+RCP-MDL-0078,Garut + referensi non-Garut,2026-12-30,31774.74,10591.58,290.73,5.88,28.37,20.56,estimasi_takaran_sumber_mendeley
+RCP-MDL-0082,Garut + referensi non-Garut,2026-12-30,28068.36,9356.12,410.74,18.89,18.82,31.76,estimasi_takaran_sumber_mendeley
+RCP-MDL-0088,Garut + referensi non-Garut,2026-12-30,27628.04,6907.01,308.23,23.36,11.80,18.89,estimasi_takaran_sumber_mendeley
+RCP-MDL-0090,Garut + referensi non-Garut,2026-12-30,29293.73,4882.29,280.75,17.70,13.95,18.34,estimasi_takaran_sumber_mendeley
+RCP-MDL-0096,Garut + referensi non-Garut,2026-12-30,73081.92,18270.48,556.87,18.27,44.96,37.46,estimasi_takaran_sumber_mendeley
+RCP-MDL-0097,Garut + referensi non-Garut,2026-12-30,37710.71,9427.68,328.01,14.83,32.02,16.78,estimasi_takaran_sumber_mendeley
+RCP-MDL-0106,Garut + referensi non-Garut,2026-12-30,101652.83,20330.57,334.28,27.29,30.04,12.51,estimasi_takaran_sumber_mendeley
+RCP-MDL-0114,Garut + referensi non-Garut,2026-12-30,52680.42,7525.77,178.11,19.18,14.39,5.26,estimasi_takaran_sumber_mendeley
+RCP-MDL-0145,Garut + referensi non-Garut,2026-12-30,36908.25,5272.61,174.45,3.90,25.75,7.22,estimasi_takaran_sumber_mendeley
+RCP-MDL-0146,Garut + referensi non-Garut,2026-12-30,22754.98,11377.49,279.60,28.44,16.66,11.16,estimasi_takaran_sumber_mendeley
+RCP-MDL-0162,Garut + referensi non-Garut,2026-12-30,25742.02,8580.67,258.95,16.97,19.81,13.09,estimasi_takaran_sumber_mendeley
+RCP-MDL-0163,Garut + referensi non-Garut,2026-12-30,51556.51,12889.13,261.98,16.18,19.19,14.33,estimasi_takaran_sumber_mendeley
+RCP-MDL-0165,Garut + referensi non-Garut,2026-12-30,23005.03,4601.01,171.62,10.13,12.99,10.66,estimasi_takaran_sumber_mendeley
+RCP-MDL-0169,Garut + referensi non-Garut,2026-12-30,75409.56,18852.39,407.41,31.61,30.57,18.24,estimasi_takaran_sumber_mendeley
+RCP-MDL-0174,Garut + referensi non-Garut,2026-12-30,20455.28,5113.82,193.62,19.42,10.25,9.85,estimasi_takaran_sumber_mendeley
+RCP-MDL-0181,Garut + referensi non-Garut,2026-12-30,7102.63,3551.31,101.23,5.32,19.74,0.56,estimasi_takaran_sumber_mendeley
+RCP-MDL-0184,Garut + referensi non-Garut,2026-12-30,29699.42,5939.88,233.21,4.56,37.19,9.28,estimasi_takaran_sumber_mendeley
+RCP-MDL-0194,Garut + referensi non-Garut,2026-12-30,32712.91,8178.23,223.15,16.66,28.28,5.76,estimasi_takaran_sumber_mendeley
+RCP-MDL-0203,Garut + referensi non-Garut,2026-12-30,30595.53,7648.88,346.75,19.99,17.12,22.66,estimasi_takaran_sumber_mendeley
+RCP-MDL-0208,Garut + referensi non-Garut,2026-12-30,32299.51,6459.90,275.11,26.14,9.82,15.53,estimasi_takaran_sumber_mendeley
+RCP-MDL-0214,Garut + referensi non-Garut,2026-12-30,40526.82,10131.70,243.26,20.99,15.43,11.08,estimasi_takaran_sumber_mendeley
+RCP-MDL-0224,Garut + referensi non-Garut,2026-12-30,54682.55,13670.64,213.53,15.34,18.32,9.22,estimasi_takaran_sumber_mendeley
+RCP-MDL-0227,Garut + referensi non-Garut,2026-12-30,44778.87,7463.15,209.86,21.82,9.12,9.65,estimasi_takaran_sumber_mendeley
+RCP-MDL-0234,Garut + referensi non-Garut,2026-12-30,28387.13,7096.78,277.91,14.54,22.96,14.62,estimasi_takaran_sumber_mendeley
+RCP-MDL-0255,Garut + referensi non-Garut,2026-12-30,56530.95,14132.74,342.41,29.28,16.53,17.71,estimasi_takaran_sumber_mendeley
 RCP-MDL-0272,Garut + referensi non-Garut,2026-12-30,27309.74,13654.87,549.35,45.19,23.38,32.07,estimasi_takaran_sumber_mendeley
-RCP-MDL-0276,Garut + referensi non-Garut,2026-12-30,71558.33,5963.19,153.27,13.09,8.80,7.80,estimasi_takaran_sumber_mendeley
-RCP-MDL-0278,Garut + referensi non-Garut,2026-12-30,77671.19,12945.20,289.35,23.98,9.99,18.39,estimasi_takaran_sumber_mendeley
-RCP-MDL-0279,Garut + referensi non-Garut,2026-12-30,24964.75,8321.58,239.26,14.44,19.12,12.99,estimasi_takaran_sumber_mendeley
-RCP-MDL-0289,Garut + referensi non-Garut,2026-12-30,141253.05,35313.26,294.54,56.71,15.29,0.78,estimasi_takaran_sumber_mendeley
-RCP-MDL-0292,Garut + referensi non-Garut,2026-12-30,52481.06,13120.26,385.03,35.15,18.49,20.31,estimasi_takaran_sumber_mendeley
-RCP-MDL-0298,Garut + referensi non-Garut,2026-12-30,34472.46,8618.12,307.39,35.78,9.11,14.57,estimasi_takaran_sumber_mendeley
-RCP-MDL-0299,Garut + referensi non-Garut,2026-12-30,36657.36,6109.56,188.95,19.67,12.64,6.69,estimasi_takaran_sumber_mendeley
-RCP-MDL-0309,Garut + referensi non-Garut,2026-12-30,85263.29,17052.66,550.18,10.85,20.50,51.54,estimasi_takaran_sumber_mendeley
-RCP-MDL-0320,Garut + referensi non-Garut,2026-12-30,28741.08,7185.27,193.31,14.56,28.73,2.48,estimasi_takaran_sumber_mendeley
-RCP-MDL-0323,Garut + referensi non-Garut,2026-12-30,30180.52,7545.13,209.60,19.19,19.53,6.59,estimasi_takaran_sumber_mendeley
-RCP-MDL-0327,Garut + referensi non-Garut,2026-12-30,46061.47,11515.37,320.37,22.85,47.03,4.90,estimasi_takaran_sumber_mendeley
-RCP-MDL-0337,Garut + referensi non-Garut,2026-12-30,24760.86,4952.17,230.06,11.76,16.85,12.94,estimasi_takaran_sumber_mendeley
-RCP-MDL-0350,Garut + referensi non-Garut,2026-12-30,31819.20,4545.60,123.93,8.34,11.99,5.19,estimasi_takaran_sumber_mendeley
-RCP-MDL-0355,Garut + referensi non-Garut,2026-12-30,12479.82,3119.95,609.45,13.32,115.50,12.95,estimasi_takaran_sumber_mendeley
+RCP-MDL-0276,Garut + referensi non-Garut,2026-12-30,73944.83,12324.14,369.35,28.88,18.23,21.35,estimasi_takaran_sumber_mendeley
+RCP-MDL-0278,Garut + referensi non-Garut,2026-12-30,79183.02,13197.17,328.34,24.07,10.26,22.55,estimasi_takaran_sumber_mendeley
+RCP-MDL-0279,Garut + referensi non-Garut,2026-12-30,28335.25,9445.08,362.54,22.66,19.61,22.81,estimasi_takaran_sumber_mendeley
+RCP-MDL-0289,Garut + referensi non-Garut,2026-12-30,96788.96,24197.24,360.69,35.83,16.68,16.79,estimasi_takaran_sumber_mendeley
+RCP-MDL-0292,Garut + referensi non-Garut,2026-12-30,54584.35,13646.09,438.43,35.53,20.18,25.32,estimasi_takaran_sumber_mendeley
+RCP-MDL-0298,Garut + referensi non-Garut,2026-12-30,34865.76,8716.44,341.13,35.78,9.11,18.31,estimasi_takaran_sumber_mendeley
+RCP-MDL-0299,Garut + referensi non-Garut,2026-12-30,36957.36,6159.56,190.94,19.69,13.16,6.70,estimasi_takaran_sumber_mendeley
+RCP-MDL-0309,Garut + referensi non-Garut,2026-12-30,53371.02,10674.20,326.20,8.56,16.61,28.02,estimasi_takaran_sumber_mendeley
+RCP-MDL-0320,Garut + referensi non-Garut,2026-12-30,25962.48,6490.62,240.51,22.78,28.91,4.07,estimasi_takaran_sumber_mendeley
+RCP-MDL-0323,Garut + referensi non-Garut,2026-12-30,33791.51,8447.88,419.47,35.95,25.68,21.02,estimasi_takaran_sumber_mendeley
+RCP-MDL-0327,Garut + referensi non-Garut,2026-12-30,39588.12,9897.03,350.64,20.32,26.31,18.32,estimasi_takaran_sumber_mendeley
+RCP-MDL-0337,Garut + referensi non-Garut,2026-12-30,19177.48,3835.50,178.41,7.51,14.34,10.20,estimasi_takaran_sumber_mendeley
+RCP-MDL-0350,Garut + referensi non-Garut,2026-12-30,32336.79,4619.54,156.06,8.34,12.00,8.76,estimasi_takaran_sumber_mendeley
+RCP-MDL-0355,Garut + referensi non-Garut,2026-12-30,12521.22,2086.87,406.30,8.88,77.00,8.64,estimasi_takaran_sumber_mendeley
 RCP-MDL-0365,Garut + referensi non-Garut,2026-12-30,44280.28,11070.07,351.02,23.93,24.38,18.50,estimasi_takaran_sumber_mendeley
-RCP-MDL-0367,Garut + referensi non-Garut,2026-12-30,94614.59,15769.10,225.17,26.42,24.11,2.81,estimasi_takaran_sumber_mendeley
-RCP-MDL-0368,Garut + referensi non-Garut,2026-12-30,55965.70,11193.14,246.97,17.70,19.54,11.13,estimasi_takaran_sumber_mendeley
-RCP-MDL-0371,Garut + referensi non-Garut,2026-12-30,88698.32,8869.83,166.30,20.68,11.84,4.21,estimasi_takaran_sumber_mendeley
+RCP-MDL-0367,Garut + referensi non-Garut,2026-12-30,95201.09,15866.85,262.65,26.42,24.11,6.98,estimasi_takaran_sumber_mendeley
+RCP-MDL-0368,Garut + referensi non-Garut,2026-12-30,56438.50,11287.70,251.38,17.70,21.05,11.04,estimasi_takaran_sumber_mendeley
+RCP-MDL-0371,Garut + referensi non-Garut,2026-12-30,89871.32,8987.13,211.28,20.68,11.84,9.20,estimasi_takaran_sumber_mendeley
 RCP-MDL-0384,Garut + referensi non-Garut,2026-12-30,27948.30,6987.07,215.02,15.55,20.07,9.06,estimasi_takaran_sumber_mendeley
-RCP-MDL-0394,Garut + referensi non-Garut,2026-12-30,161707.61,32341.52,265.28,47.72,17.18,0.75,estimasi_takaran_sumber_mendeley
-RCP-MDL-0404,Garut + referensi non-Garut,2026-12-30,39340.98,9835.25,206.41,17.59,14.15,9.89,estimasi_takaran_sumber_mendeley
-RCP-MDL-0409,Garut + referensi non-Garut,2026-12-30,23141.56,4628.31,129.12,9.50,8.40,7.08,estimasi_takaran_sumber_mendeley
-RCP-MDL-0416,Garut + referensi non-Garut,2026-12-30,45833.84,22916.92,242.41,31.52,22.81,3.45,estimasi_takaran_sumber_mendeley
-RCP-MDL-0422,Garut + referensi non-Garut,2026-12-30,39739.54,9934.89,334.74,15.98,26.88,18.64,estimasi_takaran_sumber_mendeley
-RCP-MDL-0427,Garut + referensi non-Garut,2026-12-30,34424.08,8606.02,260.86,14.32,48.51,2.29,estimasi_takaran_sumber_mendeley
-RCP-MDL-0433,Garut + referensi non-Garut,2026-12-30,36703.34,7340.67,188.64,23.16,15.35,3.99,estimasi_takaran_sumber_mendeley
-RCP-MDL-0436,Garut + referensi non-Garut,2026-12-30,103603.51,20720.70,447.69,28.38,20.67,28.35,estimasi_takaran_sumber_mendeley
-RCP-MDL-0438,Garut + referensi non-Garut,2026-12-30,19475.63,9737.82,539.05,20.62,68.08,22.44,estimasi_takaran_sumber_mendeley
-RCP-MDL-0451,Garut + referensi non-Garut,2026-12-30,22612.07,4522.41,618.91,12.47,130.93,7.17,estimasi_takaran_sumber_mendeley
-RCP-MDL-0454,Garut + referensi non-Garut,2026-12-30,25345.26,3168.16,122.08,7.28,16.31,3.67,estimasi_takaran_sumber_mendeley
-RCP-MDL-0457,Garut + referensi non-Garut,2026-12-30,9364.05,1872.81,164.95,4.06,31.78,3.28,estimasi_takaran_sumber_mendeley
-RCP-MDL-0464,Garut + referensi non-Garut,2026-12-30,50392.32,8398.72,181.47,22.07,12.43,5.41,estimasi_takaran_sumber_mendeley
-RCP-MDL-0470,Garut + referensi non-Garut,2026-12-30,41903.94,5237.99,275.49,19.06,24.23,11.47,estimasi_takaran_sumber_mendeley
-RCP-MDL-0479,Garut + referensi non-Garut,2026-12-30,26158.46,6539.61,197.24,12.26,30.89,3.21,estimasi_takaran_sumber_mendeley
+RCP-MDL-0394,Garut + referensi non-Garut,2026-12-30,163681.01,32736.20,427.23,47.72,17.19,18.74,estimasi_takaran_sumber_mendeley
+RCP-MDL-0404,Garut + referensi non-Garut,2026-12-30,35786.29,8946.57,204.13,17.48,13.67,9.86,estimasi_takaran_sumber_mendeley
+RCP-MDL-0409,Garut + referensi non-Garut,2026-12-30,23141.56,7713.85,215.20,15.83,14.00,11.79,estimasi_takaran_sumber_mendeley
+RCP-MDL-0416,Garut + referensi non-Garut,2026-12-30,43084.37,21542.19,305.69,31.31,21.92,10.90,estimasi_takaran_sumber_mendeley
+RCP-MDL-0422,Garut + referensi non-Garut,2026-12-30,33122.96,8280.74,276.88,15.18,24.54,13.60,estimasi_takaran_sumber_mendeley
+RCP-MDL-0427,Garut + referensi non-Garut,2026-12-30,35805.08,8951.27,387.56,14.35,49.30,16.04,estimasi_takaran_sumber_mendeley
+RCP-MDL-0433,Garut + referensi non-Garut,2026-12-30,37945.34,7589.07,296.60,23.16,15.35,15.98,estimasi_takaran_sumber_mendeley
+RCP-MDL-0436,Garut + referensi non-Garut,2026-12-30,104045.11,20809.02,483.68,28.38,20.67,32.35,estimasi_takaran_sumber_mendeley
+RCP-MDL-0438,Garut + referensi non-Garut,2026-12-30,14985.76,7492.88,509.68,19.74,39.02,32.43,estimasi_takaran_sumber_mendeley
+RCP-MDL-0451,Garut + referensi non-Garut,2026-12-30,22987.07,3831.18,517.14,10.43,109.29,6.03,estimasi_takaran_sumber_mendeley
+RCP-MDL-0454,Garut + referensi non-Garut,2026-12-30,26173.29,5234.66,267.31,11.65,26.10,13.86,estimasi_takaran_sumber_mendeley
+RCP-MDL-0457,Garut + referensi non-Garut,2026-12-30,9571.08,4785.54,457.36,10.15,79.45,13.19,estimasi_takaran_sumber_mendeley
+RCP-MDL-0464,Garut + referensi non-Garut,2026-12-30,46909.82,7818.30,211.79,21.16,11.19,9.53,estimasi_takaran_sumber_mendeley
+RCP-MDL-0470,Garut + referensi non-Garut,2026-12-30,42421.44,5302.68,303.61,19.06,24.23,14.59,estimasi_takaran_sumber_mendeley
+RCP-MDL-0479,Garut + referensi non-Garut,2026-12-30,33206.72,8301.68,277.26,17.76,31.93,9.19,estimasi_takaran_sumber_mendeley
 RCP-MDL-0484,Garut + referensi non-Garut,2026-12-30,28748.51,4791.42,255.69,3.74,28.91,15.10,estimasi_takaran_sumber_mendeley
-RCP-MDL-0489,Garut + referensi non-Garut,2026-12-30,27766.97,6941.74,138.52,13.78,10.34,4.90,estimasi_takaran_sumber_mendeley
-RCP-MDL-0492,Garut + referensi non-Garut,2026-12-30,26405.29,8801.76,233.50,29.23,13.38,7.53,estimasi_takaran_sumber_mendeley
-RCP-MDL-0493,Garut + referensi non-Garut,2026-12-30,21042.61,4208.52,183.91,7.24,7.24,15.43,estimasi_takaran_sumber_mendeley
-RCP-MDL-0499,Garut + referensi non-Garut,2026-12-30,73056.62,7305.66,242.07,33.48,10.93,7.38,estimasi_takaran_sumber_mendeley
+RCP-MDL-0489,Garut + referensi non-Garut,2026-12-30,24338.32,12169.16,259.57,26.48,17.51,9.75,estimasi_takaran_sumber_mendeley
+RCP-MDL-0492,Garut + referensi non-Garut,2026-12-30,27334.19,5466.84,215.95,17.54,9.03,12.51,estimasi_takaran_sumber_mendeley
+RCP-MDL-0493,Garut + referensi non-Garut,2026-12-30,21042.60,10521.30,459.76,18.10,18.10,38.57,estimasi_takaran_sumber_mendeley
+RCP-MDL-0499,Garut + referensi non-Garut,2026-12-30,73263.71,7326.37,242.07,33.48,10.93,7.38,estimasi_takaran_sumber_mendeley
 RCP-MDL-0504,Garut + referensi non-Garut,2026-12-30,14865.15,7432.57,145.28,11.33,16.98,5.05,estimasi_takaran_sumber_mendeley
 RCP-MDL-0508,Garut + referensi non-Garut,2026-12-30,19203.92,4800.98,168.61,4.04,25.67,6.45,estimasi_takaran_sumber_mendeley
 RCP-MDL-0517,Garut + referensi non-Garut,2026-12-30,103282.93,17213.82,264.30,21.75,37.60,4.21,estimasi_takaran_sumber_mendeley
 RCP-MDL-0535,Garut + referensi non-Garut,2026-12-30,43308.59,21654.29,261.37,31.08,15.72,8.28,estimasi_takaran_sumber_mendeley
-RCP-MDL-0550,Garut + referensi non-Garut,2026-12-30,199071.19,24883.90,405.65,30.99,20.07,24.31,estimasi_takaran_sumber_mendeley
-RCP-MDL-0567,Garut + referensi non-Garut,2026-12-30,67223.68,13444.74,163.29,21.54,12.11,4.15,estimasi_takaran_sumber_mendeley
-RCP-MDL-0568,Garut + referensi non-Garut,2026-12-30,25721.39,5144.28,158.86,13.77,9.33,7.56,estimasi_takaran_sumber_mendeley
-RCP-MDL-0572,Garut + referensi non-Garut,2026-12-30,35040.39,8760.10,214.47,18.84,22.79,5.95,estimasi_takaran_sumber_mendeley
-RCP-MDL-0575,Garut + referensi non-Garut,2026-12-30,32794.18,10931.39,207.14,24.07,18.64,4.10,estimasi_takaran_sumber_mendeley
-RCP-MDL-0581,Garut + referensi non-Garut,2026-12-30,115319.77,38439.92,349.24,47.39,23.70,7.73,estimasi_takaran_sumber_mendeley
-RCP-MDL-0589,Garut + referensi non-Garut,2026-12-30,31505.80,4500.83,121.25,8.51,10.54,5.66,estimasi_takaran_sumber_mendeley
+RCP-MDL-0550,Garut + referensi non-Garut,2026-12-30,199253.27,24906.66,405.21,31.00,19.95,24.31,estimasi_takaran_sumber_mendeley
+RCP-MDL-0567,Garut + referensi non-Garut,2026-12-30,68182.77,13636.55,244.26,21.54,12.11,13.14,estimasi_takaran_sumber_mendeley
+RCP-MDL-0568,Garut + referensi non-Garut,2026-12-30,34472.88,6894.58,275.04,23.20,12.44,15.34,estimasi_takaran_sumber_mendeley
+RCP-MDL-0572,Garut + referensi non-Garut,2026-12-30,34492.90,8623.23,247.76,18.76,19.95,10.94,estimasi_takaran_sumber_mendeley
+RCP-MDL-0575,Garut + referensi non-Garut,2026-12-30,33160.35,11053.45,412.42,23.41,18.36,27.33,estimasi_takaran_sumber_mendeley
+RCP-MDL-0581,Garut + referensi non-Garut,2026-12-30,115319.77,23063.95,209.54,28.43,14.22,4.64,estimasi_takaran_sumber_mendeley
+RCP-MDL-0589,Garut + referensi non-Garut,2026-12-30,31988.86,10662.95,342.89,19.86,24.61,19.87,estimasi_takaran_sumber_mendeley
 RCP-MDL-0610,Garut + referensi non-Garut,2026-12-30,68020.08,8502.51,249.70,23.71,13.11,11.96,estimasi_takaran_sumber_mendeley
-RCP-MDL-0621,Garut + referensi non-Garut,2026-12-30,117290.52,58645.26,890.36,102.51,80.95,18.90,estimasi_takaran_sumber_mendeley
-RCP-MDL-0624,Garut + referensi non-Garut,2026-12-30,48189.87,16063.29,577.24,21.34,23.66,44.85,estimasi_takaran_sumber_mendeley
-RCP-MDL-0626,Garut + referensi non-Garut,2026-12-30,21523.64,7174.55,275.40,16.75,12.75,18.12,estimasi_takaran_sumber_mendeley
-RCP-MDL-0628,Garut + referensi non-Garut,2026-12-30,70541.94,17635.48,200.70,12.07,41.90,7.90,estimasi_takaran_sumber_mendeley
-RCP-MDL-0633,Garut + referensi non-Garut,2026-12-30,58220.38,14555.09,445.22,56.84,23.89,13.93,estimasi_takaran_sumber_mendeley
-RCP-MDL-0638,Garut + referensi non-Garut,2026-12-30,40768.79,20384.39,566.92,50.17,32.68,28.04,estimasi_takaran_sumber_mendeley
-RCP-MDL-0639,Garut + referensi non-Garut,2026-12-30,22568.28,7522.76,589.31,14.98,99.38,16.44,estimasi_takaran_sumber_mendeley
-RCP-MDL-0642,Garut + referensi non-Garut,2026-12-30,17069.30,8534.65,989.37,39.51,188.25,8.73,estimasi_takaran_sumber_mendeley
-RCP-MDL-0649,Garut + referensi non-Garut,2026-12-30,12162.76,3040.69,278.39,7.59,57.82,3.09,estimasi_takaran_sumber_mendeley
-RCP-MDL-0651,Garut + referensi non-Garut,2026-12-30,89677.38,17935.48,191.69,25.23,18.10,2.17,estimasi_takaran_sumber_mendeley
-RCP-MDL-0656,Garut + referensi non-Garut,2026-12-30,16542.16,4135.54,123.09,14.12,8.43,4.23,estimasi_takaran_sumber_mendeley
-RCP-MDL-0668,Garut + referensi non-Garut,2026-12-30,37087.77,9271.94,303.79,16.98,44.17,8.02,estimasi_takaran_sumber_mendeley
-RCP-MDL-0676,Garut + referensi non-Garut,2026-12-30,35935.67,7187.13,146.88,15.19,14.12,3.56,estimasi_takaran_sumber_mendeley
-RCP-MDL-0680,Garut + referensi non-Garut,2026-12-30,34495.20,11498.40,179.21,18.20,22.20,2.11,estimasi_takaran_sumber_mendeley
-RCP-MDL-0693,Garut + referensi non-Garut,2026-12-30,72172.22,24057.41,284.63,33.28,34.95,2.61,estimasi_takaran_sumber_mendeley
-RCP-MDL-0700,Garut + referensi non-Garut,2026-12-30,12914.21,6457.11,276.44,29.93,17.39,10.89,estimasi_takaran_sumber_mendeley
+RCP-MDL-0621,Garut + referensi non-Garut,2026-12-30,49009.45,12252.36,298.61,18.29,22.48,15.74,estimasi_takaran_sumber_mendeley
+RCP-MDL-0624,Garut + referensi non-Garut,2026-12-30,26965.75,8988.58,341.86,26.86,17.26,18.87,estimasi_takaran_sumber_mendeley
+RCP-MDL-0626,Garut + referensi non-Garut,2026-12-30,21523.72,7174.57,275.40,16.75,12.75,18.12,estimasi_takaran_sumber_mendeley
+RCP-MDL-0628,Garut + referensi non-Garut,2026-12-30,35533.94,8883.48,290.20,7.97,21.24,22.82,estimasi_takaran_sumber_mendeley
+RCP-MDL-0633,Garut + referensi non-Garut,2026-12-30,58806.90,9801.15,334.30,37.89,15.93,13.45,estimasi_takaran_sumber_mendeley
+RCP-MDL-0638,Garut + referensi non-Garut,2026-12-30,40768.75,13589.58,377.95,33.45,21.79,18.69,estimasi_takaran_sumber_mendeley
+RCP-MDL-0639,Garut + referensi non-Garut,2026-12-30,25529.56,6382.39,441.98,11.23,74.54,12.33,estimasi_takaran_sumber_mendeley
+RCP-MDL-0642,Garut + referensi non-Garut,2026-12-30,23414.90,11707.45,989.37,39.51,188.25,8.73,estimasi_takaran_sumber_mendeley
+RCP-MDL-0649,Garut + referensi non-Garut,2026-12-30,12438.76,3109.69,300.88,7.59,57.83,5.59,estimasi_takaran_sumber_mendeley
+RCP-MDL-0651,Garut + referensi non-Garut,2026-12-30,90236.31,18047.26,236.67,25.23,18.11,7.17,estimasi_takaran_sumber_mendeley
+RCP-MDL-0656,Garut + referensi non-Garut,2026-12-30,18211.91,4552.98,315.35,18.92,10.22,23.14,estimasi_takaran_sumber_mendeley
+RCP-MDL-0668,Garut + referensi non-Garut,2026-12-30,37408.24,9352.06,483.73,16.98,44.18,28.00,estimasi_takaran_sumber_mendeley
+RCP-MDL-0676,Garut + referensi non-Garut,2026-12-30,36453.23,7290.65,191.86,15.19,14.12,8.55,estimasi_takaran_sumber_mendeley
+RCP-MDL-0680,Garut + referensi non-Garut,2026-12-30,35116.20,11705.40,269.18,18.20,22.20,12.10,estimasi_takaran_sumber_mendeley
+RCP-MDL-0693,Garut + referensi non-Garut,2026-12-30,72439.67,24146.56,329.61,33.28,34.95,7.60,estimasi_takaran_sumber_mendeley
+RCP-MDL-0700,Garut + referensi non-Garut,2026-12-30,13610.62,3402.66,216.94,14.96,8.70,14.19,estimasi_takaran_sumber_mendeley
 RCP-MDL-0738,Garut + referensi non-Garut,2026-12-30,71319.53,14263.91,399.35,32.43,21.57,21.22,estimasi_takaran_sumber_mendeley
-RCP-MDL-0744,Garut + referensi non-Garut,2026-12-30,168186.69,16818.67,292.92,24.89,12.09,16.39,estimasi_takaran_sumber_mendeley
-RCP-MDL-0746,Garut + referensi non-Garut,2026-12-30,83138.63,20784.66,531.71,12.95,51.58,39.71,estimasi_takaran_sumber_mendeley
-RCP-MDL-0761,Garut + referensi non-Garut,2026-12-30,52497.04,10499.41,428.85,38.75,19.54,24.79,estimasi_takaran_sumber_mendeley
-RCP-MDL-0772,Garut + referensi non-Garut,2026-12-30,49269.10,16423.03,446.54,10.75,78.49,9.27,estimasi_takaran_sumber_mendeley
-RCP-MDL-0779,Garut + referensi non-Garut,2026-12-30,13462.28,4487.43,158.14,22.00,9.29,4.20,estimasi_takaran_sumber_mendeley
-RCP-MDL-0784,Garut + referensi non-Garut,2026-12-30,41632.04,20816.02,993.29,28.41,150.45,35.33,estimasi_takaran_sumber_mendeley
-RCP-MDL-0790,Garut + referensi non-Garut,2026-12-30,54315.19,13578.80,297.61,36.23,29.54,4.02,estimasi_takaran_sumber_mendeley
-RCP-MDL-0811,Garut + referensi non-Garut,2026-12-30,48855.02,12213.76,183.77,22.96,14.69,4.21,estimasi_takaran_sumber_mendeley
-RCP-MDL-0824,Garut + referensi non-Garut,2026-12-30,41428.63,10357.16,273.83,21.62,24.63,11.02,estimasi_takaran_sumber_mendeley
-RCP-MDL-0837,Garut + referensi non-Garut,2026-12-30,44269.30,8853.86,592.30,48.52,42.82,25.06,estimasi_takaran_sumber_mendeley
-RCP-MDL-0849,Garut + referensi non-Garut,2026-12-30,95585.83,19117.17,273.17,22.29,42.16,2.39,estimasi_takaran_sumber_mendeley
-RCP-MDL-0862,Garut + referensi non-Garut,2026-12-30,26012.75,6503.19,433.84,16.32,61.64,13.86,estimasi_takaran_sumber_mendeley
-RCP-MDL-0873,Garut + referensi non-Garut,2026-12-30,27587.19,13793.59,327.48,11.59,77.14,0.48,estimasi_takaran_sumber_mendeley
-RCP-MDL-0875,Garut + referensi non-Garut,2026-12-30,18317.26,4579.31,641.53,9.54,123.30,12.88,estimasi_takaran_sumber_mendeley
-RCP-MDL-0890,Garut + referensi non-Garut,2026-12-30,16423.78,3284.76,158.03,10.21,8.67,9.68,estimasi_takaran_sumber_mendeley
-RCP-MDL-0896,Garut + referensi non-Garut,2026-12-30,39397.81,19698.90,513.10,50.11,39.45,18.03,estimasi_takaran_sumber_mendeley
-RCP-MDL-0899,Garut + referensi non-Garut,2026-12-30,43562.66,14520.89,630.79,38.03,95.26,13.05,estimasi_takaran_sumber_mendeley
-RCP-MDL-0900,Garut + referensi non-Garut,2026-12-30,40244.42,13414.81,240.99,18.07,37.14,2.75,estimasi_takaran_sumber_mendeley
-RCP-MDL-0938,Garut + referensi non-Garut,2026-12-30,45952.35,22976.17,883.18,33.75,28.68,74.84,estimasi_takaran_sumber_mendeley
+RCP-MDL-0744,Garut + referensi non-Garut,2026-12-30,161733.74,16173.37,210.68,24.83,11.82,7.38,estimasi_takaran_sumber_mendeley
+RCP-MDL-0746,Garut + referensi non-Garut,2026-12-30,48625.91,12156.48,268.62,5.65,26.18,19.84,estimasi_takaran_sumber_mendeley
+RCP-MDL-0761,Garut + referensi non-Garut,2026-12-30,52958.19,5295.82,236.92,19.38,9.77,14.89,estimasi_takaran_sumber_mendeley
+RCP-MDL-0772,Garut + referensi non-Garut,2026-12-30,51833.21,10366.64,292.89,6.63,53.17,5.56,estimasi_takaran_sumber_mendeley
+RCP-MDL-0779,Garut + referensi non-Garut,2026-12-30,14158.52,4719.51,263.11,22.00,9.30,15.86,estimasi_takaran_sumber_mendeley
+RCP-MDL-0784,Garut + referensi non-Garut,2026-12-30,37084.90,18542.45,812.45,28.83,77.21,47.83,estimasi_takaran_sumber_mendeley
+RCP-MDL-0790,Garut + referensi non-Garut,2026-12-30,54915.23,10983.05,242.87,29.04,24.89,3.23,estimasi_takaran_sumber_mendeley
+RCP-MDL-0811,Garut + referensi non-Garut,2026-12-30,49789.02,12447.26,230.90,23.24,15.06,9.22,estimasi_takaran_sumber_mendeley
+RCP-MDL-0824,Garut + referensi non-Garut,2026-12-30,39031.12,9757.78,264.15,20.39,22.94,10.95,estimasi_takaran_sumber_mendeley
+RCP-MDL-0837,Garut + referensi non-Garut,2026-12-30,44890.30,8978.06,646.28,48.52,42.82,31.06,estimasi_takaran_sumber_mendeley
+RCP-MDL-0849,Garut + referensi non-Garut,2026-12-30,95643.36,19128.67,363.93,22.27,28.44,18.38,estimasi_takaran_sumber_mendeley
+RCP-MDL-0862,Garut + referensi non-Garut,2026-12-30,31783.75,7945.94,478.82,16.32,61.64,18.86,estimasi_takaran_sumber_mendeley
+RCP-MDL-0873,Garut + referensi non-Garut,2026-12-30,29450.29,7362.57,366.17,5.80,38.58,22.72,estimasi_takaran_sumber_mendeley
+RCP-MDL-0875,Garut + referensi non-Garut,2026-12-30,26650.42,4441.74,427.68,6.36,82.20,8.59,estimasi_takaran_sumber_mendeley
+RCP-MDL-0890,Garut + referensi non-Garut,2026-12-30,20213.37,4042.67,259.70,12.33,10.93,19.05,estimasi_takaran_sumber_mendeley
+RCP-MDL-0896,Garut + referensi non-Garut,2026-12-30,39397.85,9849.46,256.55,25.05,19.73,9.01,estimasi_takaran_sumber_mendeley
+RCP-MDL-0899,Garut + referensi non-Garut,2026-12-30,43873.16,14624.39,675.78,38.03,95.26,18.04,estimasi_takaran_sumber_mendeley
+RCP-MDL-0900,Garut + referensi non-Garut,2026-12-30,34289.43,11429.81,261.57,16.33,29.42,9.23,estimasi_takaran_sumber_mendeley
+RCP-MDL-0938,Garut + referensi non-Garut,2026-12-30,29202.34,14601.17,595.68,30.88,21.75,45.09,estimasi_takaran_sumber_mendeley
 RCP-MDL-0940,Garut + referensi non-Garut,2026-12-30,21983.20,10991.60,512.43,12.68,19.21,44.67,estimasi_takaran_sumber_mendeley
-RCP-MDL-0942,Garut + referensi non-Garut,2026-12-30,23952.16,4790.43,284.20,20.23,22.47,13.50,estimasi_takaran_sumber_mendeley
-RCP-MDL-0948,Garut + referensi non-Garut,2026-12-30,22612.78,11306.39,462.97,38.51,41.14,17.28,estimasi_takaran_sumber_mendeley
-RCP-MDL-0958,Garut + referensi non-Garut,2026-12-30,22039.97,3673.33,180.57,9.30,8.35,12.43,estimasi_takaran_sumber_mendeley
-RCP-MDL-0962,Garut + referensi non-Garut,2026-12-30,14656.76,4885.59,211.01,13.30,22.12,7.76,estimasi_takaran_sumber_mendeley
-RCP-MDL-0967,Garut + referensi non-Garut,2026-12-30,15894.39,7947.19,169.11,17.91,16.84,3.43,estimasi_takaran_sumber_mendeley
-RCP-MDL-0973,Garut + referensi non-Garut,2026-12-30,136109.75,22684.96,743.30,37.37,118.33,12.25,estimasi_takaran_sumber_mendeley
+RCP-MDL-0942,Garut + referensi non-Garut,2026-12-30,18875.43,3775.09,315.91,15.97,14.09,22.55,estimasi_takaran_sumber_mendeley
+RCP-MDL-0948,Garut + referensi non-Garut,2026-12-30,20683.66,10341.83,518.85,33.85,38.41,26.78,estimasi_takaran_sumber_mendeley
+RCP-MDL-0958,Garut + referensi non-Garut,2026-12-30,21557.90,3592.98,159.38,7.59,7.95,11.02,estimasi_takaran_sumber_mendeley
+RCP-MDL-0962,Garut + referensi non-Garut,2026-12-30,15174.26,5058.09,285.99,13.30,22.13,16.09,estimasi_takaran_sumber_mendeley
+RCP-MDL-0967,Garut + referensi non-Garut,2026-12-30,16335.99,8167.99,329.56,28.95,18.93,15.42,estimasi_takaran_sumber_mendeley
+RCP-MDL-0973,Garut + referensi non-Garut,2026-12-30,161394.59,16139.46,551.80,22.75,98.01,7.39,estimasi_takaran_sumber_mendeley
 RCP-MDL-0974,Garut + referensi non-Garut,2026-12-30,31976.46,7994.12,304.55,23.31,20.19,15.76,estimasi_takaran_sumber_mendeley
-RCP-MDL-0986,Garut + referensi non-Garut,2026-12-30,52013.49,8668.91,280.25,38.25,17.83,6.83,estimasi_takaran_sumber_mendeley
-RCP-MDL-0991,Garut + referensi non-Garut,2026-12-30,35195.52,7039.10,193.61,14.03,27.91,2.74,estimasi_takaran_sumber_mendeley
-RCP-MDL-0994,Garut + referensi non-Garut,2026-12-30,34212.51,8553.13,186.12,17.28,11.06,8.80,estimasi_takaran_sumber_mendeley
-RCP-MDL-1004,Garut + referensi non-Garut,2026-12-30,79594.33,19898.58,306.74,11.31,66.35,0.62,estimasi_takaran_sumber_mendeley
-RCP-MDL-1006,Garut + referensi non-Garut,2026-12-30,108233.17,27058.29,833.04,25.48,38.22,68.38,estimasi_takaran_sumber_mendeley
-RCP-MDL-1010,Garut + referensi non-Garut,2026-12-30,36724.62,12241.54,366.36,32.99,32.09,12.72,estimasi_takaran_sumber_mendeley
-RCP-MDL-1017,Garut + referensi non-Garut,2026-12-30,67372.03,11228.67,295.47,20.79,38.03,6.35,estimasi_takaran_sumber_mendeley
-RCP-MDL-1018,Garut + referensi non-Garut,2026-12-30,83679.89,20919.97,721.47,27.99,30.93,58.99,estimasi_takaran_sumber_mendeley
-RCP-MDL-1027,Garut + referensi non-Garut,2026-12-30,39856.17,4982.02,287.74,23.67,11.52,17.92,estimasi_takaran_sumber_mendeley
-RCP-MDL-1033,Garut + referensi non-Garut,2026-12-30,18418.84,9209.42,363.08,35.64,25.20,15.07,estimasi_takaran_sumber_mendeley
-RCP-MDL-1041,Garut + referensi non-Garut,2026-12-30,14193.61,7096.80,356.53,20.53,33.89,15.58,estimasi_takaran_sumber_mendeley
-RCP-MDL-1042,Garut + referensi non-Garut,2026-12-30,42154.36,10538.59,409.72,20.11,29.81,24.52,estimasi_takaran_sumber_mendeley
-RCP-MDL-1043,Garut + referensi non-Garut,2026-12-30,25836.59,6459.15,234.34,14.19,24.04,9.71,estimasi_takaran_sumber_mendeley
-RCP-MDL-1053,Garut + referensi non-Garut,2026-12-30,74083.25,18520.81,717.85,27.73,22.17,60.27,estimasi_takaran_sumber_mendeley
-RCP-MDL-1054,Garut + referensi non-Garut,2026-12-30,9718.02,4859.01,299.69,13.09,38.78,12.41,estimasi_takaran_sumber_mendeley
-RCP-MDL-1069,Garut + referensi non-Garut,2026-12-30,35805.48,5967.58,234.80,13.84,13.29,14.32,estimasi_takaran_sumber_mendeley
-RCP-MDL-1082,Garut + referensi non-Garut,2026-12-30,26489.86,8829.95,436.06,35.61,22.13,24.31,estimasi_takaran_sumber_mendeley
-RCP-MDL-1090,Garut + referensi non-Garut,2026-12-30,34007.59,11335.86,226.99,23.37,17.36,7.25,estimasi_takaran_sumber_mendeley
-RCP-MDL-1097,Garut + referensi non-Garut,2026-12-30,38893.08,9723.27,178.89,21.89,14.79,4.36,estimasi_takaran_sumber_mendeley
-RCP-MDL-1105,Garut + referensi non-Garut,2026-12-30,29024.25,5804.85,157.83,23.01,6.88,3.99,estimasi_takaran_sumber_mendeley
-RCP-MDL-1107,Garut + referensi non-Garut,2026-12-30,17839.06,4459.77,211.77,13.57,12.43,13.95,estimasi_takaran_sumber_mendeley
-RCP-MDL-1116,Garut + referensi non-Garut,2026-12-30,13437.73,3359.43,434.02,13.76,97.90,0.53,estimasi_takaran_sumber_mendeley
-RCP-MDL-1118,Garut + referensi non-Garut,2026-12-30,20016.60,5004.15,204.26,12.29,12.54,11.89,estimasi_takaran_sumber_mendeley
-RCP-MDL-1120,Garut + referensi non-Garut,2026-12-30,57431.92,11486.38,295.55,17.08,33.31,10.34,estimasi_takaran_sumber_mendeley
-RCP-MDL-1127,Garut + referensi non-Garut,2026-12-30,49166.59,8194.43,241.91,7.45,19.19,17.77,estimasi_takaran_sumber_mendeley
-RCP-MDL-1139,Garut + referensi non-Garut,2026-12-30,27775.49,9258.50,280.03,37.57,18.58,6.71,estimasi_takaran_sumber_mendeley
-RCP-MDL-1152,Garut + referensi non-Garut,2026-12-30,14742.05,4914.02,230.32,15.30,14.19,13.52,estimasi_takaran_sumber_mendeley
-RCP-MDL-1153,Garut + referensi non-Garut,2026-12-30,24111.82,4822.36,232.24,9.73,34.70,6.25,estimasi_takaran_sumber_mendeley
-RCP-MDL-1157,Garut + referensi non-Garut,2026-12-30,60479.86,12095.97,480.95,45.32,46.40,13.45,estimasi_takaran_sumber_mendeley
-RCP-MDL-1158,Garut + referensi non-Garut,2026-12-30,70694.33,10099.19,357.91,17.23,49.90,9.43,estimasi_takaran_sumber_mendeley
-RCP-MDL-1160,Garut + referensi non-Garut,2026-12-30,111062.08,37020.69,1230.50,61.64,227.12,8.88,estimasi_takaran_sumber_mendeley
-RCP-MDL-1174,Garut + referensi non-Garut,2026-12-30,53761.10,8960.18,390.63,18.36,16.34,30.15,estimasi_takaran_sumber_mendeley
-RCP-MDL-1191,Garut + referensi non-Garut,2026-12-30,14969.42,7484.71,581.79,40.63,37.63,32.58,estimasi_takaran_sumber_mendeley
-RCP-MDL-1199,Garut + referensi non-Garut,2026-12-30,56972.55,9495.42,145.30,21.18,5.30,4.65,estimasi_takaran_sumber_mendeley
-RCP-MDL-1215,Garut + referensi non-Garut,2026-12-30,56933.33,18977.78,626.08,26.74,99.75,13.37,estimasi_takaran_sumber_mendeley
-RCP-MDL-1216,Garut + referensi non-Garut,2026-12-30,39283.65,6547.27,163.65,16.92,7.51,8.06,estimasi_takaran_sumber_mendeley
-RCP-MDL-1227,Garut + referensi non-Garut,2026-12-30,66439.05,7382.12,183.93,25.31,11.28,4.34,estimasi_takaran_sumber_mendeley
-RCP-MDL-1233,Garut + referensi non-Garut,2026-12-30,17078.26,4269.57,171.04,15.70,10.15,8.05,estimasi_takaran_sumber_mendeley
-RCP-MDL-1235,Garut + referensi non-Garut,2026-12-30,27474.71,4579.12,173.74,13.37,11.91,8.56,estimasi_takaran_sumber_mendeley
-RCP-MDL-1237,Garut + referensi non-Garut,2026-12-30,33306.51,6661.30,219.58,18.52,14.28,10.58,estimasi_takaran_sumber_mendeley
+RCP-MDL-0986,Garut + referensi non-Garut,2026-12-30,51400.54,8566.76,317.74,38.25,17.83,11.00,estimasi_takaran_sumber_mendeley
+RCP-MDL-0991,Garut + referensi non-Garut,2026-12-30,45275.10,9055.02,392.18,14.40,60.25,10.78,estimasi_takaran_sumber_mendeley
+RCP-MDL-0994,Garut + referensi non-Garut,2026-12-30,34523.09,8630.77,219.86,17.28,11.06,12.55,estimasi_takaran_sumber_mendeley
+RCP-MDL-1004,Garut + referensi non-Garut,2026-12-30,80558.24,20139.56,400.58,11.31,67.36,10.61,estimasi_takaran_sumber_mendeley
+RCP-MDL-1006,Garut + referensi non-Garut,2026-12-30,69429.02,17357.26,506.18,23.54,30.79,33.64,estimasi_takaran_sumber_mendeley
+RCP-MDL-1010,Garut + referensi non-Garut,2026-12-30,33524.94,11174.98,333.37,32.39,23.66,12.56,estimasi_takaran_sumber_mendeley
+RCP-MDL-1017,Garut + referensi non-Garut,2026-12-30,73488.07,12248.01,355.45,20.79,38.04,13.01,estimasi_takaran_sumber_mendeley
+RCP-MDL-1018,Garut + referensi non-Garut,2026-12-30,57269.52,14317.38,513.99,30.62,25.05,35.23,estimasi_takaran_sumber_mendeley
+RCP-MDL-1027,Garut + referensi non-Garut,2026-12-30,39937.82,4992.23,287.74,23.67,11.52,17.92,estimasi_takaran_sumber_mendeley
+RCP-MDL-1033,Garut + referensi non-Garut,2026-12-30,20425.39,10212.69,551.72,35.87,32.81,32.56,estimasi_takaran_sumber_mendeley
+RCP-MDL-1041,Garut + referensi non-Garut,2026-12-30,14504.12,4834.71,282.67,13.69,22.60,15.38,estimasi_takaran_sumber_mendeley
+RCP-MDL-1042,Garut + referensi non-Garut,2026-12-30,42237.25,10559.31,459.05,27.84,31.27,25.92,estimasi_takaran_sumber_mendeley
+RCP-MDL-1043,Garut + referensi non-Garut,2026-12-30,26250.46,6562.61,279.33,14.19,24.04,14.71,estimasi_takaran_sumber_mendeley
+RCP-MDL-1053,Garut + referensi non-Garut,2026-12-30,53362.24,13340.56,477.88,26.01,18.01,34.93,estimasi_takaran_sumber_mendeley
+RCP-MDL-1054,Garut + referensi non-Garut,2026-12-30,9895.44,4947.72,456.04,20.77,27.35,32.18,estimasi_takaran_sumber_mendeley
+RCP-MDL-1069,Garut + referensi non-Garut,2026-12-30,43953.06,7325.51,303.97,17.98,20.70,16.88,estimasi_takaran_sumber_mendeley
+RCP-MDL-1082,Garut + referensi non-Garut,2026-12-30,27327.36,9109.12,445.64,35.71,22.36,25.31,estimasi_takaran_sumber_mendeley
+RCP-MDL-1090,Garut + referensi non-Garut,2026-12-30,34863.05,11621.02,346.95,23.37,17.37,20.57,estimasi_takaran_sumber_mendeley
+RCP-MDL-1097,Garut + referensi non-Garut,2026-12-30,38100.52,9525.13,175.15,21.78,13.98,4.32,estimasi_takaran_sumber_mendeley
+RCP-MDL-1105,Garut + referensi non-Garut,2026-12-30,20111.11,5027.78,134.56,15.12,8.60,4.50,estimasi_takaran_sumber_mendeley
+RCP-MDL-1107,Garut + referensi non-Garut,2026-12-30,18412.89,4603.22,306.33,12.85,17.15,22.61,estimasi_takaran_sumber_mendeley
+RCP-MDL-1116,Garut + referensi non-Garut,2026-12-30,13955.23,2791.05,392.20,11.01,78.32,5.42,estimasi_takaran_sumber_mendeley
+RCP-MDL-1118,Garut + referensi non-Garut,2026-12-30,20534.10,5133.53,260.49,12.29,12.55,18.13,estimasi_takaran_sumber_mendeley
+RCP-MDL-1120,Garut + referensi non-Garut,2026-12-30,60604.72,12120.94,295.55,17.08,33.31,10.34,estimasi_takaran_sumber_mendeley
+RCP-MDL-1127,Garut + referensi non-Garut,2026-12-30,52546.75,8757.79,267.97,9.60,20.45,19.16,estimasi_takaran_sumber_mendeley
+RCP-MDL-1139,Garut + referensi non-Garut,2026-12-30,27982.49,9327.50,310.02,37.57,18.58,10.04,estimasi_takaran_sumber_mendeley
+RCP-MDL-1152,Garut + referensi non-Garut,2026-12-30,15052.55,5017.52,275.30,15.30,14.19,18.52,estimasi_takaran_sumber_mendeley
+RCP-MDL-1153,Garut + referensi non-Garut,2026-12-30,27698.62,9232.87,447.05,16.21,57.84,17.09,estimasi_takaran_sumber_mendeley
+RCP-MDL-1157,Garut + referensi non-Garut,2026-12-30,58511.73,11702.35,440.94,45.30,26.79,17.45,estimasi_takaran_sumber_mendeley
+RCP-MDL-1158,Garut + referensi non-Garut,2026-12-30,86862.86,12408.98,479.13,17.62,80.83,9.48,estimasi_takaran_sumber_mendeley
+RCP-MDL-1160,Garut + referensi non-Garut,2026-12-30,114788.22,16398.32,479.90,26.48,85.11,3.82,estimasi_takaran_sumber_mendeley
+RCP-MDL-1174,Garut + referensi non-Garut,2026-12-30,40671.63,6778.61,336.45,17.60,14.49,24.72,estimasi_takaran_sumber_mendeley
+RCP-MDL-1191,Garut + referensi non-Garut,2026-12-30,12936.71,6468.36,615.18,35.97,34.89,39.58,estimasi_takaran_sumber_mendeley
+RCP-MDL-1199,Garut + referensi non-Garut,2026-12-30,57013.33,9502.22,145.30,21.18,5.30,4.65,estimasi_takaran_sumber_mendeley
+RCP-MDL-1215,Garut + referensi non-Garut,2026-12-30,65381.85,21793.95,697.07,32.16,102.70,18.07,estimasi_takaran_sumber_mendeley
+RCP-MDL-1216,Garut + referensi non-Garut,2026-12-30,37436.74,6239.46,149.09,15.72,6.81,7.29,estimasi_takaran_sumber_mendeley
+RCP-MDL-1227,Garut + referensi non-Garut,2026-12-30,66956.45,7439.61,208.92,25.31,11.28,7.12,estimasi_takaran_sumber_mendeley
+RCP-MDL-1233,Garut + referensi non-Garut,2026-12-30,24088.76,6022.19,262.28,16.28,11.54,17.75,estimasi_takaran_sumber_mendeley
+RCP-MDL-1235,Garut + referensi non-Garut,2026-12-30,27474.79,6868.70,260.61,20.06,17.86,12.84,estimasi_takaran_sumber_mendeley
+RCP-MDL-1237,Garut + referensi non-Garut,2026-12-30,33865.47,6773.09,264.57,18.52,14.28,15.58,estimasi_takaran_sumber_mendeley
 RCP-MDL-1261,Garut + referensi non-Garut,2026-12-30,38800.89,9700.22,370.97,23.61,38.79,14.43,estimasi_takaran_sumber_mendeley
-RCP-MDL-1263,Garut + referensi non-Garut,2026-12-30,11784.99,5892.49,436.03,43.43,25.19,21.75,estimasi_takaran_sumber_mendeley
-RCP-MDL-1266,Garut + referensi non-Garut,2026-12-30,28428.67,7107.17,269.91,16.78,10.52,18.03,estimasi_takaran_sumber_mendeley
-RCP-MDL-1270,Garut + referensi non-Garut,2026-12-30,67402.29,11233.71,159.87,23.78,10.63,2.65,estimasi_takaran_sumber_mendeley
-RCP-MDL-1278,Garut + referensi non-Garut,2026-12-30,41982.58,8396.52,215.35,7.94,18.10,12.89,estimasi_takaran_sumber_mendeley
-RCP-MDL-1284,Garut + referensi non-Garut,2026-12-30,41794.76,20897.38,383.09,28.40,57.08,4.15,estimasi_takaran_sumber_mendeley
-RCP-MDL-1310,Garut + referensi non-Garut,2026-12-30,42561.60,8512.32,277.42,33.58,14.60,9.85,estimasi_takaran_sumber_mendeley
+RCP-MDL-1263,Garut + referensi non-Garut,2026-12-30,9984.99,4992.49,244.03,23.13,17.55,10.95,estimasi_takaran_sumber_mendeley
+RCP-MDL-1266,Garut + referensi non-Garut,2026-12-30,30424.98,7606.25,343.09,27.93,13.41,20.05,estimasi_takaran_sumber_mendeley
+RCP-MDL-1270,Garut + referensi non-Garut,2026-12-30,68002.59,11333.76,203.36,23.78,10.64,7.48,estimasi_takaran_sumber_mendeley
+RCP-MDL-1278,Garut + referensi non-Garut,2026-12-30,32559.10,10853.03,347.04,14.96,24.06,22.12,estimasi_takaran_sumber_mendeley
+RCP-MDL-1284,Garut + referensi non-Garut,2026-12-30,42095.86,14031.95,430.14,18.12,37.91,22.61,estimasi_takaran_sumber_mendeley
+RCP-MDL-1310,Garut + referensi non-Garut,2026-12-30,37645.81,7529.16,364.13,32.64,12.47,20.85,estimasi_takaran_sumber_mendeley
 RCP-MDL-1324,Garut + referensi non-Garut,2026-12-30,31064.70,15532.35,493.13,15.81,33.51,36.74,estimasi_takaran_sumber_mendeley
-RCP-MDL-1325,Garut + referensi non-Garut,2026-12-30,24611.77,3515.97,159.66,7.24,8.13,11.03,estimasi_takaran_sumber_mendeley
+RCP-MDL-1325,Garut + referensi non-Garut,2026-12-30,24781.67,3540.24,162.42,7.24,8.85,11.03,estimasi_takaran_sumber_mendeley
 RCP-MDL-1333,Garut + referensi non-Garut,2026-12-30,59989.71,5998.97,200.23,23.27,13.37,6.21,estimasi_takaran_sumber_mendeley
-RCP-MDL-1334,Garut + referensi non-Garut,2026-12-30,31730.34,15865.17,418.26,38.80,17.22,21.84,estimasi_takaran_sumber_mendeley
+RCP-MDL-1334,Garut + referensi non-Garut,2026-12-30,32351.34,16175.67,553.21,38.80,17.23,36.83,estimasi_takaran_sumber_mendeley
 RCP-MDL-1343,Garut + referensi non-Garut,2026-12-30,40735.91,40735.91,766.10,60.47,77.36,27.08,estimasi_takaran_sumber_mendeley
-RCP-MDL-1354,Garut + referensi non-Garut,2026-12-30,41997.12,6999.52,340.43,16.55,19.94,21.95,estimasi_takaran_sumber_mendeley
-RCP-MDL-1358,Garut + referensi non-Garut,2026-12-30,10724.09,3574.70,211.30,11.97,25.91,6.64,estimasi_takaran_sumber_mendeley
+RCP-MDL-1354,Garut + referensi non-Garut,2026-12-30,41560.06,6926.68,339.83,16.16,20.38,21.89,estimasi_takaran_sumber_mendeley
+RCP-MDL-1358,Garut + referensi non-Garut,2026-12-30,15267.05,5089.02,326.30,12.28,52.98,7.68,estimasi_takaran_sumber_mendeley
 RCP-MDL-1360,Garut + referensi non-Garut,2026-12-30,71637.24,14327.45,438.80,64.75,20.06,11.54,estimasi_takaran_sumber_mendeley
-RCP-MDL-1364,Garut + referensi non-Garut,2026-12-30,29304.37,14652.18,201.59,7.08,37.04,10.47,estimasi_takaran_sumber_mendeley
-RCP-MDL-1368,Garut + referensi non-Garut,2026-12-30,22978.50,7659.50,181.64,19.19,13.78,6.84,estimasi_takaran_sumber_mendeley
-RCP-MDL-1372,Garut + referensi non-Garut,2026-12-30,43617.62,8723.52,952.20,16.33,219.18,2.92,estimasi_takaran_sumber_mendeley
+RCP-MDL-1364,Garut + referensi non-Garut,2026-12-30,16804.36,8402.18,170.24,4.25,22.79,10.42,estimasi_takaran_sumber_mendeley
+RCP-MDL-1368,Garut + referensi non-Garut,2026-12-30,19182.97,6394.32,169.98,18.40,10.12,6.82,estimasi_takaran_sumber_mendeley
+RCP-MDL-1372,Garut + referensi non-Garut,2026-12-30,50940.86,6367.61,565.86,10.18,114.92,8.07,estimasi_takaran_sumber_mendeley
 RCP-MDL-1389,Garut + referensi non-Garut,2026-12-30,44692.78,8938.56,309.66,18.83,17.48,18.61,estimasi_takaran_sumber_mendeley
